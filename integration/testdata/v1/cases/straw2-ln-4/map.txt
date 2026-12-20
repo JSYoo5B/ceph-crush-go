@@ -1,0 +1,33 @@
+# Straw2 buckets whose draws for the listed x values are close enough that
+# the low-order logarithm table (__LL_tbl) decides the result: a table computed
+# from the stated definition picks another device for each of them.
+tunable choose_local_tries 0
+tunable choose_local_fallback_tries 0
+tunable choose_total_tries 50
+tunable chooseleaf_descend_once 1
+tunable chooseleaf_vary_r 1
+tunable chooseleaf_stable 1
+tunable straw_calc_version 1
+tunable allowed_bucket_algs 54
+device 0 osd.0
+device 1 osd.1
+device 2 osd.2
+device 3 osd.3
+type 0 osd
+type 1 host
+host h {
+	id -1
+	alg straw2
+	hash 0
+	item osd.0 weight 0.50000
+	item osd.1 weight 1.00000
+	item osd.2 weight 1.00002
+	item osd.3 weight 2.50000
+}
+rule r {
+	id 0
+	type replicated
+	step take h
+	step choose firstn 1 type osd
+	step emit
+}

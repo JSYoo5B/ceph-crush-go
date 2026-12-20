@@ -1,0 +1,96 @@
+# Contributing
+
+Start with the behaviour you want to change and the smallest input that
+shows it. Check the [placement contract](SPEC.md) before changing a public
+type or the order of a calculation.
+
+## Finding the code
+
+- For a rejected CRUSH map, start at `crush.NewMap`. Bucket validation
+  checks the hierarchy and stored arrays. Rule validation checks the steps
+  before execution. A rule may still fail for a specific input.
+- For a different device selection, follow `Map.Execute` into classic or
+  MSR selection. Check the bucket draw and the supplied weights before
+  changing retry logic.
+- For a misplaced object, compare `Cluster.ObjectToPG` first. If the PG
+  agrees, follow `Cluster.Map` from raw through up to acting. The first
+  differing set narrows the search to rule execution, overrides or
+  temporary placement. Compare both the primary and its shard.
+- For a native mismatch, check the map epoch and the inputs in
+  `integration/convert` first. The live tests describe the cluster changes.
+  The librados, MON and osdmaptool comparisons each handle their own output.
+
+## Local checks
+
+Use Go 1.25 for the product and Go 1.26 for the separate fixture module.
+From the project root, run the following without Docker.
+
+```sh
+bash tools/check_policy.sh
+gofmt -l .
+go build -mod=readonly ./...
+go vet -mod=readonly ./...
+go test -mod=readonly -count=1 ./...
+go test -mod=readonly -race -count=1 ./...
+go -C integration build ./...
+go -C integration vet ./...
+go -C integration test -count=1 ./...
+```
+
+Formatting should list no files. The fixture tests replay stored
+`crushtool` vectors and check input conversion. Live tests skip by default.
+[CI](.github/workflows/ci.yml) also runs bounded fuzzing and vulnerability
+checks. All of these checks must pass before merge.
+
+## Checking compatibility
+
+For product changes, run the affected comparisons for each supported pin
+before merge. Documentation-only edits are exempt from native comparisons.
+The manual [native workflow](.github/workflows/native.yml) regenerates
+wide-range vectors and runs disposable clusters on authorized Linux Docker
+runners. Use one job per engine. A skipped comparison leaves coverage open.
+
+To reproduce a live comparison, choose `squid`, `tentacle` or the optional
+`umbrella` image on a Linux Docker host.
+
+```sh
+CEPH_CRUSH_NATIVE=1 CEPH_CRUSH_RELEASE=tentacle \
+  go -C integration test -count=1 -timeout 110m -run '^TestLive' -v .
+```
+
+Choose the stock answer that can expose the change.
+
+| Change | What to compare |
+| --- | --- |
+| CRUSH selection | Replay `crushtool` mappings across algorithms, rule steps and types, profiles, choose_args, replica counts and input ranges. Include MON-built maps. |
+| Object or PG placement | Check `osdmaptool --test-map-object` and `--test-map-pgs-dump-all` against the same exported map. |
+| Changes between epochs | Check the MON and librados at a stable epoch. During recovery and splits, use the epoch reported by each PG. |
+| Erasure coding | Repeat placement and epoch checks for EC and MSR pools. Check holes, primaries and the client's primary shard, including optimized EC where available. |
+
+Build inputs from stock dumps. Read only missing bucket data and removed
+OSD weights from binary maps. Cross-check bucket IDs, algorithms, items and
+weights, epoch, max_osd, existence and existing OSD weights against the
+dumps. Check any new field before relying on it. Expected answers must
+come from Ceph independently of the Go implementation.
+
+To support another release, compare the [reference sources](SPEC.md#ceph-compatibility),
+update the source and image pins together and repeat all comparisons.
+Keep the representative vectors with their inputs, image and
+[generator](integration/testdata/v1/gen.sh). Use a separate output directory
+for wide runs. Check differences before replacing any stored expectation.
+
+## Writing a change
+
+Keep the README focused on using the library. Put preconditions, ownership
+and errors on the exported Go symbol. Explain non-obvious behaviour near
+the code or test that depends on it. Update the specification when the
+contract changes. Check links and compile examples after moving them.
+
+Read the output of `go doc -all` for each affected package and `go doc`
+for the changed symbol. Check paragraph breaks and list indentation.
+Use plain names in field and grouped constant comments because the CLI
+prints those comments verbatim.
+
+Summarize observable changes and verification in the commit or pull request.
+Keep development history in version control. Follow the
+[source and publication rules](AGENTS.md#source-provenance).

@@ -1,0 +1,573 @@
+{
+    "devices": [
+        {
+            "id": 0,
+            "name": "osd.0"
+        },
+        {
+            "id": 1,
+            "name": "osd.1"
+        },
+        {
+            "id": 2,
+            "name": "osd.2"
+        },
+        {
+            "id": 3,
+            "name": "osd.3"
+        },
+        {
+            "id": 4,
+            "name": "osd.4"
+        },
+        {
+            "id": 5,
+            "name": "osd.5"
+        },
+        {
+            "id": 6,
+            "name": "osd.6"
+        },
+        {
+            "id": 7,
+            "name": "osd.7"
+        },
+        {
+            "id": 8,
+            "name": "osd.8"
+        },
+        {
+            "id": 9,
+            "name": "osd.9"
+        },
+        {
+            "id": 10,
+            "name": "osd.10"
+        },
+        {
+            "id": 11,
+            "name": "osd.11"
+        },
+        {
+            "id": 12,
+            "name": "osd.12"
+        },
+        {
+            "id": 13,
+            "name": "osd.13"
+        },
+        {
+            "id": 14,
+            "name": "osd.14"
+        },
+        {
+            "id": 15,
+            "name": "osd.15"
+        },
+        {
+            "id": 16,
+            "name": "osd.16"
+        },
+        {
+            "id": 17,
+            "name": "osd.17"
+        },
+        {
+            "id": 18,
+            "name": "osd.18"
+        },
+        {
+            "id": 19,
+            "name": "osd.19"
+        },
+        {
+            "id": 20,
+            "name": "osd.20"
+        },
+        {
+            "id": 21,
+            "name": "osd.21"
+        },
+        {
+            "id": 22,
+            "name": "osd.22"
+        },
+        {
+            "id": 23,
+            "name": "osd.23"
+        }
+    ],
+    "types": [
+        {
+            "type_id": 0,
+            "name": "osd"
+        },
+        {
+            "type_id": 1,
+            "name": "host"
+        },
+        {
+            "type_id": 2,
+            "name": "rack"
+        },
+        {
+            "type_id": 3,
+            "name": "root"
+        }
+    ],
+    "buckets": [
+        {
+            "id": -1,
+            "name": "h0",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 393216,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 0,
+                    "weight": 131072,
+                    "pos": 0
+                },
+                {
+                    "id": 1,
+                    "weight": 16384,
+                    "pos": 1
+                },
+                {
+                    "id": 2,
+                    "weight": 163840,
+                    "pos": 2
+                },
+                {
+                    "id": 3,
+                    "weight": 81920,
+                    "pos": 3
+                }
+            ]
+        },
+        {
+            "id": -2,
+            "name": "h1",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 262144,
+            "alg": "list",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 4,
+                    "weight": 65536,
+                    "pos": 0
+                },
+                {
+                    "id": 5,
+                    "weight": 49152,
+                    "pos": 1
+                },
+                {
+                    "id": 6,
+                    "weight": 81920,
+                    "pos": 2
+                },
+                {
+                    "id": 7,
+                    "weight": 65536,
+                    "pos": 3
+                }
+            ]
+        },
+        {
+            "id": -3,
+            "name": "h2",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 262144,
+            "alg": "uniform",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 8,
+                    "weight": 65536,
+                    "pos": 0
+                },
+                {
+                    "id": 9,
+                    "weight": 65536,
+                    "pos": 1
+                },
+                {
+                    "id": 10,
+                    "weight": 65536,
+                    "pos": 2
+                },
+                {
+                    "id": 11,
+                    "weight": 65536,
+                    "pos": 3
+                }
+            ]
+        },
+        {
+            "id": -4,
+            "name": "h3",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 114688,
+            "alg": "tree",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 12,
+                    "weight": 8192,
+                    "pos": 0
+                },
+                {
+                    "id": 13,
+                    "weight": 16384,
+                    "pos": 1
+                },
+                {
+                    "id": 14,
+                    "weight": 81920,
+                    "pos": 2
+                },
+                {
+                    "id": 15,
+                    "weight": 8192,
+                    "pos": 3
+                }
+            ]
+        },
+        {
+            "id": -5,
+            "name": "h4",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 335872,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 16,
+                    "weight": 163840,
+                    "pos": 0
+                },
+                {
+                    "id": 17,
+                    "weight": 49152,
+                    "pos": 1
+                },
+                {
+                    "id": 18,
+                    "weight": 114688,
+                    "pos": 2
+                },
+                {
+                    "id": 19,
+                    "weight": 8192,
+                    "pos": 3
+                }
+            ]
+        },
+        {
+            "id": -6,
+            "name": "h5",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 401408,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 20,
+                    "weight": 262144,
+                    "pos": 0
+                },
+                {
+                    "id": 21,
+                    "weight": 98304,
+                    "pos": 1
+                },
+                {
+                    "id": 22,
+                    "weight": 32768,
+                    "pos": 2
+                },
+                {
+                    "id": 23,
+                    "weight": 8192,
+                    "pos": 3
+                }
+            ]
+        },
+        {
+            "id": -7,
+            "name": "default",
+            "type_id": 3,
+            "type_name": "root",
+            "weight": 1769472,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": -1,
+                    "weight": 393216,
+                    "pos": 0
+                },
+                {
+                    "id": -2,
+                    "weight": 262144,
+                    "pos": 1
+                },
+                {
+                    "id": -3,
+                    "weight": 262144,
+                    "pos": 2
+                },
+                {
+                    "id": -4,
+                    "weight": 114688,
+                    "pos": 3
+                },
+                {
+                    "id": -5,
+                    "weight": 335872,
+                    "pos": 4
+                },
+                {
+                    "id": -6,
+                    "weight": 401408,
+                    "pos": 5
+                }
+            ]
+        },
+        {
+            "id": -8,
+            "name": "half",
+            "type_id": 3,
+            "type_name": "root",
+            "weight": 917504,
+            "alg": "list",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": -1,
+                    "weight": 393216,
+                    "pos": 0
+                },
+                {
+                    "id": -2,
+                    "weight": 262144,
+                    "pos": 1
+                },
+                {
+                    "id": -3,
+                    "weight": 262144,
+                    "pos": 2
+                }
+            ]
+        }
+    ],
+    "rules": [
+        {
+            "rule_id": 0,
+            "rule_name": "msr_indep",
+            "type": 5,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -7,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 3,
+                    "type": "host"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 2,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 1,
+            "rule_name": "msr_firstn",
+            "type": 4,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -7,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 3,
+                    "type": "host"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 2,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 2,
+            "rule_name": "msr_tuned",
+            "type": 5,
+            "steps": [
+                {
+                    "op": "set_msr_descents",
+                    "num": 5
+                },
+                {
+                    "op": "set_msr_collision_tries",
+                    "num": 3
+                },
+                {
+                    "op": "take",
+                    "item": -7,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 1,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 3,
+            "rule_name": "msr_blocks",
+            "type": 5,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -8,
+                    "item_name": "half"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 2,
+                    "type": "host"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 1,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                },
+                {
+                    "op": "take",
+                    "item": -7,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 2,
+                    "type": "host"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 2,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 4,
+            "rule_name": "msr_leaf",
+            "type": 4,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -7,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 5,
+            "rule_name": "msr_wide",
+            "type": 5,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -7,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 4,
+                    "type": "host"
+                },
+                {
+                    "op": "choosemsr",
+                    "num": 3,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        }
+    ],
+    "tunables": {
+        "choose_local_tries": 0,
+        "choose_local_fallback_tries": 0,
+        "choose_total_tries": 50,
+        "chooseleaf_descend_once": 1,
+        "chooseleaf_vary_r": 1,
+        "chooseleaf_stable": 1,
+        "msr_descents": 100,
+        "msr_collision_tries": 100,
+        "straw_calc_version": 1,
+        "allowed_bucket_algs": 54,
+        "profile": "jewel",
+        "optimal_tunables": 1,
+        "legacy_tunables": 0,
+        "minimum_required_version": "squid",
+        "require_feature_tunables": 1,
+        "require_feature_tunables2": 1,
+        "has_v2_rules": 0,
+        "require_feature_tunables3": 1,
+        "has_v3_rules": 0,
+        "has_v4_buckets": 1,
+        "require_feature_tunables5": 1,
+        "has_v5_rules": 0,
+        "has_msr_rules": 1
+    },
+    "choose_args": {}
+}
+

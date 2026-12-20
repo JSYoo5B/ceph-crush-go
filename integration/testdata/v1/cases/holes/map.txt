@@ -1,0 +1,100 @@
+tunable choose_local_tries 0
+tunable choose_local_fallback_tries 0
+tunable choose_total_tries 50
+tunable chooseleaf_descend_once 1
+tunable chooseleaf_vary_r 1
+tunable chooseleaf_stable 1
+tunable straw_calc_version 1
+tunable allowed_bucket_algs 54
+tunable msr_descents 100
+tunable msr_collision_tries 100
+device 0 osd.0
+device 1 osd.1
+device 2 osd.2
+device 3 osd.3
+device 4 osd.4
+device 7 osd.7
+device 8 osd.8
+device 11 osd.11
+device 15 osd.15
+device 16 osd.16
+device 17 osd.17
+device 21 osd.21
+device 25 osd.25
+device 30 osd.30
+device 31 osd.31
+type 0 osd
+type 1 host
+type 2 rack
+type 3 root
+host h0 {
+	id -1
+	alg straw2
+	hash 0
+	item osd.0 weight 1.750000
+	item osd.2 weight 0.750000
+	item osd.3 weight 0.250000
+}
+host h1 {
+	id -2
+	alg straw2
+	hash 0
+	item osd.7 weight 0.250000
+	item osd.8 weight 3.000000
+	item osd.11 weight 4.000000
+}
+host h2 {
+	id -3
+	alg straw2
+	hash 0
+	item osd.15 weight 1.500000
+	item osd.16 weight 2.500000
+	item osd.17 weight 1.250000
+}
+host h3 {
+	id -4
+	alg straw2
+	hash 0
+	item osd.21 weight 1.500000
+	item osd.30 weight 0.750000
+	item osd.31 weight 1.750000
+}
+root default {
+	id -5
+	alg straw2
+	hash 0
+	item h0
+	item h1
+	item h2
+	item h3
+}
+rule holes_rep_leaf {
+	id 0
+	type replicated
+	step take default
+	step chooseleaf firstn 0 type host
+	step emit
+}
+rule holes_rep_two {
+	id 1
+	type replicated
+	step take default
+	step choose firstn 0 type host
+	step choose firstn 1 type osd
+	step emit
+}
+rule holes_ec_leaf {
+	id 2
+	type erasure
+	step take default
+	step chooseleaf indep 0 type host
+	step emit
+}
+rule holes_ec_two {
+	id 3
+	type erasure
+	step take default
+	step choose indep 0 type host
+	step choose indep 1 type osd
+	step emit
+}

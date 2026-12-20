@@ -1,0 +1,255 @@
+package crush_test
+
+import (
+	"errors"
+	"slices"
+	"sync"
+	"testing"
+
+	"github.com/JSYoo5B/ceph-crush-go/crush"
+)
+
+var jewel = crush.Tunables{
+	ChooseTotalTries:      50,
+	ChooseLeafDescendOnce: 1,
+	ChooseLeafVaryR:       1,
+	ChooseLeafStable:      1,
+	StrawCalcVersion:      1,
+	AllowedBucketAlgs:     54,
+	MSRDescents:           100,
+	MSRCollisionTries:     100,
+}
+
+// smallSpec returns two straw2 hosts of two devices under a straw2 root,
+// with a replicated chooseleaf rule (ID 0) and an MSR indep rule (ID 1).
+func smallSpec() crush.Spec {
+	return crush.Spec{
+		MaxDevices: 4,
+		Buckets: []crush.Bucket{
+			{ID: -1, Type: 3, Algorithm: crush.Straw2, Items: []crush.ItemID{-2, -3}, Weights: []uint32{0x20000, 0x20000}},
+			{ID: -2, Type: 1, Algorithm: crush.Straw2, Items: []crush.ItemID{0, 1}, Weights: []uint32{0x10000, 0x10000}},
+			{ID: -3, Type: 1, Algorithm: crush.Straw2, Items: []crush.ItemID{2, 3}, Weights: []uint32{0x10000, 0x10000}},
+		},
+		Rules: []crush.Rule{
+			{ID: 0, Type: crush.Replicated, Steps: []crush.Step{
+				{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpChooseLeafFirstN, Arg1: 0, Arg2: 1}, {Op: crush.OpEmit},
+			}},
+			{ID: 1, Type: crush.MSRIndep, Steps: []crush.Step{
+				{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpChooseMSR, Arg1: 2, Arg2: 1}, {Op: crush.OpChooseMSR, Arg1: 1, Arg2: 0}, {Op: crush.OpEmit},
+			}},
+		},
+		Tunables: jewel,
+	}
+}
+
+func TestNewMapRefusals(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		edit   func(*crush.Spec)
+		target error
+	}{
+		{"negative max devices", func(s *crush.Spec) { s.MaxDevices = -1 }, crush.ErrInvalidInput},
+		{"device beyond max", func(s *crush.Spec) { s.MaxDevices = 3 }, crush.ErrInvalidInput},
+		{"duplicate bucket", func(s *crush.Spec) { s.Buckets = append(s.Buckets, s.Buckets[1]) }, crush.ErrInvalidInput},
+		{"missing bucket", func(s *crush.Spec) { s.Buckets[0].Items[1] = -9 }, crush.ErrInvalidInput},
+		{"positive bucket id", func(s *crush.Spec) { s.Buckets[1].ID = 5 }, crush.ErrInvalidInput},
+		{"cycle", func(s *crush.Spec) { s.Buckets[1].Items[0] = -1 }, crush.ErrInvalidInput},
+		{"bucket type 0", func(s *crush.Spec) { s.Buckets[1].Type = 0 }, crush.ErrInvalidInput},
+		{"weights length", func(s *crush.Spec) { s.Buckets[1].Weights = s.Buckets[1].Weights[:1] }, crush.ErrInvalidInput},
+		{"unknown algorithm", func(s *crush.Spec) { s.Buckets[1].Algorithm = 6 }, crush.ErrUnsupported},
+		{"unknown hash", func(s *crush.Spec) { s.Buckets[1].Hash = 1 }, crush.ErrUnsupported},
+		{"unused algorithm data", func(s *crush.Spec) { s.Buckets[1].ListSums = []uint32{1, 2} }, crush.ErrInvalidInput},
+		{"list without sums", func(s *crush.Spec) { s.Buckets[1].Algorithm = crush.List }, crush.ErrInvalidInput},
+		{"straw without straws", func(s *crush.Spec) { s.Buckets[1].Algorithm = crush.Straw }, crush.ErrInvalidInput},
+		{"tree node count", func(s *crush.Spec) {
+			s.Buckets[1].Algorithm = crush.Tree
+			s.Buckets[1].TreeNodeWeights = []uint32{0, 1, 2}
+		}, crush.ErrInvalidInput},
+		{"uniform mixed weights", func(s *crush.Spec) {
+			s.Buckets[1].Algorithm = crush.Uniform
+			s.Buckets[1].Weights[1] = 7
+		}, crush.ErrInvalidInput},
+		{"duplicate rule", func(s *crush.Spec) { s.Rules[1].ID = 0 }, crush.ErrInvalidInput},
+		{"unknown rule type", func(s *crush.Spec) { s.Rules[0].Type = 2 }, crush.ErrUnsupported},
+		{"unknown op", func(s *crush.Spec) { s.Rules[0].Steps[1].Op = 5 }, crush.ErrUnsupported},
+		{"take missing bucket", func(s *crush.Spec) { s.Rules[0].Steps[0].Arg1 = -7 }, crush.ErrInvalidInput},
+		{"msr step in classic rule", func(s *crush.Spec) { s.Rules[0].Steps[1].Op = crush.OpChooseMSR }, crush.ErrUnsupported},
+		{"classic step in msr rule", func(s *crush.Spec) { s.Rules[1].Steps[1].Op = crush.OpChooseFirstN }, crush.ErrUnsupported},
+		{"msr take of a device", func(s *crush.Spec) { s.Rules[1].Steps = []crush.Step{{Op: crush.OpTake, Arg1: 1}, {Op: crush.OpEmit}} }, crush.ErrUnsupported},
+		{"msr without choose", func(s *crush.Spec) { s.Rules[1].Steps = []crush.Step{{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpEmit}} }, crush.ErrUnsupported},
+		{"msr last step not leaf", func(s *crush.Spec) { s.Rules[1].Steps[2].Arg2 = 1 }, crush.ErrUnsupported},
+		{"msr inner step leaf", func(s *crush.Spec) { s.Rules[1].Steps[1].Arg2 = 0 }, crush.ErrUnsupported},
+		{"msr missing emit", func(s *crush.Spec) { s.Rules[1].Steps = s.Rules[1].Steps[:3] }, crush.ErrUnsupported},
+		{"msr negative count", func(s *crush.Spec) { s.Rules[1].Steps[1].Arg1 = -1 }, crush.ErrUnsupported},
+		{"vary_r too large", func(s *crush.Spec) { s.Tunables.ChooseLeafVaryR = 33 }, crush.ErrUnsupported},
+		{"vary_r step too large", func(s *crush.Spec) {
+			s.Rules[0].Steps = append([]crush.Step{{Op: crush.OpSetChooseLeafVaryR, Arg1: 40}}, s.Rules[0].Steps...)
+		}, crush.ErrUnsupported},
+		{"tries too large", func(s *crush.Spec) { s.Tunables.ChooseTotalTries = crush.MaxTries + 1 }, crush.ErrUnsupported},
+		{"straw_calc_version", func(s *crush.Spec) { s.Tunables.StrawCalcVersion = 2 }, crush.ErrUnsupported},
+		{"allowed algs bits", func(s *crush.Spec) { s.Tunables.AllowedBucketAlgs = 1 << 7 }, crush.ErrUnsupported},
+		{"choose_args missing bucket", func(s *crush.Spec) {
+			s.ChooseArgs = []crush.ChooseArgSet{{Index: 0, Buckets: []crush.ChooseArg{{Bucket: -8}}}}
+		}, crush.ErrInvalidInput},
+		{"choose_args ids length", func(s *crush.Spec) {
+			s.ChooseArgs = []crush.ChooseArgSet{{Index: 0, Buckets: []crush.ChooseArg{{Bucket: -1, IDs: []crush.ItemID{1}}}}}
+		}, crush.ErrInvalidInput},
+		{"choose_args weight set length", func(s *crush.Spec) {
+			s.ChooseArgs = []crush.ChooseArgSet{{Index: 0, Buckets: []crush.ChooseArg{{Bucket: -1, WeightSets: [][]uint32{{1, 2, 3}}}}}}
+		}, crush.ErrInvalidInput},
+		{"duplicate choose_args index", func(s *crush.Spec) {
+			s.ChooseArgs = []crush.ChooseArgSet{{Index: 0}, {Index: 0}}
+		}, crush.ErrInvalidInput},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := smallSpec()
+			tc.edit(&s)
+			_, err := crush.NewMap(s)
+			if !errors.Is(err, tc.target) {
+				t.Fatalf("err = %v, want %v", err, tc.target)
+			}
+			var ie *crush.InputError
+			if !errors.As(err, &ie) || ie.Field == "" || ie.Reason == "" {
+				t.Fatalf("err = %#v, want *InputError with field and reason", err)
+			}
+		})
+	}
+}
+
+func TestExecuteRefusals(t *testing.T) {
+	m, err := crush.NewMap(smallSpec())
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := []uint32{0x10000, 0x10000, 0x10000, 0x10000}
+	if _, err := m.Execute(9, 1, 2, w, 0); !errors.Is(err, crush.ErrInvalidInput) {
+		t.Errorf("missing rule: %v", err)
+	}
+	if _, err := m.Execute(0, 1, -1, w, 0); !errors.Is(err, crush.ErrInvalidInput) {
+		t.Errorf("negative num_rep: %v", err)
+	}
+	if _, err := m.Execute(0, 1, crush.MaxResultSize+1, w, 0); !errors.Is(err, crush.ErrUnsupported) {
+		t.Errorf("large num_rep: %v", err)
+	}
+	if got, err := m.Execute(0, 1, 0, w, 0); err != nil || len(got) != 0 {
+		t.Errorf("num_rep 0: %v %v", got, err)
+	}
+}
+
+// TestTreeLeafWithoutItem checks that a tree whose node weights lead to a
+// leaf beyond the items is refused at execution, where the pinned release
+// reads past its item array.
+func TestTreeLeafWithoutItem(t *testing.T) {
+	s := crush.Spec{
+		MaxDevices: 3,
+		Buckets: []crush.Bucket{{
+			ID: -1, Type: 1, Algorithm: crush.Tree,
+			Items: []crush.ItemID{0, 1, 2}, Weights: []uint32{0, 0, 0},
+			TreeNodeWeights: make([]uint32, 8),
+		}},
+		Rules:    []crush.Rule{{ID: 0, Type: crush.Replicated, Steps: []crush.Step{{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpChooseFirstN, Arg1: 1, Arg2: 0}, {Op: crush.OpEmit}}}},
+		Tunables: jewel,
+	}
+	m, err := crush.NewMap(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Execute(0, 5, 1, []uint32{0x10000, 0x10000, 0x10000}, 0); !errors.Is(err, crush.ErrUnsupported) {
+		t.Fatalf("err = %v, want ErrUnsupported", err)
+	}
+}
+
+// TestNoAliasing checks that NewMap copies its input and that results are
+// fresh copies.
+func TestNoAliasing(t *testing.T) {
+	s := smallSpec()
+	m, err := crush.NewMap(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := []uint32{0x10000, 0x10000, 0x10000, 0x10000}
+	before, err := m.Execute(0, 42, 2, w, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Buckets[0].Items[0], s.Buckets[0].Items[1] = -3, -2
+	s.Rules[0].Steps[1].Arg2 = 0
+	before[0] = 99
+	again, err := m.Execute(0, 42, 2, w, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before[0] = again[0]
+	if !slices.Equal(before, again) {
+		t.Fatalf("result changed after editing the input: %v vs %v", before, again)
+	}
+}
+
+// TestConcurrentExecute runs one map from many goroutines; run with -race.
+func TestConcurrentExecute(t *testing.T) {
+	m, err := crush.NewMap(smallSpec())
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := []uint32{0x10000, 0x8000, 0x10000, 0}
+	want := make([][]crush.ItemID, 64)
+	for x := range want {
+		want[x], _ = m.Execute(crush.RuleID(x%2), uint32(x), 2, w, 0)
+	}
+	var wg sync.WaitGroup
+	for g := 0; g < 8; g++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for x := range want {
+				got, err := m.Execute(crush.RuleID(x%2), uint32(x), 2, w, 0)
+				if err != nil || !slices.Equal(got, want[x]) {
+					t.Errorf("x %d: %v %v, want %v", x, got, err, want[x])
+				}
+			}
+		}()
+	}
+	wg.Wait()
+}
+
+func TestListSums(t *testing.T) {
+	got, err := crush.ListSums([]uint32{1, 2, 3})
+	if err != nil || !slices.Equal(got, []uint32{1, 3, 6}) {
+		t.Fatalf("got %v %v", got, err)
+	}
+	if _, err := crush.ListSums([]uint32{1 << 31, 1 << 31}); !errors.Is(err, crush.ErrInvalidInput) {
+		t.Fatalf("overflow: %v", err)
+	}
+}
+
+func TestTreeNodeWeights(t *testing.T) {
+	for _, tc := range []struct {
+		in, want []uint32
+	}{
+		{nil, nil},
+		{[]uint32{5}, []uint32{0, 5}},
+		{[]uint32{1, 2}, []uint32{0, 1, 3, 2}},
+		{[]uint32{1, 2, 4}, []uint32{0, 1, 3, 2, 7, 4, 4, 0}},
+	} {
+		got, err := crush.TreeNodeWeights(tc.in)
+		if err != nil || !slices.Equal(got, tc.want) {
+			t.Errorf("%v: got %v %v, want %v", tc.in, got, err, tc.want)
+		}
+	}
+	if _, err := crush.TreeNodeWeights(make([]uint32, 65)); !errors.Is(err, crush.ErrUnsupported) {
+		t.Errorf("65 items: %v", err)
+	}
+	if _, err := crush.TreeNodeWeights([]uint32{1 << 31, 1 << 31}); !errors.Is(err, crush.ErrInvalidInput) {
+		t.Errorf("overflow: %v", err)
+	}
+}
+
+func TestStrawValuesRefusals(t *testing.T) {
+	if _, err := crush.StrawValues([]uint32{1}, 2); !errors.Is(err, crush.ErrUnsupported) {
+		t.Fatalf("version 2: %v", err)
+	}
+	got, err := crush.StrawValues([]uint32{0, 0x10000}, 1)
+	if err != nil || got[0] != 0 || got[1] != 0x10000 {
+		t.Fatalf("got %v %v", got, err)
+	}
+}

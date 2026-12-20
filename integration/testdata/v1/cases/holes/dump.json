@@ -1,0 +1,406 @@
+{
+    "devices": [
+        {
+            "id": 0,
+            "name": "osd.0"
+        },
+        {
+            "id": 1,
+            "name": "osd.1"
+        },
+        {
+            "id": 2,
+            "name": "osd.2"
+        },
+        {
+            "id": 3,
+            "name": "osd.3"
+        },
+        {
+            "id": 4,
+            "name": "osd.4"
+        },
+        {
+            "id": 5,
+            "name": "device5"
+        },
+        {
+            "id": 6,
+            "name": "device6"
+        },
+        {
+            "id": 7,
+            "name": "osd.7"
+        },
+        {
+            "id": 8,
+            "name": "osd.8"
+        },
+        {
+            "id": 9,
+            "name": "device9"
+        },
+        {
+            "id": 10,
+            "name": "device10"
+        },
+        {
+            "id": 11,
+            "name": "osd.11"
+        },
+        {
+            "id": 12,
+            "name": "device12"
+        },
+        {
+            "id": 13,
+            "name": "device13"
+        },
+        {
+            "id": 14,
+            "name": "device14"
+        },
+        {
+            "id": 15,
+            "name": "osd.15"
+        },
+        {
+            "id": 16,
+            "name": "osd.16"
+        },
+        {
+            "id": 17,
+            "name": "osd.17"
+        },
+        {
+            "id": 18,
+            "name": "device18"
+        },
+        {
+            "id": 19,
+            "name": "device19"
+        },
+        {
+            "id": 20,
+            "name": "device20"
+        },
+        {
+            "id": 21,
+            "name": "osd.21"
+        },
+        {
+            "id": 22,
+            "name": "device22"
+        },
+        {
+            "id": 23,
+            "name": "device23"
+        },
+        {
+            "id": 24,
+            "name": "device24"
+        },
+        {
+            "id": 25,
+            "name": "osd.25"
+        },
+        {
+            "id": 26,
+            "name": "device26"
+        },
+        {
+            "id": 27,
+            "name": "device27"
+        },
+        {
+            "id": 28,
+            "name": "device28"
+        },
+        {
+            "id": 29,
+            "name": "device29"
+        },
+        {
+            "id": 30,
+            "name": "osd.30"
+        },
+        {
+            "id": 31,
+            "name": "osd.31"
+        }
+    ],
+    "types": [
+        {
+            "type_id": 0,
+            "name": "osd"
+        },
+        {
+            "type_id": 1,
+            "name": "host"
+        },
+        {
+            "type_id": 2,
+            "name": "rack"
+        },
+        {
+            "type_id": 3,
+            "name": "root"
+        }
+    ],
+    "buckets": [
+        {
+            "id": -1,
+            "name": "h0",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 180224,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 0,
+                    "weight": 114688,
+                    "pos": 0
+                },
+                {
+                    "id": 2,
+                    "weight": 49152,
+                    "pos": 1
+                },
+                {
+                    "id": 3,
+                    "weight": 16384,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -2,
+            "name": "h1",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 475136,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 7,
+                    "weight": 16384,
+                    "pos": 0
+                },
+                {
+                    "id": 8,
+                    "weight": 196608,
+                    "pos": 1
+                },
+                {
+                    "id": 11,
+                    "weight": 262144,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -3,
+            "name": "h2",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 344064,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 15,
+                    "weight": 98304,
+                    "pos": 0
+                },
+                {
+                    "id": 16,
+                    "weight": 163840,
+                    "pos": 1
+                },
+                {
+                    "id": 17,
+                    "weight": 81920,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -4,
+            "name": "h3",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 262144,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 21,
+                    "weight": 98304,
+                    "pos": 0
+                },
+                {
+                    "id": 30,
+                    "weight": 49152,
+                    "pos": 1
+                },
+                {
+                    "id": 31,
+                    "weight": 114688,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -5,
+            "name": "default",
+            "type_id": 3,
+            "type_name": "root",
+            "weight": 1261568,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": -1,
+                    "weight": 180224,
+                    "pos": 0
+                },
+                {
+                    "id": -2,
+                    "weight": 475136,
+                    "pos": 1
+                },
+                {
+                    "id": -3,
+                    "weight": 344064,
+                    "pos": 2
+                },
+                {
+                    "id": -4,
+                    "weight": 262144,
+                    "pos": 3
+                }
+            ]
+        }
+    ],
+    "rules": [
+        {
+            "rule_id": 0,
+            "rule_name": "holes_rep_leaf",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -5,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 1,
+            "rule_name": "holes_rep_two",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -5,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 1,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 2,
+            "rule_name": "holes_ec_leaf",
+            "type": 3,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -5,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_indep",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 3,
+            "rule_name": "holes_ec_two",
+            "type": 3,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -5,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choose_indep",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "choose_indep",
+                    "num": 1,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        }
+    ],
+    "tunables": {
+        "choose_local_tries": 0,
+        "choose_local_fallback_tries": 0,
+        "choose_total_tries": 50,
+        "chooseleaf_descend_once": 1,
+        "chooseleaf_vary_r": 1,
+        "chooseleaf_stable": 1,
+        "msr_descents": 100,
+        "msr_collision_tries": 100,
+        "straw_calc_version": 1,
+        "allowed_bucket_algs": 54,
+        "profile": "jewel",
+        "optimal_tunables": 1,
+        "legacy_tunables": 0,
+        "minimum_required_version": "jewel",
+        "require_feature_tunables": 1,
+        "require_feature_tunables2": 1,
+        "has_v2_rules": 1,
+        "require_feature_tunables3": 1,
+        "has_v3_rules": 0,
+        "has_v4_buckets": 1,
+        "require_feature_tunables5": 1,
+        "has_v5_rules": 0,
+        "has_msr_rules": 0
+    },
+    "choose_args": {}
+}
+

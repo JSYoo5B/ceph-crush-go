@@ -1,0 +1,33 @@
+# Build outputs. Build binaries outside the tree; these catch mistakes.
+*.exe
+*.test
+*.out
+*.prof
+*.pprof
+/ceph-crush-go
+/integration/integration
+/integration/convert/convert
+
+# Coverage and benchmark results
+*.cov
+coverage.*
+cover.html
+
+# Local Go workspaces and vendored copies
+go.work
+go.work.sum
+vendor/
+
+# Tool output kept outside version control: wide-range vector runs,
+# CEPH_CRUSH_CAPTURE directories and native run logs. Representative
+# vectors under integration/testdata/v1/cases, map.bin included, and
+# fuzz regression inputs under testdata/fuzz stay tracked.
+/integration/testdata/v1/out/
+*.log
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~

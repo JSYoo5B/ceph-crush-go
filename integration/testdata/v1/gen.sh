@@ -1,0 +1,46 @@
+#!/bin/bash
+# Generates the V1 native vectors with the stock crushtool. Run it inside the
+# pinned Ceph image with this directory mounted at /v:
+#
+#   docker run --rm -v "$PWD:/v" --entrypoint bash \
+#     quay.io/ceph/ceph:v20.2.4@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9 \
+#     /v/gen.sh
+#
+# Each case directory holds map.txt (compiled with crushtool -c) or
+# build.txt (crushtool --build arguments), and tests.txt (one set of
+# crushtool --test arguments per line). The script writes dump.json
+# (crushtool --dump of the compiled map), map.bin (the compiled binary map,
+# which also holds the algorithm-specific bucket data the dump omits) and
+# mappings.txt (a "# <arguments>"
+# header per tests.txt line followed by the --show-mappings lines).
+#
+# OUT redirects the outputs to another directory with the same case layout;
+# MAX_X replaces --max-x 255 for range tests and preserves fixed inputs.
+set -euo pipefail
+src=/v
+out=${OUT:-/v}
+crushtool --version > "$out/version.txt" 2>&1 || ceph --version > "$out/version.txt"
+tmp=$(mktemp -d)
+for dir in "$src"/cases/*/; do
+  c=$(basename "$dir")
+  mkdir -p "$out/cases/$c"
+  if [ -f "$dir/build.txt" ]; then
+    # shellcheck disable=SC2046
+    crushtool --build $(cat "$dir/build.txt") -o "$tmp/map.bin" > /dev/null 2>&1
+  else
+    crushtool -c "$dir/map.txt" -o "$tmp/map.bin"
+  fi
+  crushtool -i "$tmp/map.bin" --dump > "$out/cases/$c/dump.json"
+  cp "$tmp/map.bin" "$out/cases/$c/map.bin"
+  : > "$out/cases/$c/mappings.txt"
+  while read -r args; do
+    [ -n "$args" ] || continue
+    if [ -n "${MAX_X:-}" ]; then
+      args=${args/--max-x 255/--max-x $MAX_X}
+    fi
+    echo "# $args" >> "$out/cases/$c/mappings.txt"
+    # shellcheck disable=SC2086
+    crushtool -i "$tmp/map.bin" --test --show-mappings $args 2>&1 | grep '^CRUSH rule' >> "$out/cases/$c/mappings.txt"
+  done < "$dir/tests.txt"
+done
+rm -rf "$tmp"

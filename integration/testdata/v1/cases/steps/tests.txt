@@ -1,0 +1,3 @@
+--min-x 0 --max-x 255 --num-rep 3
+--min-x 0 --max-x 255 --num-rep 5
+--min-x 0 --max-x 255 --num-rep 4 --weight 0 0 --weight 3 0 --weight 5 0.5 --weight 9 0 --weight 10 0 --weight 11 0 --weight 13 0.25 --weight 20 0

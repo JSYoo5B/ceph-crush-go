@@ -1,0 +1,2 @@
+--min-x 0 --max-x 255 --num-rep 3
+--min-x 0 --max-x 255 --num-rep 4 --weight 1 0 --weight 7 0.5

@@ -1,0 +1,1210 @@
+{
+    "devices": [
+        {
+            "id": 0,
+            "name": "osd.0"
+        },
+        {
+            "id": 1,
+            "name": "osd.1"
+        },
+        {
+            "id": 2,
+            "name": "osd.2"
+        },
+        {
+            "id": 3,
+            "name": "osd.3"
+        },
+        {
+            "id": 4,
+            "name": "osd.4"
+        },
+        {
+            "id": 5,
+            "name": "osd.5"
+        },
+        {
+            "id": 6,
+            "name": "osd.6"
+        },
+        {
+            "id": 7,
+            "name": "osd.7"
+        },
+        {
+            "id": 8,
+            "name": "osd.8"
+        },
+        {
+            "id": 9,
+            "name": "osd.9"
+        },
+        {
+            "id": 10,
+            "name": "osd.10"
+        },
+        {
+            "id": 11,
+            "name": "osd.11"
+        },
+        {
+            "id": 12,
+            "name": "osd.12"
+        },
+        {
+            "id": 13,
+            "name": "osd.13"
+        },
+        {
+            "id": 14,
+            "name": "osd.14"
+        },
+        {
+            "id": 15,
+            "name": "osd.15"
+        },
+        {
+            "id": 16,
+            "name": "osd.16"
+        },
+        {
+            "id": 17,
+            "name": "osd.17"
+        },
+        {
+            "id": 18,
+            "name": "osd.18"
+        },
+        {
+            "id": 19,
+            "name": "osd.19"
+        },
+        {
+            "id": 20,
+            "name": "osd.20"
+        },
+        {
+            "id": 21,
+            "name": "osd.21"
+        },
+        {
+            "id": 22,
+            "name": "osd.22"
+        },
+        {
+            "id": 23,
+            "name": "osd.23"
+        },
+        {
+            "id": 24,
+            "name": "osd.24"
+        },
+        {
+            "id": 25,
+            "name": "osd.25"
+        },
+        {
+            "id": 26,
+            "name": "osd.26"
+        },
+        {
+            "id": 27,
+            "name": "osd.27"
+        },
+        {
+            "id": 28,
+            "name": "osd.28"
+        },
+        {
+            "id": 29,
+            "name": "osd.29"
+        },
+        {
+            "id": 30,
+            "name": "osd.30"
+        },
+        {
+            "id": 31,
+            "name": "osd.31"
+        },
+        {
+            "id": 32,
+            "name": "osd.32"
+        },
+        {
+            "id": 33,
+            "name": "osd.33"
+        },
+        {
+            "id": 34,
+            "name": "osd.34"
+        },
+        {
+            "id": 35,
+            "name": "osd.35"
+        },
+        {
+            "id": 36,
+            "name": "osd.36"
+        },
+        {
+            "id": 37,
+            "name": "osd.37"
+        },
+        {
+            "id": 38,
+            "name": "osd.38"
+        },
+        {
+            "id": 39,
+            "name": "osd.39"
+        },
+        {
+            "id": 40,
+            "name": "osd.40"
+        },
+        {
+            "id": 41,
+            "name": "osd.41"
+        },
+        {
+            "id": 42,
+            "name": "osd.42"
+        },
+        {
+            "id": 43,
+            "name": "osd.43"
+        },
+        {
+            "id": 44,
+            "name": "osd.44"
+        },
+        {
+            "id": 45,
+            "name": "osd.45"
+        },
+        {
+            "id": 46,
+            "name": "osd.46"
+        },
+        {
+            "id": 47,
+            "name": "osd.47"
+        },
+        {
+            "id": 48,
+            "name": "osd.48"
+        },
+        {
+            "id": 49,
+            "name": "osd.49"
+        },
+        {
+            "id": 50,
+            "name": "osd.50"
+        },
+        {
+            "id": 51,
+            "name": "osd.51"
+        },
+        {
+            "id": 52,
+            "name": "osd.52"
+        },
+        {
+            "id": 53,
+            "name": "osd.53"
+        },
+        {
+            "id": 54,
+            "name": "osd.54"
+        },
+        {
+            "id": 55,
+            "name": "osd.55"
+        },
+        {
+            "id": 56,
+            "name": "osd.56"
+        },
+        {
+            "id": 57,
+            "name": "osd.57"
+        },
+        {
+            "id": 58,
+            "name": "osd.58"
+        },
+        {
+            "id": 59,
+            "name": "osd.59"
+        },
+        {
+            "id": 60,
+            "name": "osd.60"
+        },
+        {
+            "id": 61,
+            "name": "osd.61"
+        },
+        {
+            "id": 62,
+            "name": "osd.62"
+        },
+        {
+            "id": 63,
+            "name": "osd.63"
+        },
+        {
+            "id": 64,
+            "name": "osd.64"
+        },
+        {
+            "id": 65,
+            "name": "osd.65"
+        },
+        {
+            "id": 66,
+            "name": "osd.66"
+        },
+        {
+            "id": 67,
+            "name": "osd.67"
+        },
+        {
+            "id": 68,
+            "name": "osd.68"
+        },
+        {
+            "id": 69,
+            "name": "osd.69"
+        },
+        {
+            "id": 70,
+            "name": "osd.70"
+        },
+        {
+            "id": 71,
+            "name": "osd.71"
+        },
+        {
+            "id": 72,
+            "name": "osd.72"
+        },
+        {
+            "id": 73,
+            "name": "osd.73"
+        },
+        {
+            "id": 74,
+            "name": "osd.74"
+        },
+        {
+            "id": 75,
+            "name": "osd.75"
+        },
+        {
+            "id": 76,
+            "name": "osd.76"
+        },
+        {
+            "id": 77,
+            "name": "osd.77"
+        },
+        {
+            "id": 78,
+            "name": "osd.78"
+        },
+        {
+            "id": 79,
+            "name": "osd.79"
+        },
+        {
+            "id": 80,
+            "name": "osd.80"
+        },
+        {
+            "id": 81,
+            "name": "osd.81"
+        },
+        {
+            "id": 82,
+            "name": "osd.82"
+        },
+        {
+            "id": 83,
+            "name": "osd.83"
+        },
+        {
+            "id": 84,
+            "name": "osd.84"
+        },
+        {
+            "id": 85,
+            "name": "osd.85"
+        },
+        {
+            "id": 86,
+            "name": "osd.86"
+        },
+        {
+            "id": 87,
+            "name": "osd.87"
+        },
+        {
+            "id": 88,
+            "name": "osd.88"
+        },
+        {
+            "id": 89,
+            "name": "osd.89"
+        },
+        {
+            "id": 90,
+            "name": "osd.90"
+        },
+        {
+            "id": 91,
+            "name": "osd.91"
+        },
+        {
+            "id": 92,
+            "name": "osd.92"
+        },
+        {
+            "id": 93,
+            "name": "osd.93"
+        },
+        {
+            "id": 94,
+            "name": "osd.94"
+        },
+        {
+            "id": 95,
+            "name": "osd.95"
+        },
+        {
+            "id": 96,
+            "name": "osd.96"
+        },
+        {
+            "id": 97,
+            "name": "osd.97"
+        },
+        {
+            "id": 98,
+            "name": "osd.98"
+        },
+        {
+            "id": 99,
+            "name": "osd.99"
+        },
+        {
+            "id": 100,
+            "name": "osd.100"
+        }
+    ],
+    "types": [
+        {
+            "type_id": 0,
+            "name": "osd"
+        },
+        {
+            "type_id": 1,
+            "name": "host"
+        },
+        {
+            "type_id": 2,
+            "name": "rack"
+        },
+        {
+            "type_id": 3,
+            "name": "root"
+        }
+    ],
+    "buckets": [
+        {
+            "id": -1,
+            "name": "s0",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 921600,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 0,
+                    "weight": 4096,
+                    "pos": 0
+                },
+                {
+                    "id": 1,
+                    "weight": 819200,
+                    "pos": 1
+                },
+                {
+                    "id": 2,
+                    "weight": 98304,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -2,
+            "name": "s1",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 380928,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 3,
+                    "weight": 65536,
+                    "pos": 0
+                },
+                {
+                    "id": 4,
+                    "weight": 49152,
+                    "pos": 1
+                },
+                {
+                    "id": 5,
+                    "weight": 4096,
+                    "pos": 2
+                },
+                {
+                    "id": 6,
+                    "weight": 65536,
+                    "pos": 3
+                },
+                {
+                    "id": 7,
+                    "weight": 196608,
+                    "pos": 4
+                }
+            ]
+        },
+        {
+            "id": -3,
+            "name": "s2",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 598016,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 8,
+                    "weight": 196608,
+                    "pos": 0
+                },
+                {
+                    "id": 9,
+                    "weight": 32768,
+                    "pos": 1
+                },
+                {
+                    "id": 10,
+                    "weight": 4096,
+                    "pos": 2
+                },
+                {
+                    "id": 11,
+                    "weight": 32768,
+                    "pos": 3
+                },
+                {
+                    "id": 12,
+                    "weight": 196608,
+                    "pos": 4
+                },
+                {
+                    "id": 13,
+                    "weight": 65536,
+                    "pos": 5
+                },
+                {
+                    "id": 14,
+                    "weight": 4096,
+                    "pos": 6
+                },
+                {
+                    "id": 15,
+                    "weight": 65536,
+                    "pos": 7
+                }
+            ]
+        },
+        {
+            "id": -4,
+            "name": "s3",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 3678208,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 16,
+                    "weight": 819200,
+                    "pos": 0
+                },
+                {
+                    "id": 17,
+                    "weight": 4096,
+                    "pos": 1
+                },
+                {
+                    "id": 18,
+                    "weight": 819200,
+                    "pos": 2
+                },
+                {
+                    "id": 19,
+                    "weight": 4096,
+                    "pos": 3
+                },
+                {
+                    "id": 20,
+                    "weight": 458752,
+                    "pos": 4
+                },
+                {
+                    "id": 21,
+                    "weight": 49152,
+                    "pos": 5
+                },
+                {
+                    "id": 22,
+                    "weight": 65536,
+                    "pos": 6
+                },
+                {
+                    "id": 23,
+                    "weight": 65536,
+                    "pos": 7
+                },
+                {
+                    "id": 24,
+                    "weight": 49152,
+                    "pos": 8
+                },
+                {
+                    "id": 25,
+                    "weight": 65536,
+                    "pos": 9
+                },
+                {
+                    "id": 26,
+                    "weight": 819200,
+                    "pos": 10
+                },
+                {
+                    "id": 27,
+                    "weight": 458752,
+                    "pos": 11
+                }
+            ]
+        },
+        {
+            "id": -5,
+            "name": "s4",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 1671168,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 28,
+                    "weight": 131072,
+                    "pos": 0
+                },
+                {
+                    "id": 29,
+                    "weight": 65536,
+                    "pos": 1
+                },
+                {
+                    "id": 30,
+                    "weight": 32768,
+                    "pos": 2
+                },
+                {
+                    "id": 31,
+                    "weight": 4096,
+                    "pos": 3
+                },
+                {
+                    "id": 32,
+                    "weight": 4096,
+                    "pos": 4
+                },
+                {
+                    "id": 33,
+                    "weight": 98304,
+                    "pos": 5
+                },
+                {
+                    "id": 34,
+                    "weight": 4096,
+                    "pos": 6
+                },
+                {
+                    "id": 35,
+                    "weight": 98304,
+                    "pos": 7
+                },
+                {
+                    "id": 36,
+                    "weight": 4096,
+                    "pos": 8
+                },
+                {
+                    "id": 37,
+                    "weight": 65536,
+                    "pos": 9
+                },
+                {
+                    "id": 38,
+                    "weight": 65536,
+                    "pos": 10
+                },
+                {
+                    "id": 39,
+                    "weight": 49152,
+                    "pos": 11
+                },
+                {
+                    "id": 40,
+                    "weight": 65536,
+                    "pos": 12
+                },
+                {
+                    "id": 41,
+                    "weight": 65536,
+                    "pos": 13
+                },
+                {
+                    "id": 42,
+                    "weight": 98304,
+                    "pos": 14
+                },
+                {
+                    "id": 43,
+                    "weight": 819200,
+                    "pos": 15
+                }
+            ]
+        },
+        {
+            "id": -6,
+            "name": "s5",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 4964352,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 44,
+                    "weight": 49152,
+                    "pos": 0
+                },
+                {
+                    "id": 45,
+                    "weight": 819200,
+                    "pos": 1
+                },
+                {
+                    "id": 46,
+                    "weight": 196608,
+                    "pos": 2
+                },
+                {
+                    "id": 47,
+                    "weight": 0,
+                    "pos": 3
+                },
+                {
+                    "id": 48,
+                    "weight": 131072,
+                    "pos": 4
+                },
+                {
+                    "id": 49,
+                    "weight": 49152,
+                    "pos": 5
+                },
+                {
+                    "id": 50,
+                    "weight": 458752,
+                    "pos": 6
+                },
+                {
+                    "id": 51,
+                    "weight": 98304,
+                    "pos": 7
+                },
+                {
+                    "id": 52,
+                    "weight": 0,
+                    "pos": 8
+                },
+                {
+                    "id": 53,
+                    "weight": 131072,
+                    "pos": 9
+                },
+                {
+                    "id": 54,
+                    "weight": 458752,
+                    "pos": 10
+                },
+                {
+                    "id": 55,
+                    "weight": 98304,
+                    "pos": 11
+                },
+                {
+                    "id": 56,
+                    "weight": 49152,
+                    "pos": 12
+                },
+                {
+                    "id": 57,
+                    "weight": 65536,
+                    "pos": 13
+                },
+                {
+                    "id": 58,
+                    "weight": 458752,
+                    "pos": 14
+                },
+                {
+                    "id": 59,
+                    "weight": 819200,
+                    "pos": 15
+                },
+                {
+                    "id": 60,
+                    "weight": 98304,
+                    "pos": 16
+                },
+                {
+                    "id": 61,
+                    "weight": 458752,
+                    "pos": 17
+                },
+                {
+                    "id": 62,
+                    "weight": 458752,
+                    "pos": 18
+                },
+                {
+                    "id": 63,
+                    "weight": 65536,
+                    "pos": 19
+                }
+            ]
+        },
+        {
+            "id": -7,
+            "name": "s6",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 401129,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 64,
+                    "weight": 92035,
+                    "pos": 0
+                },
+                {
+                    "id": 65,
+                    "weight": 41090,
+                    "pos": 1
+                },
+                {
+                    "id": 66,
+                    "weight": 24483,
+                    "pos": 2
+                },
+                {
+                    "id": 67,
+                    "weight": 22266,
+                    "pos": 3
+                },
+                {
+                    "id": 68,
+                    "weight": 96352,
+                    "pos": 4
+                },
+                {
+                    "id": 69,
+                    "weight": 56745,
+                    "pos": 5
+                },
+                {
+                    "id": 70,
+                    "weight": 68158,
+                    "pos": 6
+                }
+            ]
+        },
+        {
+            "id": -8,
+            "name": "s7",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 2994176,
+            "alg": "straw",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 71,
+                    "weight": 49152,
+                    "pos": 0
+                },
+                {
+                    "id": 72,
+                    "weight": 65536,
+                    "pos": 1
+                },
+                {
+                    "id": 73,
+                    "weight": 196608,
+                    "pos": 2
+                },
+                {
+                    "id": 74,
+                    "weight": 4096,
+                    "pos": 3
+                },
+                {
+                    "id": 75,
+                    "weight": 49152,
+                    "pos": 4
+                },
+                {
+                    "id": 76,
+                    "weight": 131072,
+                    "pos": 5
+                },
+                {
+                    "id": 77,
+                    "weight": 98304,
+                    "pos": 6
+                },
+                {
+                    "id": 78,
+                    "weight": 98304,
+                    "pos": 7
+                },
+                {
+                    "id": 79,
+                    "weight": 819200,
+                    "pos": 8
+                },
+                {
+                    "id": 80,
+                    "weight": 49152,
+                    "pos": 9
+                },
+                {
+                    "id": 81,
+                    "weight": 65536,
+                    "pos": 10
+                },
+                {
+                    "id": 82,
+                    "weight": 32768,
+                    "pos": 11
+                },
+                {
+                    "id": 83,
+                    "weight": 4096,
+                    "pos": 12
+                },
+                {
+                    "id": 84,
+                    "weight": 0,
+                    "pos": 13
+                },
+                {
+                    "id": 85,
+                    "weight": 196608,
+                    "pos": 14
+                },
+                {
+                    "id": 86,
+                    "weight": 32768,
+                    "pos": 15
+                },
+                {
+                    "id": 87,
+                    "weight": 32768,
+                    "pos": 16
+                },
+                {
+                    "id": 88,
+                    "weight": 131072,
+                    "pos": 17
+                },
+                {
+                    "id": 89,
+                    "weight": 0,
+                    "pos": 18
+                },
+                {
+                    "id": 90,
+                    "weight": 0,
+                    "pos": 19
+                },
+                {
+                    "id": 91,
+                    "weight": 0,
+                    "pos": 20
+                },
+                {
+                    "id": 92,
+                    "weight": 131072,
+                    "pos": 21
+                },
+                {
+                    "id": 93,
+                    "weight": 65536,
+                    "pos": 22
+                },
+                {
+                    "id": 94,
+                    "weight": 65536,
+                    "pos": 23
+                },
+                {
+                    "id": 95,
+                    "weight": 131072,
+                    "pos": 24
+                },
+                {
+                    "id": 96,
+                    "weight": 4096,
+                    "pos": 25
+                },
+                {
+                    "id": 97,
+                    "weight": 196608,
+                    "pos": 26
+                },
+                {
+                    "id": 98,
+                    "weight": 98304,
+                    "pos": 27
+                },
+                {
+                    "id": 99,
+                    "weight": 49152,
+                    "pos": 28
+                },
+                {
+                    "id": 100,
+                    "weight": 196608,
+                    "pos": 29
+                }
+            ]
+        }
+    ],
+    "rules": [
+        {
+            "rule_id": 0,
+            "rule_name": "pick_s0",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -1,
+                    "item_name": "s0"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 1,
+            "rule_name": "pick_s1",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -2,
+                    "item_name": "s1"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 2,
+            "rule_name": "pick_s2",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -3,
+                    "item_name": "s2"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 3,
+            "rule_name": "pick_s3",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -4,
+                    "item_name": "s3"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 4,
+            "rule_name": "pick_s4",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -5,
+                    "item_name": "s4"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 5,
+            "rule_name": "pick_s5",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -6,
+                    "item_name": "s5"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 6,
+            "rule_name": "pick_s6",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -7,
+                    "item_name": "s6"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 7,
+            "rule_name": "pick_s7",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -8,
+                    "item_name": "s7"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        }
+    ],
+    "tunables": {
+        "choose_local_tries": 2,
+        "choose_local_fallback_tries": 5,
+        "choose_total_tries": 19,
+        "chooseleaf_descend_once": 0,
+        "chooseleaf_vary_r": 0,
+        "chooseleaf_stable": 0,
+        "msr_descents": 100,
+        "msr_collision_tries": 100,
+        "straw_calc_version": 0,
+        "allowed_bucket_algs": 22,
+        "profile": "argonaut",
+        "optimal_tunables": 0,
+        "legacy_tunables": 1,
+        "minimum_required_version": "argonaut",
+        "require_feature_tunables": 0,
+        "require_feature_tunables2": 0,
+        "has_v2_rules": 0,
+        "require_feature_tunables3": 0,
+        "has_v3_rules": 0,
+        "has_v4_buckets": 0,
+        "require_feature_tunables5": 0,
+        "has_v5_rules": 0,
+        "has_msr_rules": 0
+    },
+    "choose_args": {}
+}
+

@@ -1,0 +1,83 @@
+name: Native comparisons
+
+# Native comparisons against the stock tools and daemons of the pinned images
+# (Squid and Tentacle):
+# wide-range V1 vectors regenerated with crushtool, and the live-cluster
+# comparisons (V1 on MON-built CRUSH maps, V2 to V4 placement). They need
+# Docker and run on an authorized self-hosted Linux runner, one job at a time
+# per Docker engine.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_x:
+        description: Upper x bound for range tests (fixed inputs stay unchanged)
+        default: '16383'
+
+permissions:
+  contents: read
+
+jobs:
+  v1:
+    name: V1 against crushtool (${{ matrix.release }})
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 1
+      matrix:
+        include:
+          - release: tentacle
+            version: 20.2.4
+            image: quay.io/ceph/ceph:v20.2.4@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9
+          - release: squid
+            version: 19.2.7
+            image: quay.io/ceph/ceph:v19.2.7@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e
+    env:
+      CEPH_IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Generate wide-range vectors
+        env:
+          MAX_X: ${{ inputs.max_x }}
+        run: |
+          case "$MAX_X" in ''|*[!0-9]*) echo "max_x must be a number"; exit 1 ;; esac
+          out="$RUNNER_TEMP/v1"
+          mkdir -p "$out"
+          docker run --rm \
+            -v "$PWD/integration/testdata/v1:/v:ro" -v "$out:/out" \
+            -e OUT=/out -e MAX_X="$MAX_X" \
+            --entrypoint bash "$CEPH_IMAGE" /v/gen.sh
+          grep -q "ceph version ${{ matrix.version }} " "$out/version.txt"
+      - name: Compare
+        env:
+          CEPH_CRUSH_V1_DIR: ${{ runner.temp }}/v1
+        run: go -C integration test -count=1 -run '^TestV1Vectors$' -v .
+      - name: Clean up
+        if: always()
+        run: |
+          docker run --rm -v "$RUNNER_TEMP:/x" --entrypoint sh "$CEPH_IMAGE" -c 'rm -rf /x/v1'
+
+  live:
+    name: Live cluster comparisons (${{ matrix.release }})
+    needs: v1
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 1
+      matrix:
+        release: [tentacle, squid]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Compare
+        env:
+          CEPH_CRUSH_NATIVE: '1'
+          CEPH_CRUSH_RELEASE: ${{ matrix.release }}
+        run: go -C integration test -count=1 -timeout 110m -run '^TestLive' -v .

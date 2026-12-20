@@ -1,0 +1,796 @@
+{
+    "devices": [
+        {
+            "id": 0,
+            "name": "osd.0"
+        },
+        {
+            "id": 1,
+            "name": "osd.1"
+        },
+        {
+            "id": 2,
+            "name": "osd.2"
+        },
+        {
+            "id": 3,
+            "name": "osd.3"
+        },
+        {
+            "id": 4,
+            "name": "osd.4"
+        },
+        {
+            "id": 5,
+            "name": "osd.5"
+        },
+        {
+            "id": 6,
+            "name": "osd.6"
+        },
+        {
+            "id": 7,
+            "name": "osd.7"
+        },
+        {
+            "id": 8,
+            "name": "osd.8"
+        },
+        {
+            "id": 9,
+            "name": "osd.9"
+        },
+        {
+            "id": 10,
+            "name": "osd.10"
+        },
+        {
+            "id": 11,
+            "name": "osd.11"
+        },
+        {
+            "id": 12,
+            "name": "osd.12"
+        },
+        {
+            "id": 13,
+            "name": "osd.13"
+        },
+        {
+            "id": 14,
+            "name": "osd.14"
+        },
+        {
+            "id": 15,
+            "name": "osd.15"
+        },
+        {
+            "id": 16,
+            "name": "osd.16"
+        },
+        {
+            "id": 17,
+            "name": "osd.17"
+        },
+        {
+            "id": 18,
+            "name": "osd.18"
+        },
+        {
+            "id": 19,
+            "name": "osd.19"
+        },
+        {
+            "id": 20,
+            "name": "osd.20"
+        },
+        {
+            "id": 21,
+            "name": "osd.21"
+        },
+        {
+            "id": 22,
+            "name": "osd.22"
+        },
+        {
+            "id": 23,
+            "name": "osd.23"
+        },
+        {
+            "id": 24,
+            "name": "osd.24"
+        },
+        {
+            "id": 25,
+            "name": "osd.25"
+        },
+        {
+            "id": 26,
+            "name": "osd.26"
+        }
+    ],
+    "types": [
+        {
+            "type_id": 0,
+            "name": "osd"
+        },
+        {
+            "type_id": 1,
+            "name": "host"
+        },
+        {
+            "type_id": 2,
+            "name": "rack"
+        },
+        {
+            "type_id": 3,
+            "name": "root"
+        }
+    ],
+    "buckets": [
+        {
+            "id": -1,
+            "name": "r0h0",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 376832,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 0,
+                    "weight": 262144,
+                    "pos": 0
+                },
+                {
+                    "id": 1,
+                    "weight": 98304,
+                    "pos": 1
+                },
+                {
+                    "id": 2,
+                    "weight": 16384,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -2,
+            "name": "r0h1",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 139264,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 3,
+                    "weight": 114688,
+                    "pos": 0
+                },
+                {
+                    "id": 4,
+                    "weight": 8192,
+                    "pos": 1
+                },
+                {
+                    "id": 5,
+                    "weight": 16384,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -3,
+            "name": "r0h2",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 311296,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 6,
+                    "weight": 81920,
+                    "pos": 0
+                },
+                {
+                    "id": 7,
+                    "weight": 196608,
+                    "pos": 1
+                },
+                {
+                    "id": 8,
+                    "weight": 32768,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -4,
+            "name": "rack0",
+            "type_id": 2,
+            "type_name": "rack",
+            "weight": 827392,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": -1,
+                    "weight": 376832,
+                    "pos": 0
+                },
+                {
+                    "id": -2,
+                    "weight": 139264,
+                    "pos": 1
+                },
+                {
+                    "id": -3,
+                    "weight": 311296,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -5,
+            "name": "r1h0",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 294912,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 9,
+                    "weight": 81920,
+                    "pos": 0
+                },
+                {
+                    "id": 10,
+                    "weight": 163840,
+                    "pos": 1
+                },
+                {
+                    "id": 11,
+                    "weight": 49152,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -6,
+            "name": "r1h1",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 507904,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 12,
+                    "weight": 81920,
+                    "pos": 0
+                },
+                {
+                    "id": 13,
+                    "weight": 163840,
+                    "pos": 1
+                },
+                {
+                    "id": 14,
+                    "weight": 262144,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -7,
+            "name": "r1h2",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 188416,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 15,
+                    "weight": 114688,
+                    "pos": 0
+                },
+                {
+                    "id": 16,
+                    "weight": 65536,
+                    "pos": 1
+                },
+                {
+                    "id": 17,
+                    "weight": 8192,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -8,
+            "name": "rack1",
+            "type_id": 2,
+            "type_name": "rack",
+            "weight": 991232,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": -5,
+                    "weight": 294912,
+                    "pos": 0
+                },
+                {
+                    "id": -6,
+                    "weight": 507904,
+                    "pos": 1
+                },
+                {
+                    "id": -7,
+                    "weight": 188416,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -9,
+            "name": "r2h0",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 425984,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 18,
+                    "weight": 65536,
+                    "pos": 0
+                },
+                {
+                    "id": 19,
+                    "weight": 98304,
+                    "pos": 1
+                },
+                {
+                    "id": 20,
+                    "weight": 262144,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -10,
+            "name": "r2h1",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 327680,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 21,
+                    "weight": 163840,
+                    "pos": 0
+                },
+                {
+                    "id": 22,
+                    "weight": 65536,
+                    "pos": 1
+                },
+                {
+                    "id": 23,
+                    "weight": 98304,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -11,
+            "name": "r2h2",
+            "type_id": 1,
+            "type_name": "host",
+            "weight": 204800,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": 24,
+                    "weight": 81920,
+                    "pos": 0
+                },
+                {
+                    "id": 25,
+                    "weight": 8192,
+                    "pos": 1
+                },
+                {
+                    "id": 26,
+                    "weight": 114688,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -12,
+            "name": "rack2",
+            "type_id": 2,
+            "type_name": "rack",
+            "weight": 958464,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": -9,
+                    "weight": 425984,
+                    "pos": 0
+                },
+                {
+                    "id": -10,
+                    "weight": 327680,
+                    "pos": 1
+                },
+                {
+                    "id": -11,
+                    "weight": 204800,
+                    "pos": 2
+                }
+            ]
+        },
+        {
+            "id": -13,
+            "name": "default",
+            "type_id": 3,
+            "type_name": "root",
+            "weight": 2777088,
+            "alg": "straw2",
+            "hash": "rjenkins1",
+            "items": [
+                {
+                    "id": -4,
+                    "weight": 827392,
+                    "pos": 0
+                },
+                {
+                    "id": -8,
+                    "weight": 991232,
+                    "pos": 1
+                },
+                {
+                    "id": -12,
+                    "weight": 958464,
+                    "pos": 2
+                }
+            ]
+        }
+    ],
+    "rules": [
+        {
+            "rule_id": 0,
+            "rule_name": "tries",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "set_choose_tries",
+                    "num": 100
+                },
+                {
+                    "op": "set_chooseleaf_tries",
+                    "num": 5
+                },
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 1,
+            "rule_name": "local",
+            "type": 1,
+            "steps": [
+                {
+                    "opcode": 10,
+                    "arg1": 2,
+                    "arg2": 0
+                },
+                {
+                    "opcode": 11,
+                    "arg1": 3,
+                    "arg2": 0
+                },
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 1,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 2,
+            "rule_name": "vary0",
+            "type": 1,
+            "steps": [
+                {
+                    "opcode": 12,
+                    "arg1": 0,
+                    "arg2": 0
+                },
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 3,
+            "rule_name": "vary2",
+            "type": 1,
+            "steps": [
+                {
+                    "opcode": 12,
+                    "arg1": 2,
+                    "arg2": 0
+                },
+                {
+                    "opcode": 13,
+                    "arg1": 0,
+                    "arg2": 0
+                },
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": 0,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 4,
+            "rule_name": "minus1",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": -1,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 5,
+            "rule_name": "racks",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choose_firstn",
+                    "num": 2,
+                    "type": "rack"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": 2,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 6,
+            "rule_name": "racks_ec",
+            "type": 3,
+            "steps": [
+                {
+                    "op": "set_chooseleaf_tries",
+                    "num": 5
+                },
+                {
+                    "op": "set_choose_tries",
+                    "num": 100
+                },
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "choose_indep",
+                    "num": 3,
+                    "type": "rack"
+                },
+                {
+                    "op": "chooseleaf_indep",
+                    "num": 2,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 7,
+            "rule_name": "leaf_osd",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 8,
+            "rule_name": "two_takes",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -4,
+                    "item_name": "rack0"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": 1,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                },
+                {
+                    "op": "take",
+                    "item": -8,
+                    "item_name": "rack1"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": 2,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 9,
+            "rule_name": "take_dev",
+            "type": 1,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": 4,
+                    "item_name": "osd.4"
+                },
+                {
+                    "op": "emit"
+                },
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_firstn",
+                    "num": -1,
+                    "type": "host"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        },
+        {
+            "rule_id": 10,
+            "rule_name": "ec_leaf_osd",
+            "type": 3,
+            "steps": [
+                {
+                    "op": "take",
+                    "item": -13,
+                    "item_name": "default"
+                },
+                {
+                    "op": "chooseleaf_indep",
+                    "num": 0,
+                    "type": "osd"
+                },
+                {
+                    "op": "emit"
+                }
+            ]
+        }
+    ],
+    "tunables": {
+        "choose_local_tries": 0,
+        "choose_local_fallback_tries": 0,
+        "choose_total_tries": 50,
+        "chooseleaf_descend_once": 1,
+        "chooseleaf_vary_r": 1,
+        "chooseleaf_stable": 1,
+        "msr_descents": 100,
+        "msr_collision_tries": 100,
+        "straw_calc_version": 1,
+        "allowed_bucket_algs": 54,
+        "profile": "jewel",
+        "optimal_tunables": 1,
+        "legacy_tunables": 0,
+        "minimum_required_version": "jewel",
+        "require_feature_tunables": 1,
+        "require_feature_tunables2": 1,
+        "has_v2_rules": 1,
+        "require_feature_tunables3": 1,
+        "has_v3_rules": 1,
+        "has_v4_buckets": 1,
+        "require_feature_tunables5": 1,
+        "has_v5_rules": 1,
+        "has_msr_rules": 0
+    },
+    "choose_args": {}
+}
+

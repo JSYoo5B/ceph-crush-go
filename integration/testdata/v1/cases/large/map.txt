@@ -1,0 +1,3294 @@
+# 1024 OSDs in 4 rooms of 4 racks of 8 hosts, mixed bucket algorithms
+# and two device classes (none on the uniform hosts, whose class shadow
+# stock cannot build), for rules at a realistic scale.
+tunable choose_local_tries 0
+tunable choose_local_fallback_tries 0
+tunable choose_total_tries 50
+tunable chooseleaf_descend_once 1
+tunable chooseleaf_vary_r 1
+tunable chooseleaf_stable 1
+tunable straw_calc_version 1
+tunable allowed_bucket_algs 54
+device 0 osd.0 class ssd
+device 1 osd.1 class ssd
+device 2 osd.2 class ssd
+device 3 osd.3 class ssd
+device 4 osd.4 class ssd
+device 5 osd.5 class ssd
+device 6 osd.6 class ssd
+device 7 osd.7 class ssd
+device 8 osd.8 class hdd
+device 9 osd.9 class hdd
+device 10 osd.10 class hdd
+device 11 osd.11 class hdd
+device 12 osd.12 class hdd
+device 13 osd.13 class hdd
+device 14 osd.14 class hdd
+device 15 osd.15 class hdd
+device 16 osd.16 class hdd
+device 17 osd.17 class hdd
+device 18 osd.18 class hdd
+device 19 osd.19 class hdd
+device 20 osd.20 class hdd
+device 21 osd.21 class hdd
+device 22 osd.22 class hdd
+device 23 osd.23 class hdd
+device 24 osd.24 class ssd
+device 25 osd.25 class ssd
+device 26 osd.26 class ssd
+device 27 osd.27 class ssd
+device 28 osd.28 class ssd
+device 29 osd.29 class ssd
+device 30 osd.30 class ssd
+device 31 osd.31 class ssd
+device 32 osd.32 class hdd
+device 33 osd.33 class hdd
+device 34 osd.34 class hdd
+device 35 osd.35 class hdd
+device 36 osd.36 class hdd
+device 37 osd.37 class hdd
+device 38 osd.38 class hdd
+device 39 osd.39 class hdd
+device 40 osd.40 class hdd
+device 41 osd.41 class hdd
+device 42 osd.42 class hdd
+device 43 osd.43 class hdd
+device 44 osd.44 class hdd
+device 45 osd.45 class hdd
+device 46 osd.46 class hdd
+device 47 osd.47 class hdd
+device 48 osd.48 class ssd
+device 49 osd.49 class ssd
+device 50 osd.50 class ssd
+device 51 osd.51 class ssd
+device 52 osd.52 class ssd
+device 53 osd.53 class ssd
+device 54 osd.54 class ssd
+device 55 osd.55 class ssd
+device 56 osd.56 class hdd
+device 57 osd.57 class hdd
+device 58 osd.58 class hdd
+device 59 osd.59 class hdd
+device 60 osd.60 class hdd
+device 61 osd.61 class hdd
+device 62 osd.62 class hdd
+device 63 osd.63 class hdd
+device 64 osd.64 class hdd
+device 65 osd.65 class hdd
+device 66 osd.66 class hdd
+device 67 osd.67 class hdd
+device 68 osd.68 class hdd
+device 69 osd.69 class hdd
+device 70 osd.70 class hdd
+device 71 osd.71 class hdd
+device 72 osd.72 class ssd
+device 73 osd.73 class ssd
+device 74 osd.74 class ssd
+device 75 osd.75 class ssd
+device 76 osd.76 class ssd
+device 77 osd.77 class ssd
+device 78 osd.78 class ssd
+device 79 osd.79 class ssd
+device 80 osd.80 class hdd
+device 81 osd.81 class hdd
+device 82 osd.82 class hdd
+device 83 osd.83 class hdd
+device 84 osd.84 class hdd
+device 85 osd.85 class hdd
+device 86 osd.86 class hdd
+device 87 osd.87 class hdd
+device 88 osd.88 class hdd
+device 89 osd.89 class hdd
+device 90 osd.90 class hdd
+device 91 osd.91 class hdd
+device 92 osd.92 class hdd
+device 93 osd.93 class hdd
+device 94 osd.94 class hdd
+device 95 osd.95 class hdd
+device 96 osd.96 class ssd
+device 97 osd.97 class ssd
+device 98 osd.98 class ssd
+device 99 osd.99 class ssd
+device 100 osd.100 class ssd
+device 101 osd.101 class ssd
+device 102 osd.102 class ssd
+device 103 osd.103 class ssd
+device 104 osd.104 class hdd
+device 105 osd.105 class hdd
+device 106 osd.106 class hdd
+device 107 osd.107 class hdd
+device 108 osd.108 class hdd
+device 109 osd.109 class hdd
+device 110 osd.110 class hdd
+device 111 osd.111 class hdd
+device 112 osd.112 class hdd
+device 113 osd.113 class hdd
+device 114 osd.114 class hdd
+device 115 osd.115 class hdd
+device 116 osd.116 class hdd
+device 117 osd.117 class hdd
+device 118 osd.118 class hdd
+device 119 osd.119 class hdd
+device 120 osd.120 class ssd
+device 121 osd.121 class ssd
+device 122 osd.122 class ssd
+device 123 osd.123 class ssd
+device 124 osd.124 class ssd
+device 125 osd.125 class ssd
+device 126 osd.126 class ssd
+device 127 osd.127 class ssd
+device 128 osd.128 class hdd
+device 129 osd.129 class hdd
+device 130 osd.130 class hdd
+device 131 osd.131 class hdd
+device 132 osd.132 class hdd
+device 133 osd.133 class hdd
+device 134 osd.134 class hdd
+device 135 osd.135 class hdd
+device 136 osd.136 class hdd
+device 137 osd.137 class hdd
+device 138 osd.138 class hdd
+device 139 osd.139 class hdd
+device 140 osd.140 class hdd
+device 141 osd.141 class hdd
+device 142 osd.142 class hdd
+device 143 osd.143 class hdd
+device 144 osd.144 class ssd
+device 145 osd.145 class ssd
+device 146 osd.146 class ssd
+device 147 osd.147 class ssd
+device 148 osd.148 class ssd
+device 149 osd.149 class ssd
+device 150 osd.150 class ssd
+device 151 osd.151 class ssd
+device 152 osd.152 class hdd
+device 153 osd.153 class hdd
+device 154 osd.154 class hdd
+device 155 osd.155 class hdd
+device 156 osd.156 class hdd
+device 157 osd.157 class hdd
+device 158 osd.158 class hdd
+device 159 osd.159 class hdd
+device 160 osd.160 class hdd
+device 161 osd.161 class hdd
+device 162 osd.162 class hdd
+device 163 osd.163 class hdd
+device 164 osd.164 class hdd
+device 165 osd.165 class hdd
+device 166 osd.166 class hdd
+device 167 osd.167 class hdd
+device 168 osd.168 class ssd
+device 169 osd.169 class ssd
+device 170 osd.170 class ssd
+device 171 osd.171 class ssd
+device 172 osd.172 class ssd
+device 173 osd.173 class ssd
+device 174 osd.174 class ssd
+device 175 osd.175 class ssd
+device 176 osd.176 class hdd
+device 177 osd.177 class hdd
+device 178 osd.178 class hdd
+device 179 osd.179 class hdd
+device 180 osd.180 class hdd
+device 181 osd.181 class hdd
+device 182 osd.182 class hdd
+device 183 osd.183 class hdd
+device 184 osd.184 class hdd
+device 185 osd.185 class hdd
+device 186 osd.186 class hdd
+device 187 osd.187 class hdd
+device 188 osd.188 class hdd
+device 189 osd.189 class hdd
+device 190 osd.190 class hdd
+device 191 osd.191 class hdd
+device 192 osd.192 class ssd
+device 193 osd.193 class ssd
+device 194 osd.194 class ssd
+device 195 osd.195 class ssd
+device 196 osd.196 class ssd
+device 197 osd.197 class ssd
+device 198 osd.198 class ssd
+device 199 osd.199 class ssd
+device 200 osd.200 class hdd
+device 201 osd.201 class hdd
+device 202 osd.202 class hdd
+device 203 osd.203 class hdd
+device 204 osd.204 class hdd
+device 205 osd.205 class hdd
+device 206 osd.206 class hdd
+device 207 osd.207 class hdd
+device 208 osd.208 class hdd
+device 209 osd.209 class hdd
+device 210 osd.210 class hdd
+device 211 osd.211 class hdd
+device 212 osd.212 class hdd
+device 213 osd.213 class hdd
+device 214 osd.214 class hdd
+device 215 osd.215 class hdd
+device 216 osd.216 class ssd
+device 217 osd.217 class ssd
+device 218 osd.218 class ssd
+device 219 osd.219 class ssd
+device 220 osd.220 class ssd
+device 221 osd.221 class ssd
+device 222 osd.222 class ssd
+device 223 osd.223 class ssd
+device 224 osd.224 class hdd
+device 225 osd.225 class hdd
+device 226 osd.226 class hdd
+device 227 osd.227 class hdd
+device 228 osd.228 class hdd
+device 229 osd.229 class hdd
+device 230 osd.230 class hdd
+device 231 osd.231 class hdd
+device 232 osd.232 class hdd
+device 233 osd.233 class hdd
+device 234 osd.234 class hdd
+device 235 osd.235 class hdd
+device 236 osd.236 class hdd
+device 237 osd.237 class hdd
+device 238 osd.238 class hdd
+device 239 osd.239 class hdd
+device 240 osd.240 class ssd
+device 241 osd.241 class ssd
+device 242 osd.242 class ssd
+device 243 osd.243 class ssd
+device 244 osd.244 class ssd
+device 245 osd.245 class ssd
+device 246 osd.246 class ssd
+device 247 osd.247 class ssd
+device 248 osd.248 class hdd
+device 249 osd.249 class hdd
+device 250 osd.250 class hdd
+device 251 osd.251 class hdd
+device 252 osd.252 class hdd
+device 253 osd.253 class hdd
+device 254 osd.254 class hdd
+device 255 osd.255 class hdd
+device 256 osd.256
+device 257 osd.257
+device 258 osd.258
+device 259 osd.259
+device 260 osd.260
+device 261 osd.261
+device 262 osd.262
+device 263 osd.263
+device 264 osd.264
+device 265 osd.265
+device 266 osd.266
+device 267 osd.267
+device 268 osd.268
+device 269 osd.269
+device 270 osd.270
+device 271 osd.271
+device 272 osd.272
+device 273 osd.273
+device 274 osd.274
+device 275 osd.275
+device 276 osd.276
+device 277 osd.277
+device 278 osd.278
+device 279 osd.279
+device 280 osd.280
+device 281 osd.281
+device 282 osd.282
+device 283 osd.283
+device 284 osd.284
+device 285 osd.285
+device 286 osd.286
+device 287 osd.287
+device 288 osd.288
+device 289 osd.289
+device 290 osd.290
+device 291 osd.291
+device 292 osd.292
+device 293 osd.293
+device 294 osd.294
+device 295 osd.295
+device 296 osd.296
+device 297 osd.297
+device 298 osd.298
+device 299 osd.299
+device 300 osd.300
+device 301 osd.301
+device 302 osd.302
+device 303 osd.303
+device 304 osd.304
+device 305 osd.305
+device 306 osd.306
+device 307 osd.307
+device 308 osd.308
+device 309 osd.309
+device 310 osd.310
+device 311 osd.311
+device 312 osd.312
+device 313 osd.313
+device 314 osd.314
+device 315 osd.315
+device 316 osd.316
+device 317 osd.317
+device 318 osd.318
+device 319 osd.319
+device 320 osd.320 class hdd
+device 321 osd.321 class hdd
+device 322 osd.322 class hdd
+device 323 osd.323 class hdd
+device 324 osd.324 class hdd
+device 325 osd.325 class hdd
+device 326 osd.326 class hdd
+device 327 osd.327 class hdd
+device 328 osd.328 class hdd
+device 329 osd.329 class hdd
+device 330 osd.330 class hdd
+device 331 osd.331 class hdd
+device 332 osd.332 class hdd
+device 333 osd.333 class hdd
+device 334 osd.334 class hdd
+device 335 osd.335 class hdd
+device 336 osd.336 class ssd
+device 337 osd.337 class ssd
+device 338 osd.338 class ssd
+device 339 osd.339 class ssd
+device 340 osd.340 class ssd
+device 341 osd.341 class ssd
+device 342 osd.342 class ssd
+device 343 osd.343 class ssd
+device 344 osd.344 class hdd
+device 345 osd.345 class hdd
+device 346 osd.346 class hdd
+device 347 osd.347 class hdd
+device 348 osd.348 class hdd
+device 349 osd.349 class hdd
+device 350 osd.350 class hdd
+device 351 osd.351 class hdd
+device 352 osd.352 class hdd
+device 353 osd.353 class hdd
+device 354 osd.354 class hdd
+device 355 osd.355 class hdd
+device 356 osd.356 class hdd
+device 357 osd.357 class hdd
+device 358 osd.358 class hdd
+device 359 osd.359 class hdd
+device 360 osd.360 class ssd
+device 361 osd.361 class ssd
+device 362 osd.362 class ssd
+device 363 osd.363 class ssd
+device 364 osd.364 class ssd
+device 365 osd.365 class ssd
+device 366 osd.366 class ssd
+device 367 osd.367 class ssd
+device 368 osd.368 class hdd
+device 369 osd.369 class hdd
+device 370 osd.370 class hdd
+device 371 osd.371 class hdd
+device 372 osd.372 class hdd
+device 373 osd.373 class hdd
+device 374 osd.374 class hdd
+device 375 osd.375 class hdd
+device 376 osd.376 class hdd
+device 377 osd.377 class hdd
+device 378 osd.378 class hdd
+device 379 osd.379 class hdd
+device 380 osd.380 class hdd
+device 381 osd.381 class hdd
+device 382 osd.382 class hdd
+device 383 osd.383 class hdd
+device 384 osd.384 class ssd
+device 385 osd.385 class ssd
+device 386 osd.386 class ssd
+device 387 osd.387 class ssd
+device 388 osd.388 class ssd
+device 389 osd.389 class ssd
+device 390 osd.390 class ssd
+device 391 osd.391 class ssd
+device 392 osd.392 class hdd
+device 393 osd.393 class hdd
+device 394 osd.394 class hdd
+device 395 osd.395 class hdd
+device 396 osd.396 class hdd
+device 397 osd.397 class hdd
+device 398 osd.398 class hdd
+device 399 osd.399 class hdd
+device 400 osd.400 class hdd
+device 401 osd.401 class hdd
+device 402 osd.402 class hdd
+device 403 osd.403 class hdd
+device 404 osd.404 class hdd
+device 405 osd.405 class hdd
+device 406 osd.406 class hdd
+device 407 osd.407 class hdd
+device 408 osd.408 class ssd
+device 409 osd.409 class ssd
+device 410 osd.410 class ssd
+device 411 osd.411 class ssd
+device 412 osd.412 class ssd
+device 413 osd.413 class ssd
+device 414 osd.414 class ssd
+device 415 osd.415 class ssd
+device 416 osd.416 class hdd
+device 417 osd.417 class hdd
+device 418 osd.418 class hdd
+device 419 osd.419 class hdd
+device 420 osd.420 class hdd
+device 421 osd.421 class hdd
+device 422 osd.422 class hdd
+device 423 osd.423 class hdd
+device 424 osd.424 class hdd
+device 425 osd.425 class hdd
+device 426 osd.426 class hdd
+device 427 osd.427 class hdd
+device 428 osd.428 class hdd
+device 429 osd.429 class hdd
+device 430 osd.430 class hdd
+device 431 osd.431 class hdd
+device 432 osd.432 class ssd
+device 433 osd.433 class ssd
+device 434 osd.434 class ssd
+device 435 osd.435 class ssd
+device 436 osd.436 class ssd
+device 437 osd.437 class ssd
+device 438 osd.438 class ssd
+device 439 osd.439 class ssd
+device 440 osd.440 class hdd
+device 441 osd.441 class hdd
+device 442 osd.442 class hdd
+device 443 osd.443 class hdd
+device 444 osd.444 class hdd
+device 445 osd.445 class hdd
+device 446 osd.446 class hdd
+device 447 osd.447 class hdd
+device 448 osd.448 class hdd
+device 449 osd.449 class hdd
+device 450 osd.450 class hdd
+device 451 osd.451 class hdd
+device 452 osd.452 class hdd
+device 453 osd.453 class hdd
+device 454 osd.454 class hdd
+device 455 osd.455 class hdd
+device 456 osd.456 class ssd
+device 457 osd.457 class ssd
+device 458 osd.458 class ssd
+device 459 osd.459 class ssd
+device 460 osd.460 class ssd
+device 461 osd.461 class ssd
+device 462 osd.462 class ssd
+device 463 osd.463 class ssd
+device 464 osd.464 class hdd
+device 465 osd.465 class hdd
+device 466 osd.466 class hdd
+device 467 osd.467 class hdd
+device 468 osd.468 class hdd
+device 469 osd.469 class hdd
+device 470 osd.470 class hdd
+device 471 osd.471 class hdd
+device 472 osd.472 class hdd
+device 473 osd.473 class hdd
+device 474 osd.474 class hdd
+device 475 osd.475 class hdd
+device 476 osd.476 class hdd
+device 477 osd.477 class hdd
+device 478 osd.478 class hdd
+device 479 osd.479 class hdd
+device 480 osd.480 class ssd
+device 481 osd.481 class ssd
+device 482 osd.482 class ssd
+device 483 osd.483 class ssd
+device 484 osd.484 class ssd
+device 485 osd.485 class ssd
+device 486 osd.486 class ssd
+device 487 osd.487 class ssd
+device 488 osd.488 class hdd
+device 489 osd.489 class hdd
+device 490 osd.490 class hdd
+device 491 osd.491 class hdd
+device 492 osd.492 class hdd
+device 493 osd.493 class hdd
+device 494 osd.494 class hdd
+device 495 osd.495 class hdd
+device 496 osd.496 class hdd
+device 497 osd.497 class hdd
+device 498 osd.498 class hdd
+device 499 osd.499 class hdd
+device 500 osd.500 class hdd
+device 501 osd.501 class hdd
+device 502 osd.502 class hdd
+device 503 osd.503 class hdd
+device 504 osd.504 class ssd
+device 505 osd.505 class ssd
+device 506 osd.506 class ssd
+device 507 osd.507 class ssd
+device 508 osd.508 class ssd
+device 509 osd.509 class ssd
+device 510 osd.510 class ssd
+device 511 osd.511 class ssd
+device 512 osd.512 class hdd
+device 513 osd.513 class hdd
+device 514 osd.514 class hdd
+device 515 osd.515 class hdd
+device 516 osd.516 class hdd
+device 517 osd.517 class hdd
+device 518 osd.518 class hdd
+device 519 osd.519 class hdd
+device 520 osd.520 class hdd
+device 521 osd.521 class hdd
+device 522 osd.522 class hdd
+device 523 osd.523 class hdd
+device 524 osd.524 class hdd
+device 525 osd.525 class hdd
+device 526 osd.526 class hdd
+device 527 osd.527 class hdd
+device 528 osd.528 class ssd
+device 529 osd.529 class ssd
+device 530 osd.530 class ssd
+device 531 osd.531 class ssd
+device 532 osd.532 class ssd
+device 533 osd.533 class ssd
+device 534 osd.534 class ssd
+device 535 osd.535 class ssd
+device 536 osd.536 class hdd
+device 537 osd.537 class hdd
+device 538 osd.538 class hdd
+device 539 osd.539 class hdd
+device 540 osd.540 class hdd
+device 541 osd.541 class hdd
+device 542 osd.542 class hdd
+device 543 osd.543 class hdd
+device 544 osd.544 class hdd
+device 545 osd.545 class hdd
+device 546 osd.546 class hdd
+device 547 osd.547 class hdd
+device 548 osd.548 class hdd
+device 549 osd.549 class hdd
+device 550 osd.550 class hdd
+device 551 osd.551 class hdd
+device 552 osd.552 class ssd
+device 553 osd.553 class ssd
+device 554 osd.554 class ssd
+device 555 osd.555 class ssd
+device 556 osd.556 class ssd
+device 557 osd.557 class ssd
+device 558 osd.558 class ssd
+device 559 osd.559 class ssd
+device 560 osd.560 class hdd
+device 561 osd.561 class hdd
+device 562 osd.562 class hdd
+device 563 osd.563 class hdd
+device 564 osd.564 class hdd
+device 565 osd.565 class hdd
+device 566 osd.566 class hdd
+device 567 osd.567 class hdd
+device 568 osd.568 class hdd
+device 569 osd.569 class hdd
+device 570 osd.570 class hdd
+device 571 osd.571 class hdd
+device 572 osd.572 class hdd
+device 573 osd.573 class hdd
+device 574 osd.574 class hdd
+device 575 osd.575 class hdd
+device 576 osd.576 class ssd
+device 577 osd.577 class ssd
+device 578 osd.578 class ssd
+device 579 osd.579 class ssd
+device 580 osd.580 class ssd
+device 581 osd.581 class ssd
+device 582 osd.582 class ssd
+device 583 osd.583 class ssd
+device 584 osd.584 class hdd
+device 585 osd.585 class hdd
+device 586 osd.586 class hdd
+device 587 osd.587 class hdd
+device 588 osd.588 class hdd
+device 589 osd.589 class hdd
+device 590 osd.590 class hdd
+device 591 osd.591 class hdd
+device 592 osd.592 class hdd
+device 593 osd.593 class hdd
+device 594 osd.594 class hdd
+device 595 osd.595 class hdd
+device 596 osd.596 class hdd
+device 597 osd.597 class hdd
+device 598 osd.598 class hdd
+device 599 osd.599 class hdd
+device 600 osd.600 class ssd
+device 601 osd.601 class ssd
+device 602 osd.602 class ssd
+device 603 osd.603 class ssd
+device 604 osd.604 class ssd
+device 605 osd.605 class ssd
+device 606 osd.606 class ssd
+device 607 osd.607 class ssd
+device 608 osd.608 class hdd
+device 609 osd.609 class hdd
+device 610 osd.610 class hdd
+device 611 osd.611 class hdd
+device 612 osd.612 class hdd
+device 613 osd.613 class hdd
+device 614 osd.614 class hdd
+device 615 osd.615 class hdd
+device 616 osd.616 class hdd
+device 617 osd.617 class hdd
+device 618 osd.618 class hdd
+device 619 osd.619 class hdd
+device 620 osd.620 class hdd
+device 621 osd.621 class hdd
+device 622 osd.622 class hdd
+device 623 osd.623 class hdd
+device 624 osd.624 class ssd
+device 625 osd.625 class ssd
+device 626 osd.626 class ssd
+device 627 osd.627 class ssd
+device 628 osd.628 class ssd
+device 629 osd.629 class ssd
+device 630 osd.630 class ssd
+device 631 osd.631 class ssd
+device 632 osd.632 class hdd
+device 633 osd.633 class hdd
+device 634 osd.634 class hdd
+device 635 osd.635 class hdd
+device 636 osd.636 class hdd
+device 637 osd.637 class hdd
+device 638 osd.638 class hdd
+device 639 osd.639 class hdd
+device 640 osd.640 class hdd
+device 641 osd.641 class hdd
+device 642 osd.642 class hdd
+device 643 osd.643 class hdd
+device 644 osd.644 class hdd
+device 645 osd.645 class hdd
+device 646 osd.646 class hdd
+device 647 osd.647 class hdd
+device 648 osd.648 class ssd
+device 649 osd.649 class ssd
+device 650 osd.650 class ssd
+device 651 osd.651 class ssd
+device 652 osd.652 class ssd
+device 653 osd.653 class ssd
+device 654 osd.654 class ssd
+device 655 osd.655 class ssd
+device 656 osd.656 class hdd
+device 657 osd.657 class hdd
+device 658 osd.658 class hdd
+device 659 osd.659 class hdd
+device 660 osd.660 class hdd
+device 661 osd.661 class hdd
+device 662 osd.662 class hdd
+device 663 osd.663 class hdd
+device 664 osd.664 class hdd
+device 665 osd.665 class hdd
+device 666 osd.666 class hdd
+device 667 osd.667 class hdd
+device 668 osd.668 class hdd
+device 669 osd.669 class hdd
+device 670 osd.670 class hdd
+device 671 osd.671 class hdd
+device 672 osd.672 class ssd
+device 673 osd.673 class ssd
+device 674 osd.674 class ssd
+device 675 osd.675 class ssd
+device 676 osd.676 class ssd
+device 677 osd.677 class ssd
+device 678 osd.678 class ssd
+device 679 osd.679 class ssd
+device 680 osd.680 class hdd
+device 681 osd.681 class hdd
+device 682 osd.682 class hdd
+device 683 osd.683 class hdd
+device 684 osd.684 class hdd
+device 685 osd.685 class hdd
+device 686 osd.686 class hdd
+device 687 osd.687 class hdd
+device 688 osd.688 class hdd
+device 689 osd.689 class hdd
+device 690 osd.690 class hdd
+device 691 osd.691 class hdd
+device 692 osd.692 class hdd
+device 693 osd.693 class hdd
+device 694 osd.694 class hdd
+device 695 osd.695 class hdd
+device 696 osd.696 class ssd
+device 697 osd.697 class ssd
+device 698 osd.698 class ssd
+device 699 osd.699 class ssd
+device 700 osd.700 class ssd
+device 701 osd.701 class ssd
+device 702 osd.702 class ssd
+device 703 osd.703 class ssd
+device 704 osd.704 class hdd
+device 705 osd.705 class hdd
+device 706 osd.706 class hdd
+device 707 osd.707 class hdd
+device 708 osd.708 class hdd
+device 709 osd.709 class hdd
+device 710 osd.710 class hdd
+device 711 osd.711 class hdd
+device 712 osd.712 class hdd
+device 713 osd.713 class hdd
+device 714 osd.714 class hdd
+device 715 osd.715 class hdd
+device 716 osd.716 class hdd
+device 717 osd.717 class hdd
+device 718 osd.718 class hdd
+device 719 osd.719 class hdd
+device 720 osd.720 class ssd
+device 721 osd.721 class ssd
+device 722 osd.722 class ssd
+device 723 osd.723 class ssd
+device 724 osd.724 class ssd
+device 725 osd.725 class ssd
+device 726 osd.726 class ssd
+device 727 osd.727 class ssd
+device 728 osd.728 class hdd
+device 729 osd.729 class hdd
+device 730 osd.730 class hdd
+device 731 osd.731 class hdd
+device 732 osd.732 class hdd
+device 733 osd.733 class hdd
+device 734 osd.734 class hdd
+device 735 osd.735 class hdd
+device 736 osd.736 class hdd
+device 737 osd.737 class hdd
+device 738 osd.738 class hdd
+device 739 osd.739 class hdd
+device 740 osd.740 class hdd
+device 741 osd.741 class hdd
+device 742 osd.742 class hdd
+device 743 osd.743 class hdd
+device 744 osd.744 class ssd
+device 745 osd.745 class ssd
+device 746 osd.746 class ssd
+device 747 osd.747 class ssd
+device 748 osd.748 class ssd
+device 749 osd.749 class ssd
+device 750 osd.750 class ssd
+device 751 osd.751 class ssd
+device 752 osd.752 class hdd
+device 753 osd.753 class hdd
+device 754 osd.754 class hdd
+device 755 osd.755 class hdd
+device 756 osd.756 class hdd
+device 757 osd.757 class hdd
+device 758 osd.758 class hdd
+device 759 osd.759 class hdd
+device 760 osd.760 class hdd
+device 761 osd.761 class hdd
+device 762 osd.762 class hdd
+device 763 osd.763 class hdd
+device 764 osd.764 class hdd
+device 765 osd.765 class hdd
+device 766 osd.766 class hdd
+device 767 osd.767 class hdd
+device 768 osd.768 class ssd
+device 769 osd.769 class ssd
+device 770 osd.770 class ssd
+device 771 osd.771 class ssd
+device 772 osd.772 class ssd
+device 773 osd.773 class ssd
+device 774 osd.774 class ssd
+device 775 osd.775 class ssd
+device 776 osd.776 class hdd
+device 777 osd.777 class hdd
+device 778 osd.778 class hdd
+device 779 osd.779 class hdd
+device 780 osd.780 class hdd
+device 781 osd.781 class hdd
+device 782 osd.782 class hdd
+device 783 osd.783 class hdd
+device 784 osd.784 class hdd
+device 785 osd.785 class hdd
+device 786 osd.786 class hdd
+device 787 osd.787 class hdd
+device 788 osd.788 class hdd
+device 789 osd.789 class hdd
+device 790 osd.790 class hdd
+device 791 osd.791 class hdd
+device 792 osd.792 class ssd
+device 793 osd.793 class ssd
+device 794 osd.794 class ssd
+device 795 osd.795 class ssd
+device 796 osd.796 class ssd
+device 797 osd.797 class ssd
+device 798 osd.798 class ssd
+device 799 osd.799 class ssd
+device 800 osd.800 class hdd
+device 801 osd.801 class hdd
+device 802 osd.802 class hdd
+device 803 osd.803 class hdd
+device 804 osd.804 class hdd
+device 805 osd.805 class hdd
+device 806 osd.806 class hdd
+device 807 osd.807 class hdd
+device 808 osd.808 class hdd
+device 809 osd.809 class hdd
+device 810 osd.810 class hdd
+device 811 osd.811 class hdd
+device 812 osd.812 class hdd
+device 813 osd.813 class hdd
+device 814 osd.814 class hdd
+device 815 osd.815 class hdd
+device 816 osd.816 class ssd
+device 817 osd.817 class ssd
+device 818 osd.818 class ssd
+device 819 osd.819 class ssd
+device 820 osd.820 class ssd
+device 821 osd.821 class ssd
+device 822 osd.822 class ssd
+device 823 osd.823 class ssd
+device 824 osd.824 class hdd
+device 825 osd.825 class hdd
+device 826 osd.826 class hdd
+device 827 osd.827 class hdd
+device 828 osd.828 class hdd
+device 829 osd.829 class hdd
+device 830 osd.830 class hdd
+device 831 osd.831 class hdd
+device 832 osd.832 class hdd
+device 833 osd.833 class hdd
+device 834 osd.834 class hdd
+device 835 osd.835 class hdd
+device 836 osd.836 class hdd
+device 837 osd.837 class hdd
+device 838 osd.838 class hdd
+device 839 osd.839 class hdd
+device 840 osd.840 class ssd
+device 841 osd.841 class ssd
+device 842 osd.842 class ssd
+device 843 osd.843 class ssd
+device 844 osd.844 class ssd
+device 845 osd.845 class ssd
+device 846 osd.846 class ssd
+device 847 osd.847 class ssd
+device 848 osd.848 class hdd
+device 849 osd.849 class hdd
+device 850 osd.850 class hdd
+device 851 osd.851 class hdd
+device 852 osd.852 class hdd
+device 853 osd.853 class hdd
+device 854 osd.854 class hdd
+device 855 osd.855 class hdd
+device 856 osd.856 class hdd
+device 857 osd.857 class hdd
+device 858 osd.858 class hdd
+device 859 osd.859 class hdd
+device 860 osd.860 class hdd
+device 861 osd.861 class hdd
+device 862 osd.862 class hdd
+device 863 osd.863 class hdd
+device 864 osd.864 class ssd
+device 865 osd.865 class ssd
+device 866 osd.866 class ssd
+device 867 osd.867 class ssd
+device 868 osd.868 class ssd
+device 869 osd.869 class ssd
+device 870 osd.870 class ssd
+device 871 osd.871 class ssd
+device 872 osd.872 class hdd
+device 873 osd.873 class hdd
+device 874 osd.874 class hdd
+device 875 osd.875 class hdd
+device 876 osd.876 class hdd
+device 877 osd.877 class hdd
+device 878 osd.878 class hdd
+device 879 osd.879 class hdd
+device 880 osd.880 class hdd
+device 881 osd.881 class hdd
+device 882 osd.882 class hdd
+device 883 osd.883 class hdd
+device 884 osd.884 class hdd
+device 885 osd.885 class hdd
+device 886 osd.886 class hdd
+device 887 osd.887 class hdd
+device 888 osd.888 class ssd
+device 889 osd.889 class ssd
+device 890 osd.890 class ssd
+device 891 osd.891 class ssd
+device 892 osd.892 class ssd
+device 893 osd.893 class ssd
+device 894 osd.894 class ssd
+device 895 osd.895 class ssd
+device 896 osd.896 class hdd
+device 897 osd.897 class hdd
+device 898 osd.898 class hdd
+device 899 osd.899 class hdd
+device 900 osd.900 class hdd
+device 901 osd.901 class hdd
+device 902 osd.902 class hdd
+device 903 osd.903 class hdd
+device 904 osd.904 class hdd
+device 905 osd.905 class hdd
+device 906 osd.906 class hdd
+device 907 osd.907 class hdd
+device 908 osd.908 class hdd
+device 909 osd.909 class hdd
+device 910 osd.910 class hdd
+device 911 osd.911 class hdd
+device 912 osd.912 class ssd
+device 913 osd.913 class ssd
+device 914 osd.914 class ssd
+device 915 osd.915 class ssd
+device 916 osd.916 class ssd
+device 917 osd.917 class ssd
+device 918 osd.918 class ssd
+device 919 osd.919 class ssd
+device 920 osd.920 class hdd
+device 921 osd.921 class hdd
+device 922 osd.922 class hdd
+device 923 osd.923 class hdd
+device 924 osd.924 class hdd
+device 925 osd.925 class hdd
+device 926 osd.926 class hdd
+device 927 osd.927 class hdd
+device 928 osd.928 class hdd
+device 929 osd.929 class hdd
+device 930 osd.930 class hdd
+device 931 osd.931 class hdd
+device 932 osd.932 class hdd
+device 933 osd.933 class hdd
+device 934 osd.934 class hdd
+device 935 osd.935 class hdd
+device 936 osd.936 class ssd
+device 937 osd.937 class ssd
+device 938 osd.938 class ssd
+device 939 osd.939 class ssd
+device 940 osd.940 class ssd
+device 941 osd.941 class ssd
+device 942 osd.942 class ssd
+device 943 osd.943 class ssd
+device 944 osd.944 class hdd
+device 945 osd.945 class hdd
+device 946 osd.946 class hdd
+device 947 osd.947 class hdd
+device 948 osd.948 class hdd
+device 949 osd.949 class hdd
+device 950 osd.950 class hdd
+device 951 osd.951 class hdd
+device 952 osd.952 class hdd
+device 953 osd.953 class hdd
+device 954 osd.954 class hdd
+device 955 osd.955 class hdd
+device 956 osd.956 class hdd
+device 957 osd.957 class hdd
+device 958 osd.958 class hdd
+device 959 osd.959 class hdd
+device 960 osd.960 class ssd
+device 961 osd.961 class ssd
+device 962 osd.962 class ssd
+device 963 osd.963 class ssd
+device 964 osd.964 class ssd
+device 965 osd.965 class ssd
+device 966 osd.966 class ssd
+device 967 osd.967 class ssd
+device 968 osd.968 class hdd
+device 969 osd.969 class hdd
+device 970 osd.970 class hdd
+device 971 osd.971 class hdd
+device 972 osd.972 class hdd
+device 973 osd.973 class hdd
+device 974 osd.974 class hdd
+device 975 osd.975 class hdd
+device 976 osd.976 class hdd
+device 977 osd.977 class hdd
+device 978 osd.978 class hdd
+device 979 osd.979 class hdd
+device 980 osd.980 class hdd
+device 981 osd.981 class hdd
+device 982 osd.982 class hdd
+device 983 osd.983 class hdd
+device 984 osd.984 class ssd
+device 985 osd.985 class ssd
+device 986 osd.986 class ssd
+device 987 osd.987 class ssd
+device 988 osd.988 class ssd
+device 989 osd.989 class ssd
+device 990 osd.990 class ssd
+device 991 osd.991 class ssd
+device 992 osd.992 class hdd
+device 993 osd.993 class hdd
+device 994 osd.994 class hdd
+device 995 osd.995 class hdd
+device 996 osd.996 class hdd
+device 997 osd.997 class hdd
+device 998 osd.998 class hdd
+device 999 osd.999 class hdd
+device 1000 osd.1000 class hdd
+device 1001 osd.1001 class hdd
+device 1002 osd.1002 class hdd
+device 1003 osd.1003 class hdd
+device 1004 osd.1004 class hdd
+device 1005 osd.1005 class hdd
+device 1006 osd.1006 class hdd
+device 1007 osd.1007 class hdd
+device 1008 osd.1008 class ssd
+device 1009 osd.1009 class ssd
+device 1010 osd.1010 class ssd
+device 1011 osd.1011 class ssd
+device 1012 osd.1012 class ssd
+device 1013 osd.1013 class ssd
+device 1014 osd.1014 class ssd
+device 1015 osd.1015 class ssd
+device 1016 osd.1016 class hdd
+device 1017 osd.1017 class hdd
+device 1018 osd.1018 class hdd
+device 1019 osd.1019 class hdd
+device 1020 osd.1020 class hdd
+device 1021 osd.1021 class hdd
+device 1022 osd.1022 class hdd
+device 1023 osd.1023 class hdd
+type 0 osd
+type 1 host
+type 2 rack
+type 3 room
+type 10 root
+host host0 {
+	id -1
+	id -201 class ssd
+	id -401 class hdd
+	alg straw2
+	hash 0
+	item osd.0 weight 0.25000
+	item osd.1 weight 0.50000
+	item osd.2 weight 0.75000
+	item osd.3 weight 1.00000
+	item osd.4 weight 1.25000
+	item osd.5 weight 1.50000
+	item osd.6 weight 1.75000
+	item osd.7 weight 2.00000
+}
+host host1 {
+	id -2
+	id -202 class ssd
+	id -402 class hdd
+	alg straw2
+	hash 0
+	item osd.8 weight 2.25000
+	item osd.9 weight 0.25000
+	item osd.10 weight 0.50000
+	item osd.11 weight 0.75000
+	item osd.12 weight 1.00000
+	item osd.13 weight 1.25000
+	item osd.14 weight 1.50000
+	item osd.15 weight 1.75000
+}
+host host2 {
+	id -3
+	id -203 class ssd
+	id -403 class hdd
+	alg straw2
+	hash 0
+	item osd.16 weight 2.00000
+	item osd.17 weight 2.25000
+	item osd.18 weight 0.25000
+	item osd.19 weight 0.50000
+	item osd.20 weight 0.75000
+	item osd.21 weight 1.00000
+	item osd.22 weight 1.25000
+	item osd.23 weight 1.50000
+}
+host host3 {
+	id -4
+	id -204 class ssd
+	id -404 class hdd
+	alg straw2
+	hash 0
+	item osd.24 weight 1.75000
+	item osd.25 weight 2.00000
+	item osd.26 weight 2.25000
+	item osd.27 weight 0.25000
+	item osd.28 weight 0.50000
+	item osd.29 weight 0.75000
+	item osd.30 weight 1.00000
+	item osd.31 weight 1.25000
+}
+host host4 {
+	id -5
+	id -205 class ssd
+	id -405 class hdd
+	alg straw2
+	hash 0
+	item osd.32 weight 1.50000
+	item osd.33 weight 1.75000
+	item osd.34 weight 2.00000
+	item osd.35 weight 2.25000
+	item osd.36 weight 0.25000
+	item osd.37 weight 0.50000
+	item osd.38 weight 0.75000
+	item osd.39 weight 1.00000
+}
+host host5 {
+	id -6
+	id -206 class ssd
+	id -406 class hdd
+	alg straw2
+	hash 0
+	item osd.40 weight 1.25000
+	item osd.41 weight 1.50000
+	item osd.42 weight 1.75000
+	item osd.43 weight 2.00000
+	item osd.44 weight 2.25000
+	item osd.45 weight 0.25000
+	item osd.46 weight 0.50000
+	item osd.47 weight 0.75000
+}
+host host6 {
+	id -7
+	id -207 class ssd
+	id -407 class hdd
+	alg straw2
+	hash 0
+	item osd.48 weight 1.00000
+	item osd.49 weight 1.25000
+	item osd.50 weight 1.50000
+	item osd.51 weight 1.75000
+	item osd.52 weight 2.00000
+	item osd.53 weight 2.25000
+	item osd.54 weight 0.25000
+	item osd.55 weight 0.50000
+}
+host host7 {
+	id -8
+	id -208 class ssd
+	id -408 class hdd
+	alg straw2
+	hash 0
+	item osd.56 weight 0.75000
+	item osd.57 weight 1.00000
+	item osd.58 weight 1.25000
+	item osd.59 weight 1.50000
+	item osd.60 weight 1.75000
+	item osd.61 weight 2.00000
+	item osd.62 weight 2.25000
+	item osd.63 weight 0.25000
+}
+rack rack0 {
+	id -9
+	id -209 class ssd
+	id -409 class hdd
+	alg straw2
+	hash 0
+	item host0
+	item host1
+	item host2
+	item host3
+	item host4
+	item host5
+	item host6
+	item host7
+}
+host host8 {
+	id -10
+	id -210 class ssd
+	id -410 class hdd
+	alg straw2
+	hash 0
+	item osd.64 weight 0.50000
+	item osd.65 weight 0.75000
+	item osd.66 weight 1.00000
+	item osd.67 weight 1.25000
+	item osd.68 weight 1.50000
+	item osd.69 weight 1.75000
+	item osd.70 weight 2.00000
+	item osd.71 weight 2.25000
+}
+host host9 {
+	id -11
+	id -211 class ssd
+	id -411 class hdd
+	alg straw2
+	hash 0
+	item osd.72 weight 0.25000
+	item osd.73 weight 0.50000
+	item osd.74 weight 0.75000
+	item osd.75 weight 1.00000
+	item osd.76 weight 1.25000
+	item osd.77 weight 1.50000
+	item osd.78 weight 1.75000
+	item osd.79 weight 2.00000
+}
+host host10 {
+	id -12
+	id -212 class ssd
+	id -412 class hdd
+	alg straw2
+	hash 0
+	item osd.80 weight 2.25000
+	item osd.81 weight 0.25000
+	item osd.82 weight 0.50000
+	item osd.83 weight 0.75000
+	item osd.84 weight 1.00000
+	item osd.85 weight 1.25000
+	item osd.86 weight 1.50000
+	item osd.87 weight 1.75000
+}
+host host11 {
+	id -13
+	id -213 class ssd
+	id -413 class hdd
+	alg straw2
+	hash 0
+	item osd.88 weight 2.00000
+	item osd.89 weight 2.25000
+	item osd.90 weight 0.25000
+	item osd.91 weight 0.50000
+	item osd.92 weight 0.75000
+	item osd.93 weight 1.00000
+	item osd.94 weight 1.25000
+	item osd.95 weight 1.50000
+}
+host host12 {
+	id -14
+	id -214 class ssd
+	id -414 class hdd
+	alg straw2
+	hash 0
+	item osd.96 weight 1.75000
+	item osd.97 weight 2.00000
+	item osd.98 weight 2.25000
+	item osd.99 weight 0.25000
+	item osd.100 weight 0.50000
+	item osd.101 weight 0.75000
+	item osd.102 weight 1.00000
+	item osd.103 weight 1.25000
+}
+host host13 {
+	id -15
+	id -215 class ssd
+	id -415 class hdd
+	alg straw2
+	hash 0
+	item osd.104 weight 1.50000
+	item osd.105 weight 1.75000
+	item osd.106 weight 2.00000
+	item osd.107 weight 2.25000
+	item osd.108 weight 0.25000
+	item osd.109 weight 0.50000
+	item osd.110 weight 0.75000
+	item osd.111 weight 1.00000
+}
+host host14 {
+	id -16
+	id -216 class ssd
+	id -416 class hdd
+	alg straw2
+	hash 0
+	item osd.112 weight 1.25000
+	item osd.113 weight 1.50000
+	item osd.114 weight 1.75000
+	item osd.115 weight 2.00000
+	item osd.116 weight 2.25000
+	item osd.117 weight 0.25000
+	item osd.118 weight 0.50000
+	item osd.119 weight 0.75000
+}
+host host15 {
+	id -17
+	id -217 class ssd
+	id -417 class hdd
+	alg straw2
+	hash 0
+	item osd.120 weight 1.00000
+	item osd.121 weight 1.25000
+	item osd.122 weight 1.50000
+	item osd.123 weight 1.75000
+	item osd.124 weight 2.00000
+	item osd.125 weight 2.25000
+	item osd.126 weight 0.25000
+	item osd.127 weight 0.50000
+}
+rack rack1 {
+	id -18
+	id -218 class ssd
+	id -418 class hdd
+	alg straw2
+	hash 0
+	item host8
+	item host9
+	item host10
+	item host11
+	item host12
+	item host13
+	item host14
+	item host15
+}
+host host16 {
+	id -19
+	id -219 class ssd
+	id -419 class hdd
+	alg straw2
+	hash 0
+	item osd.128 weight 0.75000
+	item osd.129 weight 1.00000
+	item osd.130 weight 1.25000
+	item osd.131 weight 1.50000
+	item osd.132 weight 1.75000
+	item osd.133 weight 2.00000
+	item osd.134 weight 2.25000
+	item osd.135 weight 0.25000
+}
+host host17 {
+	id -20
+	id -220 class ssd
+	id -420 class hdd
+	alg straw2
+	hash 0
+	item osd.136 weight 0.50000
+	item osd.137 weight 0.75000
+	item osd.138 weight 1.00000
+	item osd.139 weight 1.25000
+	item osd.140 weight 1.50000
+	item osd.141 weight 1.75000
+	item osd.142 weight 2.00000
+	item osd.143 weight 2.25000
+}
+host host18 {
+	id -21
+	id -221 class ssd
+	id -421 class hdd
+	alg straw2
+	hash 0
+	item osd.144 weight 0.25000
+	item osd.145 weight 0.50000
+	item osd.146 weight 0.75000
+	item osd.147 weight 1.00000
+	item osd.148 weight 1.25000
+	item osd.149 weight 1.50000
+	item osd.150 weight 1.75000
+	item osd.151 weight 2.00000
+}
+host host19 {
+	id -22
+	id -222 class ssd
+	id -422 class hdd
+	alg straw2
+	hash 0
+	item osd.152 weight 2.25000
+	item osd.153 weight 0.25000
+	item osd.154 weight 0.50000
+	item osd.155 weight 0.75000
+	item osd.156 weight 1.00000
+	item osd.157 weight 1.25000
+	item osd.158 weight 1.50000
+	item osd.159 weight 1.75000
+}
+host host20 {
+	id -23
+	id -223 class ssd
+	id -423 class hdd
+	alg straw2
+	hash 0
+	item osd.160 weight 2.00000
+	item osd.161 weight 2.25000
+	item osd.162 weight 0.25000
+	item osd.163 weight 0.50000
+	item osd.164 weight 0.75000
+	item osd.165 weight 1.00000
+	item osd.166 weight 1.25000
+	item osd.167 weight 1.50000
+}
+host host21 {
+	id -24
+	id -224 class ssd
+	id -424 class hdd
+	alg straw2
+	hash 0
+	item osd.168 weight 1.75000
+	item osd.169 weight 2.00000
+	item osd.170 weight 2.25000
+	item osd.171 weight 0.25000
+	item osd.172 weight 0.50000
+	item osd.173 weight 0.75000
+	item osd.174 weight 1.00000
+	item osd.175 weight 1.25000
+}
+host host22 {
+	id -25
+	id -225 class ssd
+	id -425 class hdd
+	alg straw2
+	hash 0
+	item osd.176 weight 1.50000
+	item osd.177 weight 1.75000
+	item osd.178 weight 2.00000
+	item osd.179 weight 2.25000
+	item osd.180 weight 0.25000
+	item osd.181 weight 0.50000
+	item osd.182 weight 0.75000
+	item osd.183 weight 1.00000
+}
+host host23 {
+	id -26
+	id -226 class ssd
+	id -426 class hdd
+	alg straw2
+	hash 0
+	item osd.184 weight 1.25000
+	item osd.185 weight 1.50000
+	item osd.186 weight 1.75000
+	item osd.187 weight 2.00000
+	item osd.188 weight 2.25000
+	item osd.189 weight 0.25000
+	item osd.190 weight 0.50000
+	item osd.191 weight 0.75000
+}
+rack rack2 {
+	id -27
+	id -227 class ssd
+	id -427 class hdd
+	alg straw2
+	hash 0
+	item host16
+	item host17
+	item host18
+	item host19
+	item host20
+	item host21
+	item host22
+	item host23
+}
+host host24 {
+	id -28
+	id -228 class ssd
+	id -428 class hdd
+	alg straw2
+	hash 0
+	item osd.192 weight 1.00000
+	item osd.193 weight 1.25000
+	item osd.194 weight 1.50000
+	item osd.195 weight 1.75000
+	item osd.196 weight 2.00000
+	item osd.197 weight 2.25000
+	item osd.198 weight 0.25000
+	item osd.199 weight 0.50000
+}
+host host25 {
+	id -29
+	id -229 class ssd
+	id -429 class hdd
+	alg straw2
+	hash 0
+	item osd.200 weight 0.75000
+	item osd.201 weight 1.00000
+	item osd.202 weight 1.25000
+	item osd.203 weight 1.50000
+	item osd.204 weight 1.75000
+	item osd.205 weight 2.00000
+	item osd.206 weight 2.25000
+	item osd.207 weight 0.25000
+}
+host host26 {
+	id -30
+	id -230 class ssd
+	id -430 class hdd
+	alg straw2
+	hash 0
+	item osd.208 weight 0.50000
+	item osd.209 weight 0.75000
+	item osd.210 weight 1.00000
+	item osd.211 weight 1.25000
+	item osd.212 weight 1.50000
+	item osd.213 weight 1.75000
+	item osd.214 weight 2.00000
+	item osd.215 weight 2.25000
+}
+host host27 {
+	id -31
+	id -231 class ssd
+	id -431 class hdd
+	alg straw2
+	hash 0
+	item osd.216 weight 0.25000
+	item osd.217 weight 0.50000
+	item osd.218 weight 0.75000
+	item osd.219 weight 1.00000
+	item osd.220 weight 1.25000
+	item osd.221 weight 1.50000
+	item osd.222 weight 1.75000
+	item osd.223 weight 2.00000
+}
+host host28 {
+	id -32
+	id -232 class ssd
+	id -432 class hdd
+	alg straw2
+	hash 0
+	item osd.224 weight 2.25000
+	item osd.225 weight 0.25000
+	item osd.226 weight 0.50000
+	item osd.227 weight 0.75000
+	item osd.228 weight 1.00000
+	item osd.229 weight 1.25000
+	item osd.230 weight 1.50000
+	item osd.231 weight 1.75000
+}
+host host29 {
+	id -33
+	id -233 class ssd
+	id -433 class hdd
+	alg straw2
+	hash 0
+	item osd.232 weight 2.00000
+	item osd.233 weight 2.25000
+	item osd.234 weight 0.25000
+	item osd.235 weight 0.50000
+	item osd.236 weight 0.75000
+	item osd.237 weight 1.00000
+	item osd.238 weight 1.25000
+	item osd.239 weight 1.50000
+}
+host host30 {
+	id -34
+	id -234 class ssd
+	id -434 class hdd
+	alg straw2
+	hash 0
+	item osd.240 weight 1.75000
+	item osd.241 weight 2.00000
+	item osd.242 weight 2.25000
+	item osd.243 weight 0.25000
+	item osd.244 weight 0.50000
+	item osd.245 weight 0.75000
+	item osd.246 weight 1.00000
+	item osd.247 weight 1.25000
+}
+host host31 {
+	id -35
+	id -235 class ssd
+	id -435 class hdd
+	alg straw2
+	hash 0
+	item osd.248 weight 1.50000
+	item osd.249 weight 1.75000
+	item osd.250 weight 2.00000
+	item osd.251 weight 2.25000
+	item osd.252 weight 0.25000
+	item osd.253 weight 0.50000
+	item osd.254 weight 0.75000
+	item osd.255 weight 1.00000
+}
+rack rack3 {
+	id -36
+	id -236 class ssd
+	id -436 class hdd
+	alg straw2
+	hash 0
+	item host24
+	item host25
+	item host26
+	item host27
+	item host28
+	item host29
+	item host30
+	item host31
+}
+room room0 {
+	id -37
+	id -237 class ssd
+	id -437 class hdd
+	alg straw2
+	hash 0
+	item rack0
+	item rack1
+	item rack2
+	item rack3
+}
+host host32 {
+	id -38
+	id -238 class ssd
+	id -438 class hdd
+	alg uniform
+	hash 0
+	item osd.256 weight 1.00000
+	item osd.257 weight 1.00000
+	item osd.258 weight 1.00000
+	item osd.259 weight 1.00000
+	item osd.260 weight 1.00000
+	item osd.261 weight 1.00000
+	item osd.262 weight 1.00000
+	item osd.263 weight 1.00000
+}
+host host33 {
+	id -39
+	id -239 class ssd
+	id -439 class hdd
+	alg uniform
+	hash 0
+	item osd.264 weight 1.00000
+	item osd.265 weight 1.00000
+	item osd.266 weight 1.00000
+	item osd.267 weight 1.00000
+	item osd.268 weight 1.00000
+	item osd.269 weight 1.00000
+	item osd.270 weight 1.00000
+	item osd.271 weight 1.00000
+}
+host host34 {
+	id -40
+	id -240 class ssd
+	id -440 class hdd
+	alg uniform
+	hash 0
+	item osd.272 weight 1.00000
+	item osd.273 weight 1.00000
+	item osd.274 weight 1.00000
+	item osd.275 weight 1.00000
+	item osd.276 weight 1.00000
+	item osd.277 weight 1.00000
+	item osd.278 weight 1.00000
+	item osd.279 weight 1.00000
+}
+host host35 {
+	id -41
+	id -241 class ssd
+	id -441 class hdd
+	alg uniform
+	hash 0
+	item osd.280 weight 1.00000
+	item osd.281 weight 1.00000
+	item osd.282 weight 1.00000
+	item osd.283 weight 1.00000
+	item osd.284 weight 1.00000
+	item osd.285 weight 1.00000
+	item osd.286 weight 1.00000
+	item osd.287 weight 1.00000
+}
+host host36 {
+	id -42
+	id -242 class ssd
+	id -442 class hdd
+	alg uniform
+	hash 0
+	item osd.288 weight 1.00000
+	item osd.289 weight 1.00000
+	item osd.290 weight 1.00000
+	item osd.291 weight 1.00000
+	item osd.292 weight 1.00000
+	item osd.293 weight 1.00000
+	item osd.294 weight 1.00000
+	item osd.295 weight 1.00000
+}
+host host37 {
+	id -43
+	id -243 class ssd
+	id -443 class hdd
+	alg uniform
+	hash 0
+	item osd.296 weight 1.00000
+	item osd.297 weight 1.00000
+	item osd.298 weight 1.00000
+	item osd.299 weight 1.00000
+	item osd.300 weight 1.00000
+	item osd.301 weight 1.00000
+	item osd.302 weight 1.00000
+	item osd.303 weight 1.00000
+}
+host host38 {
+	id -44
+	id -244 class ssd
+	id -444 class hdd
+	alg uniform
+	hash 0
+	item osd.304 weight 1.00000
+	item osd.305 weight 1.00000
+	item osd.306 weight 1.00000
+	item osd.307 weight 1.00000
+	item osd.308 weight 1.00000
+	item osd.309 weight 1.00000
+	item osd.310 weight 1.00000
+	item osd.311 weight 1.00000
+}
+host host39 {
+	id -45
+	id -245 class ssd
+	id -445 class hdd
+	alg uniform
+	hash 0
+	item osd.312 weight 1.00000
+	item osd.313 weight 1.00000
+	item osd.314 weight 1.00000
+	item osd.315 weight 1.00000
+	item osd.316 weight 1.00000
+	item osd.317 weight 1.00000
+	item osd.318 weight 1.00000
+	item osd.319 weight 1.00000
+}
+rack rack4 {
+	id -46
+	id -246 class ssd
+	id -446 class hdd
+	alg straw2
+	hash 0
+	item host32
+	item host33
+	item host34
+	item host35
+	item host36
+	item host37
+	item host38
+	item host39
+}
+host host40 {
+	id -47
+	id -247 class ssd
+	id -447 class hdd
+	alg tree
+	hash 0
+	item osd.320 weight 1.50000
+	item osd.321 weight 1.75000
+	item osd.322 weight 2.00000
+	item osd.323 weight 2.25000
+	item osd.324 weight 0.25000
+	item osd.325 weight 0.50000
+	item osd.326 weight 0.75000
+	item osd.327 weight 1.00000
+}
+host host41 {
+	id -48
+	id -248 class ssd
+	id -448 class hdd
+	alg tree
+	hash 0
+	item osd.328 weight 1.25000
+	item osd.329 weight 1.50000
+	item osd.330 weight 1.75000
+	item osd.331 weight 2.00000
+	item osd.332 weight 2.25000
+	item osd.333 weight 0.25000
+	item osd.334 weight 0.50000
+	item osd.335 weight 0.75000
+}
+host host42 {
+	id -49
+	id -249 class ssd
+	id -449 class hdd
+	alg tree
+	hash 0
+	item osd.336 weight 1.00000
+	item osd.337 weight 1.25000
+	item osd.338 weight 1.50000
+	item osd.339 weight 1.75000
+	item osd.340 weight 2.00000
+	item osd.341 weight 2.25000
+	item osd.342 weight 0.25000
+	item osd.343 weight 0.50000
+}
+host host43 {
+	id -50
+	id -250 class ssd
+	id -450 class hdd
+	alg tree
+	hash 0
+	item osd.344 weight 0.75000
+	item osd.345 weight 1.00000
+	item osd.346 weight 1.25000
+	item osd.347 weight 1.50000
+	item osd.348 weight 1.75000
+	item osd.349 weight 2.00000
+	item osd.350 weight 2.25000
+	item osd.351 weight 0.25000
+}
+host host44 {
+	id -51
+	id -251 class ssd
+	id -451 class hdd
+	alg tree
+	hash 0
+	item osd.352 weight 0.50000
+	item osd.353 weight 0.75000
+	item osd.354 weight 1.00000
+	item osd.355 weight 1.25000
+	item osd.356 weight 1.50000
+	item osd.357 weight 1.75000
+	item osd.358 weight 2.00000
+	item osd.359 weight 2.25000
+}
+host host45 {
+	id -52
+	id -252 class ssd
+	id -452 class hdd
+	alg tree
+	hash 0
+	item osd.360 weight 0.25000
+	item osd.361 weight 0.50000
+	item osd.362 weight 0.75000
+	item osd.363 weight 1.00000
+	item osd.364 weight 1.25000
+	item osd.365 weight 1.50000
+	item osd.366 weight 1.75000
+	item osd.367 weight 2.00000
+}
+host host46 {
+	id -53
+	id -253 class ssd
+	id -453 class hdd
+	alg tree
+	hash 0
+	item osd.368 weight 2.25000
+	item osd.369 weight 0.25000
+	item osd.370 weight 0.50000
+	item osd.371 weight 0.75000
+	item osd.372 weight 1.00000
+	item osd.373 weight 1.25000
+	item osd.374 weight 1.50000
+	item osd.375 weight 1.75000
+}
+host host47 {
+	id -54
+	id -254 class ssd
+	id -454 class hdd
+	alg tree
+	hash 0
+	item osd.376 weight 2.00000
+	item osd.377 weight 2.25000
+	item osd.378 weight 0.25000
+	item osd.379 weight 0.50000
+	item osd.380 weight 0.75000
+	item osd.381 weight 1.00000
+	item osd.382 weight 1.25000
+	item osd.383 weight 1.50000
+}
+rack rack5 {
+	id -55
+	id -255 class ssd
+	id -455 class hdd
+	alg straw2
+	hash 0
+	item host40
+	item host41
+	item host42
+	item host43
+	item host44
+	item host45
+	item host46
+	item host47
+}
+host host48 {
+	id -56
+	id -256 class ssd
+	id -456 class hdd
+	alg tree
+	hash 0
+	item osd.384 weight 1.75000
+	item osd.385 weight 2.00000
+	item osd.386 weight 2.25000
+	item osd.387 weight 0.25000
+	item osd.388 weight 0.50000
+	item osd.389 weight 0.75000
+	item osd.390 weight 1.00000
+	item osd.391 weight 1.25000
+}
+host host49 {
+	id -57
+	id -257 class ssd
+	id -457 class hdd
+	alg tree
+	hash 0
+	item osd.392 weight 1.50000
+	item osd.393 weight 1.75000
+	item osd.394 weight 2.00000
+	item osd.395 weight 2.25000
+	item osd.396 weight 0.25000
+	item osd.397 weight 0.50000
+	item osd.398 weight 0.75000
+	item osd.399 weight 1.00000
+}
+host host50 {
+	id -58
+	id -258 class ssd
+	id -458 class hdd
+	alg tree
+	hash 0
+	item osd.400 weight 1.25000
+	item osd.401 weight 1.50000
+	item osd.402 weight 1.75000
+	item osd.403 weight 2.00000
+	item osd.404 weight 2.25000
+	item osd.405 weight 0.25000
+	item osd.406 weight 0.50000
+	item osd.407 weight 0.75000
+}
+host host51 {
+	id -59
+	id -259 class ssd
+	id -459 class hdd
+	alg tree
+	hash 0
+	item osd.408 weight 1.00000
+	item osd.409 weight 1.25000
+	item osd.410 weight 1.50000
+	item osd.411 weight 1.75000
+	item osd.412 weight 2.00000
+	item osd.413 weight 2.25000
+	item osd.414 weight 0.25000
+	item osd.415 weight 0.50000
+}
+host host52 {
+	id -60
+	id -260 class ssd
+	id -460 class hdd
+	alg tree
+	hash 0
+	item osd.416 weight 0.75000
+	item osd.417 weight 1.00000
+	item osd.418 weight 1.25000
+	item osd.419 weight 1.50000
+	item osd.420 weight 1.75000
+	item osd.421 weight 2.00000
+	item osd.422 weight 2.25000
+	item osd.423 weight 0.25000
+}
+host host53 {
+	id -61
+	id -261 class ssd
+	id -461 class hdd
+	alg tree
+	hash 0
+	item osd.424 weight 0.50000
+	item osd.425 weight 0.75000
+	item osd.426 weight 1.00000
+	item osd.427 weight 1.25000
+	item osd.428 weight 1.50000
+	item osd.429 weight 1.75000
+	item osd.430 weight 2.00000
+	item osd.431 weight 2.25000
+}
+host host54 {
+	id -62
+	id -262 class ssd
+	id -462 class hdd
+	alg tree
+	hash 0
+	item osd.432 weight 0.25000
+	item osd.433 weight 0.50000
+	item osd.434 weight 0.75000
+	item osd.435 weight 1.00000
+	item osd.436 weight 1.25000
+	item osd.437 weight 1.50000
+	item osd.438 weight 1.75000
+	item osd.439 weight 2.00000
+}
+host host55 {
+	id -63
+	id -263 class ssd
+	id -463 class hdd
+	alg tree
+	hash 0
+	item osd.440 weight 2.25000
+	item osd.441 weight 0.25000
+	item osd.442 weight 0.50000
+	item osd.443 weight 0.75000
+	item osd.444 weight 1.00000
+	item osd.445 weight 1.25000
+	item osd.446 weight 1.50000
+	item osd.447 weight 1.75000
+}
+rack rack6 {
+	id -64
+	id -264 class ssd
+	id -464 class hdd
+	alg straw2
+	hash 0
+	item host48
+	item host49
+	item host50
+	item host51
+	item host52
+	item host53
+	item host54
+	item host55
+}
+host host56 {
+	id -65
+	id -265 class ssd
+	id -465 class hdd
+	alg tree
+	hash 0
+	item osd.448 weight 2.00000
+	item osd.449 weight 2.25000
+	item osd.450 weight 0.25000
+	item osd.451 weight 0.50000
+	item osd.452 weight 0.75000
+	item osd.453 weight 1.00000
+	item osd.454 weight 1.25000
+	item osd.455 weight 1.50000
+}
+host host57 {
+	id -66
+	id -266 class ssd
+	id -466 class hdd
+	alg tree
+	hash 0
+	item osd.456 weight 1.75000
+	item osd.457 weight 2.00000
+	item osd.458 weight 2.25000
+	item osd.459 weight 0.25000
+	item osd.460 weight 0.50000
+	item osd.461 weight 0.75000
+	item osd.462 weight 1.00000
+	item osd.463 weight 1.25000
+}
+host host58 {
+	id -67
+	id -267 class ssd
+	id -467 class hdd
+	alg tree
+	hash 0
+	item osd.464 weight 1.50000
+	item osd.465 weight 1.75000
+	item osd.466 weight 2.00000
+	item osd.467 weight 2.25000
+	item osd.468 weight 0.25000
+	item osd.469 weight 0.50000
+	item osd.470 weight 0.75000
+	item osd.471 weight 1.00000
+}
+host host59 {
+	id -68
+	id -268 class ssd
+	id -468 class hdd
+	alg tree
+	hash 0
+	item osd.472 weight 1.25000
+	item osd.473 weight 1.50000
+	item osd.474 weight 1.75000
+	item osd.475 weight 2.00000
+	item osd.476 weight 2.25000
+	item osd.477 weight 0.25000
+	item osd.478 weight 0.50000
+	item osd.479 weight 0.75000
+}
+host host60 {
+	id -69
+	id -269 class ssd
+	id -469 class hdd
+	alg tree
+	hash 0
+	item osd.480 weight 1.00000
+	item osd.481 weight 1.25000
+	item osd.482 weight 1.50000
+	item osd.483 weight 1.75000
+	item osd.484 weight 2.00000
+	item osd.485 weight 2.25000
+	item osd.486 weight 0.25000
+	item osd.487 weight 0.50000
+}
+host host61 {
+	id -70
+	id -270 class ssd
+	id -470 class hdd
+	alg tree
+	hash 0
+	item osd.488 weight 0.75000
+	item osd.489 weight 1.00000
+	item osd.490 weight 1.25000
+	item osd.491 weight 1.50000
+	item osd.492 weight 1.75000
+	item osd.493 weight 2.00000
+	item osd.494 weight 2.25000
+	item osd.495 weight 0.25000
+}
+host host62 {
+	id -71
+	id -271 class ssd
+	id -471 class hdd
+	alg tree
+	hash 0
+	item osd.496 weight 0.50000
+	item osd.497 weight 0.75000
+	item osd.498 weight 1.00000
+	item osd.499 weight 1.25000
+	item osd.500 weight 1.50000
+	item osd.501 weight 1.75000
+	item osd.502 weight 2.00000
+	item osd.503 weight 2.25000
+}
+host host63 {
+	id -72
+	id -272 class ssd
+	id -472 class hdd
+	alg tree
+	hash 0
+	item osd.504 weight 0.25000
+	item osd.505 weight 0.50000
+	item osd.506 weight 0.75000
+	item osd.507 weight 1.00000
+	item osd.508 weight 1.25000
+	item osd.509 weight 1.50000
+	item osd.510 weight 1.75000
+	item osd.511 weight 2.00000
+}
+rack rack7 {
+	id -73
+	id -273 class ssd
+	id -473 class hdd
+	alg straw2
+	hash 0
+	item host56
+	item host57
+	item host58
+	item host59
+	item host60
+	item host61
+	item host62
+	item host63
+}
+room room1 {
+	id -74
+	id -274 class ssd
+	id -474 class hdd
+	alg straw2
+	hash 0
+	item rack4
+	item rack5
+	item rack6
+	item rack7
+}
+host host64 {
+	id -75
+	id -275 class ssd
+	id -475 class hdd
+	alg straw2
+	hash 0
+	item osd.512 weight 2.25000
+	item osd.513 weight 0.25000
+	item osd.514 weight 0.50000
+	item osd.515 weight 0.75000
+	item osd.516 weight 1.00000
+	item osd.517 weight 1.25000
+	item osd.518 weight 1.50000
+	item osd.519 weight 1.75000
+}
+host host65 {
+	id -76
+	id -276 class ssd
+	id -476 class hdd
+	alg straw2
+	hash 0
+	item osd.520 weight 2.00000
+	item osd.521 weight 2.25000
+	item osd.522 weight 0.25000
+	item osd.523 weight 0.50000
+	item osd.524 weight 0.75000
+	item osd.525 weight 1.00000
+	item osd.526 weight 1.25000
+	item osd.527 weight 1.50000
+}
+host host66 {
+	id -77
+	id -277 class ssd
+	id -477 class hdd
+	alg straw2
+	hash 0
+	item osd.528 weight 1.75000
+	item osd.529 weight 2.00000
+	item osd.530 weight 2.25000
+	item osd.531 weight 0.25000
+	item osd.532 weight 0.50000
+	item osd.533 weight 0.75000
+	item osd.534 weight 1.00000
+	item osd.535 weight 1.25000
+}
+host host67 {
+	id -78
+	id -278 class ssd
+	id -478 class hdd
+	alg straw2
+	hash 0
+	item osd.536 weight 1.50000
+	item osd.537 weight 1.75000
+	item osd.538 weight 2.00000
+	item osd.539 weight 2.25000
+	item osd.540 weight 0.25000
+	item osd.541 weight 0.50000
+	item osd.542 weight 0.75000
+	item osd.543 weight 1.00000
+}
+host host68 {
+	id -79
+	id -279 class ssd
+	id -479 class hdd
+	alg straw2
+	hash 0
+	item osd.544 weight 1.25000
+	item osd.545 weight 1.50000
+	item osd.546 weight 1.75000
+	item osd.547 weight 2.00000
+	item osd.548 weight 2.25000
+	item osd.549 weight 0.25000
+	item osd.550 weight 0.50000
+	item osd.551 weight 0.75000
+}
+host host69 {
+	id -80
+	id -280 class ssd
+	id -480 class hdd
+	alg straw2
+	hash 0
+	item osd.552 weight 1.00000
+	item osd.553 weight 1.25000
+	item osd.554 weight 1.50000
+	item osd.555 weight 1.75000
+	item osd.556 weight 2.00000
+	item osd.557 weight 2.25000
+	item osd.558 weight 0.25000
+	item osd.559 weight 0.50000
+}
+host host70 {
+	id -81
+	id -281 class ssd
+	id -481 class hdd
+	alg straw2
+	hash 0
+	item osd.560 weight 0.75000
+	item osd.561 weight 1.00000
+	item osd.562 weight 1.25000
+	item osd.563 weight 1.50000
+	item osd.564 weight 1.75000
+	item osd.565 weight 2.00000
+	item osd.566 weight 2.25000
+	item osd.567 weight 0.25000
+}
+host host71 {
+	id -82
+	id -282 class ssd
+	id -482 class hdd
+	alg straw2
+	hash 0
+	item osd.568 weight 0.50000
+	item osd.569 weight 0.75000
+	item osd.570 weight 1.00000
+	item osd.571 weight 1.25000
+	item osd.572 weight 1.50000
+	item osd.573 weight 1.75000
+	item osd.574 weight 2.00000
+	item osd.575 weight 2.25000
+}
+rack rack8 {
+	id -83
+	id -283 class ssd
+	id -483 class hdd
+	alg list
+	hash 0
+	item host64
+	item host65
+	item host66
+	item host67
+	item host68
+	item host69
+	item host70
+	item host71
+}
+host host72 {
+	id -84
+	id -284 class ssd
+	id -484 class hdd
+	alg straw2
+	hash 0
+	item osd.576 weight 0.25000
+	item osd.577 weight 0.50000
+	item osd.578 weight 0.75000
+	item osd.579 weight 1.00000
+	item osd.580 weight 1.25000
+	item osd.581 weight 1.50000
+	item osd.582 weight 1.75000
+	item osd.583 weight 2.00000
+}
+host host73 {
+	id -85
+	id -285 class ssd
+	id -485 class hdd
+	alg straw2
+	hash 0
+	item osd.584 weight 2.25000
+	item osd.585 weight 0.25000
+	item osd.586 weight 0.50000
+	item osd.587 weight 0.75000
+	item osd.588 weight 1.00000
+	item osd.589 weight 1.25000
+	item osd.590 weight 1.50000
+	item osd.591 weight 1.75000
+}
+host host74 {
+	id -86
+	id -286 class ssd
+	id -486 class hdd
+	alg straw2
+	hash 0
+	item osd.592 weight 2.00000
+	item osd.593 weight 2.25000
+	item osd.594 weight 0.25000
+	item osd.595 weight 0.50000
+	item osd.596 weight 0.75000
+	item osd.597 weight 1.00000
+	item osd.598 weight 1.25000
+	item osd.599 weight 1.50000
+}
+host host75 {
+	id -87
+	id -287 class ssd
+	id -487 class hdd
+	alg straw2
+	hash 0
+	item osd.600 weight 1.75000
+	item osd.601 weight 2.00000
+	item osd.602 weight 2.25000
+	item osd.603 weight 0.25000
+	item osd.604 weight 0.50000
+	item osd.605 weight 0.75000
+	item osd.606 weight 1.00000
+	item osd.607 weight 1.25000
+}
+host host76 {
+	id -88
+	id -288 class ssd
+	id -488 class hdd
+	alg straw2
+	hash 0
+	item osd.608 weight 1.50000
+	item osd.609 weight 1.75000
+	item osd.610 weight 2.00000
+	item osd.611 weight 2.25000
+	item osd.612 weight 0.25000
+	item osd.613 weight 0.50000
+	item osd.614 weight 0.75000
+	item osd.615 weight 1.00000
+}
+host host77 {
+	id -89
+	id -289 class ssd
+	id -489 class hdd
+	alg straw2
+	hash 0
+	item osd.616 weight 1.25000
+	item osd.617 weight 1.50000
+	item osd.618 weight 1.75000
+	item osd.619 weight 2.00000
+	item osd.620 weight 2.25000
+	item osd.621 weight 0.25000
+	item osd.622 weight 0.50000
+	item osd.623 weight 0.75000
+}
+host host78 {
+	id -90
+	id -290 class ssd
+	id -490 class hdd
+	alg straw2
+	hash 0
+	item osd.624 weight 1.00000
+	item osd.625 weight 1.25000
+	item osd.626 weight 1.50000
+	item osd.627 weight 1.75000
+	item osd.628 weight 2.00000
+	item osd.629 weight 2.25000
+	item osd.630 weight 0.25000
+	item osd.631 weight 0.50000
+}
+host host79 {
+	id -91
+	id -291 class ssd
+	id -491 class hdd
+	alg straw2
+	hash 0
+	item osd.632 weight 0.75000
+	item osd.633 weight 1.00000
+	item osd.634 weight 1.25000
+	item osd.635 weight 1.50000
+	item osd.636 weight 1.75000
+	item osd.637 weight 2.00000
+	item osd.638 weight 2.25000
+	item osd.639 weight 0.25000
+}
+rack rack9 {
+	id -92
+	id -292 class ssd
+	id -492 class hdd
+	alg list
+	hash 0
+	item host72
+	item host73
+	item host74
+	item host75
+	item host76
+	item host77
+	item host78
+	item host79
+}
+host host80 {
+	id -93
+	id -293 class ssd
+	id -493 class hdd
+	alg straw2
+	hash 0
+	item osd.640 weight 0.50000
+	item osd.641 weight 0.75000
+	item osd.642 weight 1.00000
+	item osd.643 weight 1.25000
+	item osd.644 weight 1.50000
+	item osd.645 weight 1.75000
+	item osd.646 weight 2.00000
+	item osd.647 weight 2.25000
+}
+host host81 {
+	id -94
+	id -294 class ssd
+	id -494 class hdd
+	alg straw2
+	hash 0
+	item osd.648 weight 0.25000
+	item osd.649 weight 0.50000
+	item osd.650 weight 0.75000
+	item osd.651 weight 1.00000
+	item osd.652 weight 1.25000
+	item osd.653 weight 1.50000
+	item osd.654 weight 1.75000
+	item osd.655 weight 2.00000
+}
+host host82 {
+	id -95
+	id -295 class ssd
+	id -495 class hdd
+	alg straw2
+	hash 0
+	item osd.656 weight 2.25000
+	item osd.657 weight 0.25000
+	item osd.658 weight 0.50000
+	item osd.659 weight 0.75000
+	item osd.660 weight 1.00000
+	item osd.661 weight 1.25000
+	item osd.662 weight 1.50000
+	item osd.663 weight 1.75000
+}
+host host83 {
+	id -96
+	id -296 class ssd
+	id -496 class hdd
+	alg straw2
+	hash 0
+	item osd.664 weight 2.00000
+	item osd.665 weight 2.25000
+	item osd.666 weight 0.25000
+	item osd.667 weight 0.50000
+	item osd.668 weight 0.75000
+	item osd.669 weight 1.00000
+	item osd.670 weight 1.25000
+	item osd.671 weight 1.50000
+}
+host host84 {
+	id -97
+	id -297 class ssd
+	id -497 class hdd
+	alg straw2
+	hash 0
+	item osd.672 weight 1.75000
+	item osd.673 weight 2.00000
+	item osd.674 weight 2.25000
+	item osd.675 weight 0.25000
+	item osd.676 weight 0.50000
+	item osd.677 weight 0.75000
+	item osd.678 weight 1.00000
+	item osd.679 weight 1.25000
+}
+host host85 {
+	id -98
+	id -298 class ssd
+	id -498 class hdd
+	alg straw2
+	hash 0
+	item osd.680 weight 1.50000
+	item osd.681 weight 1.75000
+	item osd.682 weight 2.00000
+	item osd.683 weight 2.25000
+	item osd.684 weight 0.25000
+	item osd.685 weight 0.50000
+	item osd.686 weight 0.75000
+	item osd.687 weight 1.00000
+}
+host host86 {
+	id -99
+	id -299 class ssd
+	id -499 class hdd
+	alg straw2
+	hash 0
+	item osd.688 weight 1.25000
+	item osd.689 weight 1.50000
+	item osd.690 weight 1.75000
+	item osd.691 weight 2.00000
+	item osd.692 weight 2.25000
+	item osd.693 weight 0.25000
+	item osd.694 weight 0.50000
+	item osd.695 weight 0.75000
+}
+host host87 {
+	id -100
+	id -300 class ssd
+	id -500 class hdd
+	alg straw2
+	hash 0
+	item osd.696 weight 1.00000
+	item osd.697 weight 1.25000
+	item osd.698 weight 1.50000
+	item osd.699 weight 1.75000
+	item osd.700 weight 2.00000
+	item osd.701 weight 2.25000
+	item osd.702 weight 0.25000
+	item osd.703 weight 0.50000
+}
+rack rack10 {
+	id -101
+	id -301 class ssd
+	id -501 class hdd
+	alg list
+	hash 0
+	item host80
+	item host81
+	item host82
+	item host83
+	item host84
+	item host85
+	item host86
+	item host87
+}
+host host88 {
+	id -102
+	id -302 class ssd
+	id -502 class hdd
+	alg straw2
+	hash 0
+	item osd.704 weight 0.75000
+	item osd.705 weight 1.00000
+	item osd.706 weight 1.25000
+	item osd.707 weight 1.50000
+	item osd.708 weight 1.75000
+	item osd.709 weight 2.00000
+	item osd.710 weight 2.25000
+	item osd.711 weight 0.25000
+}
+host host89 {
+	id -103
+	id -303 class ssd
+	id -503 class hdd
+	alg straw2
+	hash 0
+	item osd.712 weight 0.50000
+	item osd.713 weight 0.75000
+	item osd.714 weight 1.00000
+	item osd.715 weight 1.25000
+	item osd.716 weight 1.50000
+	item osd.717 weight 1.75000
+	item osd.718 weight 2.00000
+	item osd.719 weight 2.25000
+}
+host host90 {
+	id -104
+	id -304 class ssd
+	id -504 class hdd
+	alg straw2
+	hash 0
+	item osd.720 weight 0.25000
+	item osd.721 weight 0.50000
+	item osd.722 weight 0.75000
+	item osd.723 weight 1.00000
+	item osd.724 weight 1.25000
+	item osd.725 weight 1.50000
+	item osd.726 weight 1.75000
+	item osd.727 weight 2.00000
+}
+host host91 {
+	id -105
+	id -305 class ssd
+	id -505 class hdd
+	alg straw2
+	hash 0
+	item osd.728 weight 2.25000
+	item osd.729 weight 0.25000
+	item osd.730 weight 0.50000
+	item osd.731 weight 0.75000
+	item osd.732 weight 1.00000
+	item osd.733 weight 1.25000
+	item osd.734 weight 1.50000
+	item osd.735 weight 1.75000
+}
+host host92 {
+	id -106
+	id -306 class ssd
+	id -506 class hdd
+	alg straw2
+	hash 0
+	item osd.736 weight 2.00000
+	item osd.737 weight 2.25000
+	item osd.738 weight 0.25000
+	item osd.739 weight 0.50000
+	item osd.740 weight 0.75000
+	item osd.741 weight 1.00000
+	item osd.742 weight 1.25000
+	item osd.743 weight 1.50000
+}
+host host93 {
+	id -107
+	id -307 class ssd
+	id -507 class hdd
+	alg straw2
+	hash 0
+	item osd.744 weight 1.75000
+	item osd.745 weight 2.00000
+	item osd.746 weight 2.25000
+	item osd.747 weight 0.25000
+	item osd.748 weight 0.50000
+	item osd.749 weight 0.75000
+	item osd.750 weight 1.00000
+	item osd.751 weight 1.25000
+}
+host host94 {
+	id -108
+	id -308 class ssd
+	id -508 class hdd
+	alg straw2
+	hash 0
+	item osd.752 weight 1.50000
+	item osd.753 weight 1.75000
+	item osd.754 weight 2.00000
+	item osd.755 weight 2.25000
+	item osd.756 weight 0.25000
+	item osd.757 weight 0.50000
+	item osd.758 weight 0.75000
+	item osd.759 weight 1.00000
+}
+host host95 {
+	id -109
+	id -309 class ssd
+	id -509 class hdd
+	alg straw2
+	hash 0
+	item osd.760 weight 1.25000
+	item osd.761 weight 1.50000
+	item osd.762 weight 1.75000
+	item osd.763 weight 2.00000
+	item osd.764 weight 2.25000
+	item osd.765 weight 0.25000
+	item osd.766 weight 0.50000
+	item osd.767 weight 0.75000
+}
+rack rack11 {
+	id -110
+	id -310 class ssd
+	id -510 class hdd
+	alg list
+	hash 0
+	item host88
+	item host89
+	item host90
+	item host91
+	item host92
+	item host93
+	item host94
+	item host95
+}
+room room2 {
+	id -111
+	id -311 class ssd
+	id -511 class hdd
+	alg straw2
+	hash 0
+	item rack8
+	item rack9
+	item rack10
+	item rack11
+}
+host host96 {
+	id -112
+	id -312 class ssd
+	id -512 class hdd
+	alg straw
+	hash 0
+	item osd.768 weight 1.00000
+	item osd.769 weight 1.25000
+	item osd.770 weight 1.50000
+	item osd.771 weight 1.75000
+	item osd.772 weight 2.00000
+	item osd.773 weight 2.25000
+	item osd.774 weight 0.25000
+	item osd.775 weight 0.50000
+}
+host host97 {
+	id -113
+	id -313 class ssd
+	id -513 class hdd
+	alg straw
+	hash 0
+	item osd.776 weight 0.75000
+	item osd.777 weight 1.00000
+	item osd.778 weight 1.25000
+	item osd.779 weight 1.50000
+	item osd.780 weight 1.75000
+	item osd.781 weight 2.00000
+	item osd.782 weight 2.25000
+	item osd.783 weight 0.25000
+}
+host host98 {
+	id -114
+	id -314 class ssd
+	id -514 class hdd
+	alg straw
+	hash 0
+	item osd.784 weight 0.50000
+	item osd.785 weight 0.75000
+	item osd.786 weight 1.00000
+	item osd.787 weight 1.25000
+	item osd.788 weight 1.50000
+	item osd.789 weight 1.75000
+	item osd.790 weight 2.00000
+	item osd.791 weight 2.25000
+}
+host host99 {
+	id -115
+	id -315 class ssd
+	id -515 class hdd
+	alg straw
+	hash 0
+	item osd.792 weight 0.25000
+	item osd.793 weight 0.50000
+	item osd.794 weight 0.75000
+	item osd.795 weight 1.00000
+	item osd.796 weight 1.25000
+	item osd.797 weight 1.50000
+	item osd.798 weight 1.75000
+	item osd.799 weight 2.00000
+}
+host host100 {
+	id -116
+	id -316 class ssd
+	id -516 class hdd
+	alg straw
+	hash 0
+	item osd.800 weight 2.25000
+	item osd.801 weight 0.25000
+	item osd.802 weight 0.50000
+	item osd.803 weight 0.75000
+	item osd.804 weight 1.00000
+	item osd.805 weight 1.25000
+	item osd.806 weight 1.50000
+	item osd.807 weight 1.75000
+}
+host host101 {
+	id -117
+	id -317 class ssd
+	id -517 class hdd
+	alg straw
+	hash 0
+	item osd.808 weight 2.00000
+	item osd.809 weight 2.25000
+	item osd.810 weight 0.25000
+	item osd.811 weight 0.50000
+	item osd.812 weight 0.75000
+	item osd.813 weight 1.00000
+	item osd.814 weight 1.25000
+	item osd.815 weight 1.50000
+}
+host host102 {
+	id -118
+	id -318 class ssd
+	id -518 class hdd
+	alg straw
+	hash 0
+	item osd.816 weight 1.75000
+	item osd.817 weight 2.00000
+	item osd.818 weight 2.25000
+	item osd.819 weight 0.25000
+	item osd.820 weight 0.50000
+	item osd.821 weight 0.75000
+	item osd.822 weight 1.00000
+	item osd.823 weight 1.25000
+}
+host host103 {
+	id -119
+	id -319 class ssd
+	id -519 class hdd
+	alg straw
+	hash 0
+	item osd.824 weight 1.50000
+	item osd.825 weight 1.75000
+	item osd.826 weight 2.00000
+	item osd.827 weight 2.25000
+	item osd.828 weight 0.25000
+	item osd.829 weight 0.50000
+	item osd.830 weight 0.75000
+	item osd.831 weight 1.00000
+}
+rack rack12 {
+	id -120
+	id -320 class ssd
+	id -520 class hdd
+	alg straw2
+	hash 0
+	item host96
+	item host97
+	item host98
+	item host99
+	item host100
+	item host101
+	item host102
+	item host103
+}
+host host104 {
+	id -121
+	id -321 class ssd
+	id -521 class hdd
+	alg straw
+	hash 0
+	item osd.832 weight 1.25000
+	item osd.833 weight 1.50000
+	item osd.834 weight 1.75000
+	item osd.835 weight 2.00000
+	item osd.836 weight 2.25000
+	item osd.837 weight 0.25000
+	item osd.838 weight 0.50000
+	item osd.839 weight 0.75000
+}
+host host105 {
+	id -122
+	id -322 class ssd
+	id -522 class hdd
+	alg straw
+	hash 0
+	item osd.840 weight 1.00000
+	item osd.841 weight 1.25000
+	item osd.842 weight 1.50000
+	item osd.843 weight 1.75000
+	item osd.844 weight 2.00000
+	item osd.845 weight 2.25000
+	item osd.846 weight 0.25000
+	item osd.847 weight 0.50000
+}
+host host106 {
+	id -123
+	id -323 class ssd
+	id -523 class hdd
+	alg straw
+	hash 0
+	item osd.848 weight 0.75000
+	item osd.849 weight 1.00000
+	item osd.850 weight 1.25000
+	item osd.851 weight 1.50000
+	item osd.852 weight 1.75000
+	item osd.853 weight 2.00000
+	item osd.854 weight 2.25000
+	item osd.855 weight 0.25000
+}
+host host107 {
+	id -124
+	id -324 class ssd
+	id -524 class hdd
+	alg straw
+	hash 0
+	item osd.856 weight 0.50000
+	item osd.857 weight 0.75000
+	item osd.858 weight 1.00000
+	item osd.859 weight 1.25000
+	item osd.860 weight 1.50000
+	item osd.861 weight 1.75000
+	item osd.862 weight 2.00000
+	item osd.863 weight 2.25000
+}
+host host108 {
+	id -125
+	id -325 class ssd
+	id -525 class hdd
+	alg straw
+	hash 0
+	item osd.864 weight 0.25000
+	item osd.865 weight 0.50000
+	item osd.866 weight 0.75000
+	item osd.867 weight 1.00000
+	item osd.868 weight 1.25000
+	item osd.869 weight 1.50000
+	item osd.870 weight 1.75000
+	item osd.871 weight 2.00000
+}
+host host109 {
+	id -126
+	id -326 class ssd
+	id -526 class hdd
+	alg straw
+	hash 0
+	item osd.872 weight 2.25000
+	item osd.873 weight 0.25000
+	item osd.874 weight 0.50000
+	item osd.875 weight 0.75000
+	item osd.876 weight 1.00000
+	item osd.877 weight 1.25000
+	item osd.878 weight 1.50000
+	item osd.879 weight 1.75000
+}
+host host110 {
+	id -127
+	id -327 class ssd
+	id -527 class hdd
+	alg straw
+	hash 0
+	item osd.880 weight 2.00000
+	item osd.881 weight 2.25000
+	item osd.882 weight 0.25000
+	item osd.883 weight 0.50000
+	item osd.884 weight 0.75000
+	item osd.885 weight 1.00000
+	item osd.886 weight 1.25000
+	item osd.887 weight 1.50000
+}
+host host111 {
+	id -128
+	id -328 class ssd
+	id -528 class hdd
+	alg straw
+	hash 0
+	item osd.888 weight 1.75000
+	item osd.889 weight 2.00000
+	item osd.890 weight 2.25000
+	item osd.891 weight 0.25000
+	item osd.892 weight 0.50000
+	item osd.893 weight 0.75000
+	item osd.894 weight 1.00000
+	item osd.895 weight 1.25000
+}
+rack rack13 {
+	id -129
+	id -329 class ssd
+	id -529 class hdd
+	alg straw2
+	hash 0
+	item host104
+	item host105
+	item host106
+	item host107
+	item host108
+	item host109
+	item host110
+	item host111
+}
+host host112 {
+	id -130
+	id -330 class ssd
+	id -530 class hdd
+	alg straw
+	hash 0
+	item osd.896 weight 1.50000
+	item osd.897 weight 1.75000
+	item osd.898 weight 2.00000
+	item osd.899 weight 2.25000
+	item osd.900 weight 0.25000
+	item osd.901 weight 0.50000
+	item osd.902 weight 0.75000
+	item osd.903 weight 1.00000
+}
+host host113 {
+	id -131
+	id -331 class ssd
+	id -531 class hdd
+	alg straw
+	hash 0
+	item osd.904 weight 1.25000
+	item osd.905 weight 1.50000
+	item osd.906 weight 1.75000
+	item osd.907 weight 2.00000
+	item osd.908 weight 2.25000
+	item osd.909 weight 0.25000
+	item osd.910 weight 0.50000
+	item osd.911 weight 0.75000
+}
+host host114 {
+	id -132
+	id -332 class ssd
+	id -532 class hdd
+	alg straw
+	hash 0
+	item osd.912 weight 1.00000
+	item osd.913 weight 1.25000
+	item osd.914 weight 1.50000
+	item osd.915 weight 1.75000
+	item osd.916 weight 2.00000
+	item osd.917 weight 2.25000
+	item osd.918 weight 0.25000
+	item osd.919 weight 0.50000
+}
+host host115 {
+	id -133
+	id -333 class ssd
+	id -533 class hdd
+	alg straw
+	hash 0
+	item osd.920 weight 0.75000
+	item osd.921 weight 1.00000
+	item osd.922 weight 1.25000
+	item osd.923 weight 1.50000
+	item osd.924 weight 1.75000
+	item osd.925 weight 2.00000
+	item osd.926 weight 2.25000
+	item osd.927 weight 0.25000
+}
+host host116 {
+	id -134
+	id -334 class ssd
+	id -534 class hdd
+	alg straw
+	hash 0
+	item osd.928 weight 0.50000
+	item osd.929 weight 0.75000
+	item osd.930 weight 1.00000
+	item osd.931 weight 1.25000
+	item osd.932 weight 1.50000
+	item osd.933 weight 1.75000
+	item osd.934 weight 2.00000
+	item osd.935 weight 2.25000
+}
+host host117 {
+	id -135
+	id -335 class ssd
+	id -535 class hdd
+	alg straw
+	hash 0
+	item osd.936 weight 0.25000
+	item osd.937 weight 0.50000
+	item osd.938 weight 0.75000
+	item osd.939 weight 1.00000
+	item osd.940 weight 1.25000
+	item osd.941 weight 1.50000
+	item osd.942 weight 1.75000
+	item osd.943 weight 2.00000
+}
+host host118 {
+	id -136
+	id -336 class ssd
+	id -536 class hdd
+	alg straw
+	hash 0
+	item osd.944 weight 2.25000
+	item osd.945 weight 0.25000
+	item osd.946 weight 0.50000
+	item osd.947 weight 0.75000
+	item osd.948 weight 1.00000
+	item osd.949 weight 1.25000
+	item osd.950 weight 1.50000
+	item osd.951 weight 1.75000
+}
+host host119 {
+	id -137
+	id -337 class ssd
+	id -537 class hdd
+	alg straw
+	hash 0
+	item osd.952 weight 2.00000
+	item osd.953 weight 2.25000
+	item osd.954 weight 0.25000
+	item osd.955 weight 0.50000
+	item osd.956 weight 0.75000
+	item osd.957 weight 1.00000
+	item osd.958 weight 1.25000
+	item osd.959 weight 1.50000
+}
+rack rack14 {
+	id -138
+	id -338 class ssd
+	id -538 class hdd
+	alg straw2
+	hash 0
+	item host112
+	item host113
+	item host114
+	item host115
+	item host116
+	item host117
+	item host118
+	item host119
+}
+host host120 {
+	id -139
+	id -339 class ssd
+	id -539 class hdd
+	alg straw
+	hash 0
+	item osd.960 weight 1.75000
+	item osd.961 weight 2.00000
+	item osd.962 weight 2.25000
+	item osd.963 weight 0.25000
+	item osd.964 weight 0.50000
+	item osd.965 weight 0.75000
+	item osd.966 weight 1.00000
+	item osd.967 weight 1.25000
+}
+host host121 {
+	id -140
+	id -340 class ssd
+	id -540 class hdd
+	alg straw
+	hash 0
+	item osd.968 weight 1.50000
+	item osd.969 weight 1.75000
+	item osd.970 weight 2.00000
+	item osd.971 weight 2.25000
+	item osd.972 weight 0.25000
+	item osd.973 weight 0.50000
+	item osd.974 weight 0.75000
+	item osd.975 weight 1.00000
+}
+host host122 {
+	id -141
+	id -341 class ssd
+	id -541 class hdd
+	alg straw
+	hash 0
+	item osd.976 weight 1.25000
+	item osd.977 weight 1.50000
+	item osd.978 weight 1.75000
+	item osd.979 weight 2.00000
+	item osd.980 weight 2.25000
+	item osd.981 weight 0.25000
+	item osd.982 weight 0.50000
+	item osd.983 weight 0.75000
+}
+host host123 {
+	id -142
+	id -342 class ssd
+	id -542 class hdd
+	alg straw
+	hash 0
+	item osd.984 weight 1.00000
+	item osd.985 weight 1.25000
+	item osd.986 weight 1.50000
+	item osd.987 weight 1.75000
+	item osd.988 weight 2.00000
+	item osd.989 weight 2.25000
+	item osd.990 weight 0.25000
+	item osd.991 weight 0.50000
+}
+host host124 {
+	id -143
+	id -343 class ssd
+	id -543 class hdd
+	alg straw
+	hash 0
+	item osd.992 weight 0.75000
+	item osd.993 weight 1.00000
+	item osd.994 weight 1.25000
+	item osd.995 weight 1.50000
+	item osd.996 weight 1.75000
+	item osd.997 weight 2.00000
+	item osd.998 weight 2.25000
+	item osd.999 weight 0.25000
+}
+host host125 {
+	id -144
+	id -344 class ssd
+	id -544 class hdd
+	alg straw
+	hash 0
+	item osd.1000 weight 0.50000
+	item osd.1001 weight 0.75000
+	item osd.1002 weight 1.00000
+	item osd.1003 weight 1.25000
+	item osd.1004 weight 1.50000
+	item osd.1005 weight 1.75000
+	item osd.1006 weight 2.00000
+	item osd.1007 weight 2.25000
+}
+host host126 {
+	id -145
+	id -345 class ssd
+	id -545 class hdd
+	alg straw
+	hash 0
+	item osd.1008 weight 0.25000
+	item osd.1009 weight 0.50000
+	item osd.1010 weight 0.75000
+	item osd.1011 weight 1.00000
+	item osd.1012 weight 1.25000
+	item osd.1013 weight 1.50000
+	item osd.1014 weight 1.75000
+	item osd.1015 weight 2.00000
+}
+host host127 {
+	id -146
+	id -346 class ssd
+	id -546 class hdd
+	alg straw
+	hash 0
+	item osd.1016 weight 2.25000
+	item osd.1017 weight 0.25000
+	item osd.1018 weight 0.50000
+	item osd.1019 weight 0.75000
+	item osd.1020 weight 1.00000
+	item osd.1021 weight 1.25000
+	item osd.1022 weight 1.50000
+	item osd.1023 weight 1.75000
+}
+rack rack15 {
+	id -147
+	id -347 class ssd
+	id -547 class hdd
+	alg straw2
+	hash 0
+	item host120
+	item host121
+	item host122
+	item host123
+	item host124
+	item host125
+	item host126
+	item host127
+}
+room room3 {
+	id -148
+	id -348 class ssd
+	id -548 class hdd
+	alg straw2
+	hash 0
+	item rack12
+	item rack13
+	item rack14
+	item rack15
+}
+root default {
+	id -149
+	id -349 class ssd
+	id -549 class hdd
+	alg straw2
+	hash 0
+	item room0
+	item room1
+	item room2
+	item room3
+}
+rule rep_host {
+	id 0
+	type replicated
+	step take default
+	step chooseleaf firstn 0 type host
+	step emit
+}
+rule rep_rack {
+	id 1
+	type replicated
+	step take default
+	step choose firstn 0 type rack
+	step chooseleaf firstn 1 type host
+	step emit
+}
+rule ec_host {
+	id 2
+	type erasure
+	step set_chooseleaf_tries 5
+	step set_choose_tries 100
+	step take default
+	step chooseleaf indep 0 type host
+	step emit
+}
+rule ssd_room {
+	id 3
+	type replicated
+	step take default class ssd
+	step chooseleaf firstn 0 type room
+	step emit
+}
+rule msr_rack {
+	id 4
+	type msr_indep
+	step take default
+	step choosemsr 3 type rack
+	step choosemsr 2 type osd
+	step emit
+}

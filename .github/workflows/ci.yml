@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  product:
+    name: Build, lint, unit and race
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.25.0'
+          cache: false
+      - name: Policy checks
+        run: bash tools/check_policy.sh
+      - name: gofmt
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "$out"; exit 1; fi
+      - name: Build and vet
+        run: |
+          go build -mod=readonly ./...
+          go vet -mod=readonly ./...
+      - name: Unit tests
+        run: go test -mod=readonly -count=1 ./...
+      - name: Race tests
+        run: go test -mod=readonly -race -count=1 ./...
+      - name: Fuzz
+        run: |
+          go test -mod=readonly -run '^$' -fuzz '^FuzzMap$' -fuzztime 60s ./crush
+          go test -mod=readonly -run '^$' -fuzz '^FuzzCluster$' -fuzztime 60s ./placement
+
+  fixture:
+    name: Fixture module and V1 vector parity
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Build and vet
+        run: |
+          go -C integration build ./...
+          go -C integration vet ./...
+      # Without CEPH_CRUSH_NATIVE the live comparisons skip; the committed V1
+      # vectors (stock crushtool output of the pinned release) are compared
+      # here, so a mismatch fails this step.
+      - name: V1 vectors and converter tests
+        run: go -C integration test -count=1 ./...
+
+  vulnerabilities:
+    name: Vulnerabilities
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # govulncheck v1.9.0 needs Go 1.26 to build; the scan below runs with
+      # the product's Go 1.25.0 so its standard library is the one checked.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Install govulncheck
+        run: GOBIN="$RUNNER_TEMP/bin" go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.25.0'
+          cache: false
+      - name: govulncheck
+        run: '"$RUNNER_TEMP/bin/govulncheck" ./...'

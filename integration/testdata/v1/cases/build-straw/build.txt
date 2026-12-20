@@ -1,0 +1,1 @@
+--num_osds 40 host straw2 4 rack straw 3 root list 0

@@ -1,0 +1,1 @@
+--num_osds 30 host tree 5 rack uniform 2 root straw 0

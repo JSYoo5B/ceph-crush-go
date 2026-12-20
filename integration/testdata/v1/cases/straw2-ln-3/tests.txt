@@ -1,0 +1,8 @@
+--min-x 0 --max-x 255 --num-rep 1
+--min-x 84947 --max-x 84947 --num-rep 1
+--min-x 158297 --max-x 158297 --num-rep 1
+--min-x 289918 --max-x 289918 --num-rep 1
+--min-x 308544 --max-x 308544 --num-rep 1
+--min-x 567595 --max-x 567595 --num-rep 1
+--min-x 838728 --max-x 838728 --num-rep 1
+--min-x 870307 --max-x 870307 --num-rep 1
