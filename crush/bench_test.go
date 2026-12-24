@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
+	"github.com/JSYoo5B/ceph-crush-go/internal/bucketdata"
 )
 
 // benchShape is a root of racks of hosts of devices, all straw2.
@@ -187,11 +188,11 @@ func BenchmarkBucket(b *testing.B) {
 				var err error
 				switch alg.alg {
 				case crush.List:
-					bucket.ListSums, err = crush.ListSums(bucket.Weights)
+					bucket.ListSums, err = bucketdata.ListSums(bucket.Weights)
 				case crush.Tree:
-					bucket.TreeNodeWeights, err = crush.TreeNodeWeights(bucket.Weights)
+					bucket.TreeNodeWeights, err = bucketdata.TreeNodeWeights(bucket.Weights)
 				case crush.Straw:
-					bucket.StrawValues, err = crush.StrawValues(bucket.Weights, 1)
+					bucket.StrawValues, err = bucketdata.StrawValues(bucket.Weights, 1)
 				}
 				if err != nil {
 					b.Fatal(err)

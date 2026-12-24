@@ -1,4 +1,4 @@
-package crush
+package bucketdata
 
 import (
 	"fmt"
@@ -6,11 +6,16 @@ import (
 	"math/big"
 	"math/bits"
 	"slices"
+
+	"github.com/JSYoo5B/ceph-crush-go/crush"
 )
 
+// maxTreeNodes is the largest node count crush.NewMap accepts for a tree.
+const maxTreeNodes = 128
+
 // ListSums returns a new slice of inclusive running sums for a list bucket.
-// It reads weights in item order and returns an error wrapping ErrInvalidInput
-// if a sum exceeds 32 bits.
+// It reads weights in item order and returns an error wrapping
+// crush.ErrInvalidInput if a sum exceeds 32 bits.
 func ListSums(weights []uint32) ([]uint32, error) {
 	sums := make([]uint32, len(weights))
 	var total uint32
@@ -30,8 +35,8 @@ func ListSums(weights []uint32) ([]uint32, error) {
 // An empty input returns nil, nil. For an existing tree, supply its stored
 // nodes directly because incremental construction can leave different values.
 //
-// The error wraps ErrUnsupported for more than 64 items and
-// ErrInvalidInput for a total weight exceeding 32 bits.
+// The error wraps crush.ErrUnsupported for more than 64 items and
+// crush.ErrInvalidInput for a total weight exceeding 32 bits.
 func TreeNodeWeights(weights []uint32) ([]uint32, error) {
 	n := len(weights)
 	if n == 0 {
@@ -72,7 +77,7 @@ func TreeNodeWeights(weights []uint32) ([]uint32, error) {
 //
 // An unsupported version (anything other than 0 or 1), a power outside
 // the supported range or a length exceeding 32 bits returns an error
-// wrapping ErrUnsupported.
+// wrapping crush.ErrUnsupported.
 func StrawValues(weights []uint32, version uint8) ([]uint32, error) {
 	if version > 1 {
 		return nil, unsupported("straw_calc_version", fmt.Sprintf("%d is not defined", version))
@@ -234,4 +239,12 @@ func bigExp(v *big.Float) *big.Float {
 		sum.Mul(sum, sum)
 	}
 	return sum.SetPrec(prec)
+}
+
+func invalid(field, reason string) error {
+	return &crush.InputError{Field: field, Reason: reason, Err: crush.ErrInvalidInput}
+}
+
+func unsupported(field, reason string) error {
+	return &crush.InputError{Field: field, Reason: reason, Err: crush.ErrUnsupported}
 }

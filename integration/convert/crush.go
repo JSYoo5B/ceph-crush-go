@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
+	"github.com/JSYoo5B/ceph-crush-go/internal/bucketdata"
 )
 
 // CRUSHMap pairs a decoded Spec with the device membership needed to
@@ -147,11 +148,11 @@ func CRUSH(raw []byte) (CRUSHMap, error) {
 		}
 		switch alg {
 		case crush.List:
-			nb.ListSums, err = crush.ListSums(nb.Weights)
+			nb.ListSums, err = bucketdata.ListSums(nb.Weights)
 		case crush.Tree:
-			nb.TreeNodeWeights, err = crush.TreeNodeWeights(nb.Weights)
+			nb.TreeNodeWeights, err = bucketdata.TreeNodeWeights(nb.Weights)
 		case crush.Straw:
-			nb.StrawValues, err = crush.StrawValues(nb.Weights, out.Spec.Tunables.StrawCalcVersion)
+			nb.StrawValues, err = bucketdata.StrawValues(nb.Weights, out.Spec.Tunables.StrawCalcVersion)
 		}
 		if err != nil {
 			return CRUSHMap{}, fmt.Errorf("bucket %d: %w", b.ID, err)

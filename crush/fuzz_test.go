@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
+	"github.com/JSYoo5B/ceph-crush-go/internal/bucketdata"
 )
 
 // fuzzReader hands out bounded values from fuzz input; it returns zeros once
@@ -72,14 +73,14 @@ func FuzzMap(f *testing.F) {
 					b.Weights[j] = b.Weights[0]
 				}
 			case crush.List:
-				b.ListSums, err = crush.ListSums(b.Weights)
+				b.ListSums, err = bucketdata.ListSums(b.Weights)
 			case crush.Tree:
-				b.TreeNodeWeights, err = crush.TreeNodeWeights(b.Weights)
+				b.TreeNodeWeights, err = bucketdata.TreeNodeWeights(b.Weights)
 				if r.n(4) == 0 && len(b.TreeNodeWeights) > 1 {
 					b.TreeNodeWeights[r.n(len(b.TreeNodeWeights))] = uint32(r.byte())
 				}
 			case crush.Straw:
-				b.StrawValues, err = crush.StrawValues(b.Weights, spec.Tunables.StrawCalcVersion)
+				b.StrawValues, err = bucketdata.StrawValues(b.Weights, spec.Tunables.StrawCalcVersion)
 			}
 			if err != nil && !errors.Is(err, crush.ErrInvalidInput) && !errors.Is(err, crush.ErrUnsupported) {
 				t.Fatalf("helper error without sentinel: %v", err)
