@@ -107,11 +107,20 @@ func (r *reader) blob() []byte { return r.bytes(r.count(1)) }
 // refused. Unread body bytes are fields added by a compatible newer version;
 // the parent reader is already positioned after them.
 func (r *reader) section(field string, supported uint8) (uint8, *reader) {
-	version := r.u8()
-	compat := r.u8()
-	body := &reader{b: r.blob(), field: field, first: r.first}
+	version, compat, body := r.header(field)
+	r.require(field, compat, supported)
+	return version, body
+}
+
+// header reads a section header without judging whether the body can be
+// read. The caller passes the second result to require.
+func (r *reader) header(field string) (version, compat uint8, body *reader) {
+	version, compat = r.u8(), r.u8()
+	return version, compat, &reader{b: r.blob(), field: field, first: r.first}
+}
+
+func (r *reader) require(field string, compat, supported uint8) {
 	if compat > supported {
 		r.fail(unsupported(field, "encoding requires version %d, supported up to %d", compat, supported))
 	}
-	return version, body
 }

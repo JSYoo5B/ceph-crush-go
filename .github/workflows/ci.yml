@@ -44,6 +44,9 @@ jobs:
         run: |
           go test -mod=readonly -run '^$' -fuzz '^FuzzMap$' -fuzztime 60s ./crush
           go test -mod=readonly -run '^$' -fuzz '^FuzzCluster$' -fuzztime 60s ./placement
+          go test -mod=readonly -run '^$' -fuzz '^FuzzDecodeCRUSH$' -fuzztime 30s -fuzzminimizetime 20x ./osdmap
+          go test -mod=readonly -run '^$' -fuzz '^FuzzDecode$' -fuzztime 30s -fuzzminimizetime 20x ./osdmap
+          go test -mod=readonly -run '^$' -fuzz '^FuzzApply$' -fuzztime 30s -fuzzminimizetime 20x ./osdmap
 
   fixture:
     name: Fixture module and V1 vector parity
