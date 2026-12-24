@@ -79,7 +79,7 @@ placement and request metadata always come from the same epoch.
   required OSD release, which determines some cluster flags.
 - Supported encodings are those that the pinned releases write for clients
   with Nautilus or later features: envelope 8, full map client data 9 and 10,
-  incremental client data 8 and 9, OSD data 9 to 12 and pools 29 to 32.
+  incremental client data 8 and 9, OSD data 9 to 12 and pools 29 to 33.
   Older encodings are refused. A monitor chooses the encoding from the
   features its peer negotiated, so a client must advertise those that select
   these versions. Fields appended by a newer version that remains
@@ -92,7 +92,7 @@ placement and request metadata always come from the same epoch.
 | Decoded for | Values |
 | --- | --- |
 | Placement | CRUSH map; pool type, size, rule, PG counts, object hash and placement flags; OSD existence, up state, in-weight and primary affinity; all PG overrides |
-| Addressing requests | OSD client addresses and state bits; cluster and pool flags; required release; pool names, minimum size, stripe width, tiers, snapshots, pending merges and forced resend epochs; erasure code profiles |
+| Addressing requests | OSD client addresses and state bits; cluster and pool flags; required release; pool names, minimum size, stripe width, tiers, snapshots, pending merges and forced resend epochs; EC shard mapping and counts; erasure code profiles |
 | Not exposed | Heartbeat and cluster addresses, OSD history and UUIDs, quotas, cache tuning and application tags serve daemons or administration. A blocklisted client learns its state from the OSD's reply. |
 
 Comparing two stored maps offline needs no client:
@@ -174,21 +174,24 @@ propagates the first mapping error.
 
 ## Ceph compatibility
 
-Squid and Tentacle are the supported families. Existing maps can retain
-older tunables. An upgrade from a pre-Squid cluster remains unverified.
+Squid, Tentacle and Umbrella are the supported families. Existing maps can
+retain older tunables. An upgrade from a pre-Squid cluster remains unverified.
 Do not add earlier-family support, compatibility wrappers or deprecated aliases.
 
 | Family | Reference tag and commit | Effect on placement |
 | --- | --- | --- |
 | Squid | v19.2.7 `9ec952b9f9668e9fa97e29a4c2b51e951674df2a` | Pools use ordinary EC shard order. |
 | Tentacle | v20.2.4 `7f793731f1b39eb4f465e960113d2363c311b964` | Optimized EC pools can carry non-primary shards. |
+| Umbrella | v21.2.1 `ed2469003a67535658f8f38f4c678551e27ad967` | Placement matches Tentacle. Pools can carry a shard mapping and EC shard counts for direct reads. |
 
-Umbrella v21.2.1 (`ed2469003a67535658f8f38f4c678551e27ad967`) is an
-optional comparison target. Its CRUSH vectors and live placement checks
-match for the cases tested. Pool encoding v33 adds shard mapping and EC
-shard counts for direct reads. Selecting a forced read target and handling
-retries belong to the consumer. Do not interpret `PrimaryShard` as a
-direct-read target.
+Pool encoding v33 adds the shard of each erasure code chunk and optional
+data and coding shard counts. An Umbrella cluster keeps v32 until
+`require_osd_release` reaches Umbrella. The decoder preserves these values
+and whether each count is stored. They never change a `Mapping`. Selecting a
+direct-read target and handling retries belong to the consumer. Do not
+interpret `PrimaryShard` as a direct-read target. Stock JSON dumps omit the
+mapping and print an absent count as 0, so tests derive the expected mapping
+from the erasure code profile.
 
 The Go implementation was written independently. Behaviour was determined
 from the pinned LGPL-2.1 sources (some headers also permit LGPL-3.0),

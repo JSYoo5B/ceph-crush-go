@@ -290,7 +290,7 @@ func TestDecodeCompatibleNewerVersions(t *testing.T) {
 	in := newFull()
 	in.version, in.osdVersion = 11, 13
 	p := replicated(8)
-	p.version, p.tail = 33, []byte{0, 0, 0, 0, 1, 2, 1, 1}
+	p.version, p.tail = 34, []byte{1, 2, 3}
 	in.pools[1] = p.encode()
 	s := mustDecode(t, in)
 	if got, ok := s.Pool(1); !ok || got.PGNum != 8 {
@@ -299,7 +299,7 @@ func TestDecodeCompatibleNewerVersions(t *testing.T) {
 }
 
 func TestPoolVersions(t *testing.T) {
-	for _, version := range []uint8{29, 30, 31, 32} {
+	for _, version := range []uint8{29, 30, 31, 32, 33} {
 		for _, stretch := range []bool{false, true} {
 			in := newFull()
 			p := replicated(8)
@@ -322,6 +322,32 @@ func TestNonPrimaryShards(t *testing.T) {
 	got, _ := mustDecode(t, in).Pool(1)
 	if want := []uint8{1, 8, 63, 64}; !slices.Equal(got.NonPrimaryShards, want) || !got.ECOptimizations {
 		t.Errorf("shards %v, want %v", got.NonPrimaryShards, want)
+	}
+}
+
+func TestShardMapping(t *testing.T) {
+	ec := func(version uint8, shards []byte) Pool {
+		in := newFull()
+		p := poolInput{version: version, typ: 3, size: 3, pgs: 8, shards: shards}
+		in.pools[1] = p.encode()
+		got, _ := mustDecode(t, in).Pool(1)
+		return got
+	}
+	got := ec(33, []byte{3, 0, 0, 0, 1, 2, 0, 1, 2, 1, 1})
+	if want := []placement.Shard{1, 2, 0}; !slices.Equal(got.ShardMapping, want) {
+		t.Errorf("mapping %v, want %v", got.ShardMapping, want)
+	}
+	if got.DataShards != (ShardCount{2, true}) || got.CodingShards != (ShardCount{1, true}) {
+		t.Errorf("counts %v and %v", got.DataShards, got.CodingShards)
+	}
+	// An absent count differs from a stored zero.
+	got = ec(33, []byte{0, 0, 0, 0, 0, 1, 0})
+	if got.ShardMapping != nil || got.DataShards.Stored || got.CodingShards != (ShardCount{0, true}) {
+		t.Errorf("mapping %v, counts %v and %v", got.ShardMapping, got.DataShards, got.CodingShards)
+	}
+	got = ec(32, nil)
+	if got.ShardMapping != nil || got.DataShards.Stored || got.CodingShards.Stored {
+		t.Errorf("version 32: mapping %v, counts %v and %v", got.ShardMapping, got.DataShards, got.CodingShards)
 	}
 }
 
@@ -461,11 +487,12 @@ func TestResultsAreCopies(t *testing.T) {
 	in := newFull()
 	in.profiles = map[string]map[string]string{"ec": {"k": "2"}}
 	p := poolInput{typ: 3, size: 4, pgs: 8, flags: uint64(PoolECOptimizations), nonPrimary: []byte{2, 0},
+		version: 33, shards: []byte{1, 0, 0, 0, 0, 0, 0},
 		snapSeq: 1, snaps: map[uint64]string{1: "s"}}
 	in.pools[1] = p.encode()
 	s := mustDecode(t, in)
 	pool, _ := s.Pool(1)
-	pool.NonPrimaryShards[0], pool.Snaps[0].Name = 3, "changed"
+	pool.NonPrimaryShards[0], pool.ShardMapping[0], pool.Snaps[0].Name = 3, 3, "changed"
 	o, _ := s.OSD(0)
 	o.Addrs[0].Nonce = 99
 	prof, _ := s.ErasureCodeProfile("ec")

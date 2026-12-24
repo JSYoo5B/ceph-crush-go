@@ -56,16 +56,19 @@ func TestLiveMapDelivery(t *testing.T) {
 
 	n.ceph("osd", "set-require-min-compat-client", "squid", "--yes-i-really-mean-it")
 	n.ceph("osd", "erasure-code-profile", "set", "ec21", "k=2", "m=1", "crush-failure-domain=host")
+	n.ceph("osd", "erasure-code-profile", "set", "ec21map", "k=2", "m=1", "mapping=_DD", "crush-failure-domain=host")
 	for _, p := range [][]string{
 		{"rep", "16", "16", "replicated"},
 		{"doomed", "4", "4", "replicated"},
 		{"ec", "8", "8", "erasure", "ec21"},
 		{"ecopt", "8", "8", "erasure", "ec21"},
+		{"ecmap", "8", "8", "erasure", "ec21map"},
 	} {
 		n.ceph(append([]string{"osd", "pool", "create"}, p...)...)
 		n.ceph("osd", "pool", "set", p[0], "pg_autoscale_mode", "off")
 	}
 	n.ceph("osd", "pool", "set", "ecopt", "allow_ec_optimizations", "true")
+	n.ceph("osd", "pool", "set", "ecmap", "allow_ec_optimizations", "true")
 	n.waitClean()
 	f.checkpoint("pools created")
 

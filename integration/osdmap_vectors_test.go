@@ -248,7 +248,9 @@ type stockDump struct {
 			ID   uint64 `json:"snapid"`
 			Name string `json:"name"`
 		} `json:"pool_snaps"`
-		NonPrimary string `json:"nonprimary_shards"`
+		NonPrimary   string `json:"nonprimary_shards"`
+		DataShards   uint8  `json:"ec_data_shard_count"`
+		CodingShards uint8  `json:"ec_coding_shard_count"`
 	} `json:"pools"`
 	OSDs []struct {
 		ID       int32    `json:"osd"`
@@ -317,6 +319,14 @@ func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump) {
 			}
 			want.NonPrimaryShards = shards
 		}
+		// The dump prints an absent count as zero, which no pool stores. It
+		// omits the shard mapping, which follows from the profile. Releases
+		// before Umbrella store neither.
+		want.DataShards = osdmap.ShardCount{N: p.DataShards, Stored: p.DataShards != 0}
+		want.CodingShards = osdmap.ShardCount{N: p.CodingShards, Stored: p.CodingShards != 0}
+		if want.ECOptimizations && d.Release == "umbrella" {
+			want.ShardMapping = profileMapping(d.Profiles[p.Profile]["mapping"])
+		}
 		got, _ := s.Pool(id)
 		check(fmt.Sprintf("pool %d", id), got, want)
 		byName, _ := s.PoolByName(p.Name)
@@ -355,6 +365,22 @@ func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump) {
 			t.Errorf("epoch %d: osd.%d exists only in the snapshot", epoch, i)
 		}
 	}
+}
+
+// profileMapping returns the shard of each chunk for the mapping setting of an
+// erasure code profile: D marks a data shard, anything else a coding shard,
+// and data chunks come first. The rule was determined from
+// src/erasure-code/ErasureCode.cc.
+func profileMapping(setting string) []placement.Shard {
+	var data, coding []placement.Shard
+	for i, c := range setting {
+		if c == 'D' {
+			data = append(data, placement.Shard(i))
+		} else {
+			coding = append(coding, placement.Shard(i))
+		}
+	}
+	return append(data, coding...)
 }
 
 // stateNames returns the sorted names stock dumps print for OSD state bits,

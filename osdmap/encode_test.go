@@ -105,6 +105,7 @@ type poolInput struct {
 	removed     int    // removed snapshot intervals
 	stretch     bool   // carry stretch peering settings
 	nonPrimary  []byte // encoded shard bits, two zero words when nil
+	shards      []byte // encoded shard mapping and counts of version 33, none when nil
 	tail        []byte // data after the last known field
 	profile     string
 	tierOf      int64 // stored value minus one, so that zero means unset
@@ -159,8 +160,15 @@ func (p poolInput) encode() []byte {
 		if p.nonPrimary == nil {
 			e.put([2]uint8{})
 		}
-		e.put(p.nonPrimary, p.tail)
+		e.put(p.nonPrimary)
 	}
+	if version >= 33 {
+		if p.shards == nil {
+			e.put(uint32(0), [2]uint8{})
+		}
+		e.put(p.shards)
+	}
+	e.put(p.tail)
 	return section(version, 5, e.b)
 }
 

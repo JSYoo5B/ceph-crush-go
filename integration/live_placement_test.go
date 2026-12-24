@@ -2,6 +2,7 @@ package integration
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
+	"github.com/JSYoo5B/ceph-crush-go/osdmap"
 	"github.com/JSYoo5B/ceph-crush-go/placement"
 	"github.com/JSYoo5B/ceph-testcontainers-go/fault"
 )
@@ -25,6 +27,7 @@ var livePools = [][]string{
 	{"legacy", "8", "8", "replicated", "rep-host"},
 	{"ec", "16", "16", "erasure", "ec21", "ec21"},
 	{"ecopt", "8", "8", "erasure", "ec21", "ec21"},
+	{"ecmap", "8", "8", "erasure", "ec21map", "ec21"},
 	{"msr", "8", "8", "erasure", "msr42", "msr42"},
 	{"loc", "12", "12", "replicated", "rep-host"},
 }
@@ -53,8 +56,13 @@ func TestLivePlacement(t *testing.T) {
 	n.ceph("osd", "crush", "rule", "create-erasure", "msr42", "msr42")
 	// allow_ec_optimizations is new in Tentacle.
 	ecopt := n.release != "squid"
+	if ecopt {
+		// Data chunks on shards 1 and 2 make shard 2 the non-primary one. Squid
+		// refuses this profile.
+		n.ceph("osd", "erasure-code-profile", "set", "ec21map", "k=2", "m=1", "mapping=_DD", "crush-failure-domain=host")
+	}
 	for _, p := range livePools {
-		if p[0] == "ecopt" && !ecopt {
+		if (p[0] == "ecopt" || p[0] == "ecmap") && !ecopt {
 			continue
 		}
 		n.ceph(append([]string{"osd", "pool", "create"}, p...)...)
@@ -65,6 +73,7 @@ func TestLivePlacement(t *testing.T) {
 	n.ceph("osd", "pool", "set", "legacy", "hashpspool", "false", "--yes-i-really-mean-it")
 	if ecopt {
 		n.ceph("osd", "pool", "set", "ecopt", "allow_ec_optimizations", "true")
+		n.ceph("osd", "pool", "set", "ecmap", "allow_ec_optimizations", "true")
 	}
 
 	osds, err := n.c.OSDs(ctx)
@@ -108,10 +117,12 @@ func TestLivePlacement(t *testing.T) {
 	n.ceph("osd", "primary-temp", pgName(rep, 7), "1")
 	n.ceph("osd", "pg-temp", pgName(n.poolID("ec"), 2), "5", "3", "1")
 	if ecopt {
-		id := n.poolID("ecopt")
-		n.ceph("osd", "pg-temp", pgName(id, 0), "5", "3", "1")
-		n.ceph("osd", "pg-temp", pgName(id, 1), "1", "4", "5")
-		n.ceph("osd", "primary-temp", pgName(id, 1), "4")
+		for _, name := range []string{"ecopt", "ecmap"} {
+			id := n.poolID(name)
+			n.ceph("osd", "pg-temp", pgName(id, 0), "5", "3", "1")
+			n.ceph("osd", "pg-temp", pgName(id, 1), "1", "4", "5")
+			n.ceph("osd", "primary-temp", pgName(id, 1), "4")
+		}
 	}
 	n.comparePlacement("pg_temp, primary_temp")
 
@@ -236,9 +247,41 @@ done
 	if mark != "" {
 		return true
 	}
+	t.Run(fmt.Sprintf("%s/decoded/%d", label, attempt), func(t *testing.T) {
+		compareDecoded(t, sections)
+	})
 	held := false
 	t.Run(fmt.Sprintf("%s/mon/%d", label, attempt), func(t *testing.T) {
 		held = n.compareMON(t, c, spec)
 	})
 	return held
+}
+
+// compareDecoded decodes the exported map and compares it with its stock dump
+// and placement.
+func compareDecoded(t *testing.T, sections map[string][]byte) {
+	t.Helper()
+	bin, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(sections["osdbin"])))
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := osdmap.Inspect(bin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := osdmap.Decode(bin, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var dump stockDump
+	if err := json.Unmarshal(sections["osd"], &dump); err != nil {
+		t.Fatal(err)
+	}
+	compareDump(t, id.Epoch, s, dump)
+	comparePGDump(t, s.Placement(), sections["pgs"])
+	for _, id := range s.PoolIDs() {
+		if p, _ := s.Pool(id); p.DataShards.Stored {
+			t.Logf("pool %s: %d data and %d coding shards, mapping %v", p.Name, p.DataShards.N, p.CodingShards.N, p.ShardMapping)
+		}
+	}
 }

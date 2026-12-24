@@ -1,7 +1,7 @@
 name: Native comparisons
 
 # Native comparisons against the stock tools and daemons of the pinned images
-# (Squid and Tentacle):
+# (Squid, Tentacle and Umbrella):
 # wide-range V1 vectors regenerated with crushtool, and the live-cluster
 # comparisons (V1 on MON-built CRUSH maps, V2 to V4 placement). They need
 # Docker and run on an authorized self-hosted Linux runner, one job at a time
@@ -32,6 +32,9 @@ jobs:
           - release: squid
             version: 19.2.7
             image: quay.io/ceph/ceph:v19.2.7@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e
+          - release: umbrella
+            version: 21.2.1
+            image: quay.io/ceph/ceph:v21.2.1@sha256:b50269589f61b5c4ffa23d98b861b1584a1c300d1874599dd408b5f2a96d7244
     env:
       CEPH_IMAGE: ${{ matrix.image }}
     steps:
@@ -69,7 +72,7 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        release: [tentacle, squid]
+        release: [tentacle, squid, umbrella]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

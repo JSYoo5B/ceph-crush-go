@@ -50,9 +50,25 @@ type Pool struct {
 	// requests to this pool. A cluster that serves older clients can store
 	// separate epochs for clients without Nautilus or Luminous support.
 	LastForceResend, LastForceResendPreNautilus, LastForceResendPreLuminous uint32
+	// ShardMapping holds the shard that stores each erasure code chunk: data
+	// chunks first, then coding chunks. It is nil when chunks and shards have
+	// the same order. It serves reads that address a shard directly and never
+	// changes a placement.Mapping.
+	ShardMapping []placement.Shard
+	// DataShards and CodingShards are the k and m of an erasure-coded pool.
+	// Only Umbrella stores them and ShardMapping, starting when the cluster
+	// requires that release.
+	DataShards, CodingShards ShardCount
 	// SnapSeq and Snaps describe pool snapshots. Snaps is ordered by ID.
 	SnapSeq uint64
 	Snaps   []PoolSnap
+}
+
+// ShardCount is a number of shards that a map can omit. The zero value means
+// that the map stores none.
+type ShardCount struct {
+	N      uint8
+	Stored bool
 }
 
 // PoolSnap is a named snapshot of a whole pool.
@@ -63,14 +79,15 @@ type PoolSnap struct {
 
 func (p Pool) clone() Pool {
 	p.NonPrimaryShards = slices.Clone(p.NonPrimaryShards)
+	p.ShardMapping = slices.Clone(p.ShardMapping)
 	p.Snaps = slices.Clone(p.Snaps)
 	return p
 }
 
-// The pinned releases write pool versions 29 to 32 for clients that
+// The pinned releases write pool versions 29 to 33 for clients that
 // understand Nautilus or later. Version 5 is the oldest reader they permit.
 const (
-	poolVersion       = 32
+	poolVersion       = 33
 	oldestPoolVersion = 29
 )
 
@@ -138,6 +155,10 @@ func (r *reader) poolBody() Pool {
 			}
 		}
 	}
+	if version >= 33 {
+		p.ShardMapping = readList(s, 1, func(s *reader) placement.Shard { return placement.Shard(int8(s.u8())) })
+		p.DataShards, p.CodingShards = s.shardCount(), s.shardCount()
+	}
 
 	// A pool from before the snapshot mode was recorded has neither flag.
 	const snapModes = PoolSelfManagedSnap | PoolPoolSnaps
@@ -151,6 +172,13 @@ func (r *reader) poolBody() Pool {
 	p.HashPSPool = p.Flags&PoolHashPSPool != 0
 	p.ECOptimizations = p.Flags&PoolECOptimizations != 0
 	return p
+}
+
+func (r *reader) shardCount() ShardCount {
+	if r.u8() == 0 {
+		return ShardCount{}
+	}
+	return ShardCount{N: r.u8(), Stored: true}
 }
 
 func (r *reader) poolSnap() PoolSnap {

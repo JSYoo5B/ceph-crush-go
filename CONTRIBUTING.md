@@ -52,8 +52,8 @@ The manual [native workflow](.github/workflows/native.yml) regenerates
 wide-range vectors and runs disposable clusters on authorized Linux Docker
 runners. Use one job per engine. A skipped comparison leaves coverage open.
 
-To reproduce a live comparison, choose `squid`, `tentacle` or the optional
-`umbrella` image on a Linux Docker host.
+To reproduce a live comparison, choose the `squid`, `tentacle` or `umbrella`
+image on a Linux Docker host.
 
 ```sh
 CEPH_CRUSH_NATIVE=1 CEPH_CRUSH_RELEASE=tentacle \
