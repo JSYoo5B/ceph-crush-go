@@ -28,6 +28,8 @@ jobs:
         run: |
           bash tools/check_benchmarks_test.sh
           bash tools/check_benchmarks.sh
+      - name: Native version selection
+        run: bash tools/native_matrix_test.sh
       - name: gofmt
         run: |
           out=$(gofmt -l .)

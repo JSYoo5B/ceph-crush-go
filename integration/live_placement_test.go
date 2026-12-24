@@ -54,11 +54,10 @@ func TestLivePlacement(t *testing.T) {
 		"crush-failure-domain=host", "crush-num-failure-domains=3", "crush-osds-per-failure-domain=2")
 	n.ceph("osd", "crush", "rule", "create-erasure", "ec21", "ec21")
 	n.ceph("osd", "crush", "rule", "create-erasure", "msr42", "msr42")
-	// allow_ec_optimizations is new in Tentacle.
-	ecopt := n.release != "squid"
+	ecopt := n.release.ECOptimizations
 	if ecopt {
-		// Data chunks on shards 1 and 2 make shard 2 the non-primary one. Squid
-		// refuses this profile.
+		// Data chunks on shards 1 and 2 make shard 2 the non-primary one. Releases
+		// without the optimizations refuse this profile.
 		n.ceph("osd", "erasure-code-profile", "set", "ec21map", "k=2", "m=1", "mapping=_DD", "crush-failure-domain=host")
 	}
 	for _, p := range livePools {

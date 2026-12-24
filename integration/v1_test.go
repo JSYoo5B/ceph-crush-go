@@ -17,7 +17,7 @@ import (
 )
 
 // TestV1Vectors replays stock crushtool mappings. The committed cases
-// use the Tentacle image pinned in testdata/v1/gen.sh. Set CEPH_CRUSH_V1_DIR
+// use the pinned Tentacle image. Set CEPH_CRUSH_V1_DIR
 // to the script's OUT directory to replay another release or a wider range.
 // Fixed straw2 inputs remain the same when MAX_X changes.
 func TestV1Vectors(t *testing.T) {

@@ -17,28 +17,6 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 )
 
-// pinnedImages selects the official Ceph image for live comparisons. Always pass
-// one to ceph.Run, because its default is a rebuilt image.
-var pinnedImages = map[string]string{
-	"umbrella": "quay.io/ceph/ceph:v21.2.1@sha256:b50269589f61b5c4ffa23d98b861b1584a1c300d1874599dd408b5f2a96d7244",
-	"tentacle": "quay.io/ceph/ceph:v20.2.4@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9",
-	"squid":    "quay.io/ceph/ceph:v19.2.7@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e",
-}
-
-// nativeRelease is the release a native comparison runs against:
-// CEPH_CRUSH_RELEASE, tentacle when unset.
-func nativeRelease(t *testing.T) string {
-	t.Helper()
-	r := os.Getenv("CEPH_CRUSH_RELEASE")
-	if r == "" {
-		r = "tentacle"
-	}
-	if _, ok := pinnedImages[r]; !ok {
-		t.Fatalf("CEPH_CRUSH_RELEASE=%q: not one of the pinned releases", r)
-	}
-	return r
-}
-
 // nativeEnabled skips a native comparison unless CEPH_CRUSH_NATIVE=1. A
 // skipped native comparison is not evidence.
 func nativeEnabled(t *testing.T) {
@@ -59,15 +37,15 @@ var liveLayout = []ceph.OSDConfig{
 	{Host: "h2", Rack: "r1", DeviceClass: "ssd"},
 }
 
-// nativeCluster starts a disposable cluster of the selected release with
-// MemStore OSDs at the given CRUSH placements and no initial pools.
+// nativeCluster starts a disposable cluster of the selected image with
+// MemStore OSDs at the given CRUSH placements and no initial pools. It always
+// names the image, because the default of ceph.Run is a rebuilt one.
 func nativeCluster(t *testing.T, ctx context.Context, osds []ceph.OSDConfig) *native {
 	t.Helper()
 	cfg := ceph.ClusterConfig{}.WithInitialOSDs(osds...).WithPoolDefaults(3, 2)
 	storage := ceph.OSDStorage{}.WithObjectStore(ceph.OSDMemStore).WithBlockSize(256 << 20)
-	release := nativeRelease(t)
-	t.Logf("release %s, image %s", release, pinnedImages[release])
-	c, err := ceph.Run(ctx, pinnedImages[release],
+	image := nativeImage(t)
+	c, err := ceph.Run(ctx, image,
 		ceph.WithClusterConfig(cfg),
 		ceph.WithOSDStorage(storage),
 		ceph.WithStartupTimeout(10*time.Minute))
@@ -79,7 +57,13 @@ func nativeCluster(t *testing.T, ctx context.Context, osds []ceph.OSDConfig) *na
 	if err != nil {
 		t.Fatalf("control container: %v", err)
 	}
-	return &native{t: t, ctx: ctx, c: c, control: control, release: release}
+	n := &native{t: t, ctx: ctx, c: c, control: control}
+	version := strings.TrimSpace(string(n.ceph("version")))
+	if n.release, err = runningRelease(readReleases(t), image, version); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("image %s, %s", image, version)
+	return n
 }
 
 type native struct {
@@ -87,7 +71,7 @@ type native struct {
 	ctx     context.Context
 	c       *ceph.Container
 	control testcontainers.Container
-	release string
+	release cephRelease
 	// maps caches the Cluster of each OSDMap epoch (TestLiveObserved).
 	maps map[uint32]*placement.Cluster
 }

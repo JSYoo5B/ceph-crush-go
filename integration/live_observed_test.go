@@ -46,7 +46,7 @@ func TestLiveObserved(t *testing.T) {
 		"crush-failure-domain=host", "crush-num-failure-domains=3", "crush-osds-per-failure-domain=2")
 	n.ceph("osd", "crush", "rule", "create-erasure", "msr42", "msr42")
 	cli := [][]string{{"msr", "8", "8", "erasure", "msr42", "msr42"}}
-	if n.release != "squid" {
+	if n.release.ECOptimizations {
 		n.ceph("osd", "erasure-code-profile", "set", "ec21opt", "k=2", "m=1", "crush-failure-domain=host")
 		cli = append(cli, []string{"ecopt", "8", "8", "erasure", "ec21opt"})
 	}

@@ -3,8 +3,10 @@
 # pinned Ceph image with this directory mounted at /v:
 #
 #   docker run --rm -v "$PWD:/v" --entrypoint bash \
-#     quay.io/ceph/ceph:v20.2.4@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9 \
-#     /v/gen.sh
+#     "$IMAGE" /v/gen.sh
+#
+# IMAGE is an official one listed in integration/releases.json. The committed
+# output comes from Tentacle.
 #
 # Each case directory holds map.txt (compiled with crushtool -c) or
 # build.txt (crushtool --build arguments), and tests.txt (one set of

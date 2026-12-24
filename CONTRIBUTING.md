@@ -36,6 +36,7 @@ From the project root, run the following without Docker.
 bash tools/check_policy.sh
 bash tools/check_benchmarks_test.sh
 bash tools/check_benchmarks.sh
+bash tools/native_matrix_test.sh
 gofmt -l .
 go build -mod=readonly ./...
 go vet -mod=readonly ./...
@@ -55,20 +56,30 @@ checks. All of these checks must pass before merge.
 
 For product changes, run the affected comparisons for each supported pin
 before merge. Documentation-only edits are exempt from native comparisons.
-The manual [native workflow](.github/workflows/native.yml) regenerates
-wide-range vectors and runs disposable clusters on authorized Linux Docker
-runners. Use one job per engine. A skipped comparison leaves coverage open.
+The [native workflow](.github/workflows/native.yml) runs them for every
+supported release when code changes, and once a week. Each version has its own
+jobs: `tools` records new vectors with the stock tools and replays them, and
+the others compare live clusters. The run summary lists skipped tests, which
+leave coverage open.
+
+Start it by hand to choose versions. A version that is not pinned uses the
+official tag, for example to try a patch version before pinning it:
+
+```sh
+gh workflow run native.yml -f versions='squid 20.2.6'
+```
 
 Compatibility evidence comes only from the official `quay.io/ceph/ceph` images,
-pinned by digest in [native_test.go](integration/native_test.go). This covers
+pinned by digest in [releases.json](integration/releases.json). This covers
 live comparisons and recorded vectors. Do not cite a result from a rebuilt or
 reduced image, such as the default image of ceph-testcontainers-go.
 
-To reproduce a live comparison, choose the `squid`, `tentacle` or `umbrella`
-image on a Linux Docker host.
+To reproduce a live comparison, choose the image on a Linux Docker host. The
+tests read the release from the running cluster and default to the pinned
+Tentacle image.
 
 ```sh
-CEPH_CRUSH_NATIVE=1 CEPH_CRUSH_RELEASE=tentacle \
+CEPH_CRUSH_NATIVE=1 CEPH_TEST_IMAGE=quay.io/ceph/ceph:v19.2.7 \
   go -C integration test -count=1 -timeout 110m -run '^TestLive' -v .
 ```
 
@@ -88,7 +99,8 @@ dumps. Check any new field before relying on it. Expected answers must
 come from Ceph independently of the Go implementation.
 
 To support another release, compare the [reference sources](SPEC.md#reference-sources),
-update the source and image pins together and repeat all comparisons.
+add its image and features to `releases.json`, update the source pins and
+repeat all comparisons. The tests and the workflow need no other list.
 Keep the representative vectors with their inputs, image and
 [generator](integration/testdata/v1/gen.sh). Use a separate output directory
 for wide runs. Check differences before replacing any stored expectation.

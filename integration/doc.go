@@ -11,7 +11,8 @@
 //     and compares placement (CEPH_CRUSH_OSDMAP_DIR).
 //
 // On a Linux Docker host, CEPH_CRUSH_NATIVE=1 enables the live tests.
-// CEPH_CRUSH_RELEASE selects tentacle (default), squid or umbrella.
+// CEPH_TEST_IMAGE selects the Ceph image and thereby the release. Without it,
+// they use the pinned Tentacle image of releases.json.
 // TestLiveCRUSH exercises MON-built maps. TestLivePlacement compares
 // controlled map changes with stock tools, the MON and the client.
 // TestLiveObserved checks daemon reports at their reported epochs.

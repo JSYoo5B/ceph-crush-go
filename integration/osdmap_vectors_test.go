@@ -286,8 +286,7 @@ func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump) {
 		}
 	}
 	check("flags", uint32(s.Flags()), d.Flags)
-	releases := map[string]osdmap.Release{"squid": 19, "tentacle": 20, "umbrella": 21}
-	check("required release", s.RequiredRelease(), releases[d.Release])
+	check("required release", s.RequiredRelease(), readReleases(t)[d.Release].Number)
 	check("max_osd", s.MaxOSD(), d.MaxOSD)
 	for name, want := range d.Profiles {
 		got, _ := s.ErasureCodeProfile(name)

@@ -37,18 +37,18 @@ func TestLiveMapDelivery(t *testing.T) {
 	nativeEnabled(t)
 	n := nativeCluster(t, t.Context(), liveLayout)
 	options := n.mgrOptions()
-	if n.release == "squid" {
+	if !n.release.MGRSessions {
 		ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
 		defer cancel()
 		d, err := mgr.Dial(ctx, options)
 		if err == nil {
 			_ = d.Close()
-			t.Fatal("ceph-msgr-go now opens MGR sessions to Squid: remove this branch and verify delivery")
+			t.Fatal("ceph-msgr-go now opens MGR sessions to " + n.release.Name + ": set mgr_sessions and verify delivery")
 		}
 		if !errors.Is(err, cephmsgr.ErrRelease) {
 			t.Fatalf("open MON session: %v", err)
 		}
-		t.Skipf("delivery is unverified on Squid: ceph-msgr-go refuses MGR sessions: %v", err)
+		t.Skipf("delivery is unverified on %s: ceph-msgr-go refuses MGR sessions: %v", n.release.Name, err)
 	}
 
 	f := &follower{native: n, feed: openFeed(t, options, 0), incrementals: map[uint32]delivery{}}

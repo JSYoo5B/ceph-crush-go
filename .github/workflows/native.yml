@@ -1,78 +1,123 @@
 name: Native comparisons
 
-# Native comparisons against the stock tools and daemons of the pinned images
-# (Squid, Tentacle and Umbrella):
-# wide-range V1 vectors regenerated with crushtool, and the live-cluster
-# comparisons (V1 on MON-built CRUSH maps, V2 to V4 placement). They need
-# Docker and run on an authorized self-hosted Linux runner, one job at a time
-# per Docker engine.
+# Compares the library with the tools and daemons of official Ceph images. Every
+# selected version gets its own jobs, so one version can fail or be repeated
+# without the others. integration/releases.json lists the default versions.
 
 on:
   workflow_dispatch:
     inputs:
+      versions:
+        description: Releases or versions separated by spaces, such as "squid 20.2.6", or all
+        default: all
       max_x:
-        description: Upper x bound for range tests (fixed inputs stay unchanged)
+        description: Upper x bound for crushtool range tests (fixed inputs stay unchanged)
         default: '16383'
+  schedule:
+    - cron: '17 3 * * 1'
+  pull_request:
+    paths: &code
+      - '**.go'
+      - '**/go.mod'
+      - 'integration/**'
+      - 'tools/native_*.sh'
+      - '.github/workflows/native.yml'
+  push:
+    branches: [main]
+    paths: *code
 
 permissions:
   contents: read
 
+# A newer push replaces the run of the previous one. Manual and weekly runs
+# are never cancelled.
+concurrency:
+  group: native-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref) || github.run_id }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  v1:
-    name: V1 against crushtool (${{ matrix.release }})
-    runs-on: [self-hosted, linux, x64]
+  select:
+    name: Select versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ceph: ${{ steps.matrix.outputs.ceph }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: matrix
+        env:
+          VERSIONS: ${{ inputs.versions || 'all' }}
+        run: |
+          read -ra versions <<<"$VERSIONS"
+          ceph=$(bash tools/native_matrix.sh "${versions[@]}")
+          echo "ceph=$ceph" >>"$GITHUB_OUTPUT"
+          jq -r '.[] | "- \(.release) \(.version): `\(.image)`"' <<<"$ceph" >>"$GITHUB_STEP_SUMMARY"
+
+  tools:
+    name: ${{ matrix.ceph.version }} tools
+    needs: select
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
-      max-parallel: 1
+      fail-fast: false
       matrix:
-        include:
-          - release: tentacle
-            version: 20.2.4
-            image: quay.io/ceph/ceph:v20.2.4@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9
-          - release: squid
-            version: 19.2.7
-            image: quay.io/ceph/ceph:v19.2.7@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e
-          - release: umbrella
-            version: 21.2.1
-            image: quay.io/ceph/ceph:v21.2.1@sha256:b50269589f61b5c4ffa23d98b861b1584a1c300d1874599dd408b5f2a96d7244
+        ceph: ${{ fromJSON(needs.select.outputs.ceph) }}
     env:
-      CEPH_IMAGE: ${{ matrix.image }}
+      IMAGE: ${{ matrix.ceph.image }}
+      VERSION: ${{ matrix.ceph.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26.x'
           cache: false
-      - name: Generate wide-range vectors
+      - name: Pull image
+        run: docker pull -q "$IMAGE"
+      - name: Record vectors
         env:
-          MAX_X: ${{ inputs.max_x }}
+          MAX_X: ${{ inputs.max_x || '16383' }}
         run: |
           case "$MAX_X" in ''|*[!0-9]*) echo "max_x must be a number"; exit 1 ;; esac
-          out="$RUNNER_TEMP/v1"
-          mkdir -p "$out"
-          docker run --rm \
-            -v "$PWD/integration/testdata/v1:/v:ro" -v "$out:/out" \
-            -e OUT=/out -e MAX_X="$MAX_X" \
-            --entrypoint bash "$CEPH_IMAGE" /v/gen.sh
-          grep -q "ceph version ${{ matrix.version }} " "$out/version.txt"
+          out="$RUNNER_TEMP/vectors"
+          mkdir -p "$out/v1" "$out/osdmap/$VERSION"
+          cp -r integration/testdata/unusual "$out/unusual"
+          rm -rf "$out/unusual/cases" "$out/unusual/version.txt"
+          pids=()
+          docker run --rm -v "$PWD/integration/testdata/v1:/v:ro" -v "$out/v1:/out" \
+            -e OUT=/out -e MAX_X="$MAX_X" --entrypoint bash "$IMAGE" /v/gen.sh & pids+=($!)
+          docker run --rm -v "$out/unusual:/v" --entrypoint bash "$IMAGE" /v/gen.sh & pids+=($!)
+          docker run --rm --network none --hostname node0 --sysctl net.ipv6.conf.lo.disable_ipv6=0 \
+            -v "$PWD/integration/testdata/osdmap/gen.sh:/gen.sh:ro" -v "$out/osdmap/$VERSION:/out" \
+            --entrypoint bash "$IMAGE" /gen.sh & pids+=($!)
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          for f in "$out"/{v1,unusual,osdmap/"$VERSION"}/version.txt; do
+            grep "ceph version $VERSION " "$f"
+          done
       - name: Compare
         env:
-          CEPH_CRUSH_V1_DIR: ${{ runner.temp }}/v1
-        run: go -C integration test -count=1 -run '^TestV1Vectors$' -v .
-      - name: Clean up
-        if: always()
-        run: |
-          docker run --rm -v "$RUNNER_TEMP:/x" --entrypoint sh "$CEPH_IMAGE" -c 'rm -rf /x/v1'
+          CEPH_CRUSH_V1_DIR: ${{ runner.temp }}/vectors/v1
+          CEPH_CRUSH_UNUSUAL_DIR: ${{ runner.temp }}/vectors/unusual
+          CEPH_CRUSH_OSDMAP_DIR: ${{ runner.temp }}/vectors/osdmap
+        run: bash tools/native_test.sh '^(TestV1Vectors|TestDecodeCRUSH|TestUnusualMaps|TestOSDMapVectors)$'
 
   live:
-    name: Live cluster comparisons (${{ matrix.release }})
-    needs: v1
-    runs-on: [self-hosted, linux, x64]
-    timeout-minutes: 120
+    name: ${{ matrix.ceph.version }} ${{ matrix.suite.name }}
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     strategy:
-      max-parallel: 1
+      fail-fast: false
       matrix:
-        release: [tentacle, squid, umbrella]
+        ceph: ${{ fromJSON(needs.select.outputs.ceph) }}
+        suite:
+          - { name: live CRUSH, run: '^TestLiveCRUSH$' }
+          - { name: live placement, run: '^TestLivePlacement$' }
+          - { name: live recovery, run: '^TestLiveObserved$' }
+          - { name: map delivery, run: '^TestLive(Client)?MapDelivery$' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -82,5 +127,20 @@ jobs:
       - name: Compare
         env:
           CEPH_CRUSH_NATIVE: '1'
-          CEPH_CRUSH_RELEASE: ${{ matrix.release }}
-        run: go -C integration test -count=1 -timeout 110m -run '^TestLive' -v .
+          CEPH_TEST_IMAGE: ${{ matrix.ceph.image }}
+        run: bash tools/native_test.sh '${{ matrix.suite.run }}'
+
+  # A test that no suite selects would silently never run.
+  coverage:
+    name: Every live test has a suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mapfile -t suites < <(grep -oE "run: '\^TestLive[^']*'" .github/workflows/native.yml | cut -d"'" -f2)
+          mapfile -t tests < <(grep -rhoE '^func TestLive[A-Za-z0-9_]*' integration/*_test.go | cut -d' ' -f2)
+          for t in "${tests[@]}"; do
+            grep -qE "$(IFS='|'; echo "${suites[*]}")" <<<"$t" || { echo "$t is in no suite"; exit 1; }
+          done
+          printf '%s\n' "${tests[@]}"
