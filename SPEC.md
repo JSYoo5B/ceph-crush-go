@@ -224,6 +224,12 @@ The clusters kept bobtail tunables, list, tree and straw buckets, weight sets,
 upmap and temporary overrides, and replicated, EC and MSR pools. Upgrades from
 a pre-Squid cluster, downgrades and stretch mode remain unverified.
 
+Maps that ceph-msgr-go delivers over a MGR session were passed to the decoder
+unchanged and matched stock on Tentacle and Umbrella. Delivery from Squid is
+unverified, because ceph-msgr-go refuses MGR sessions to that release. Its
+client sessions receive a pool encoding that the library refuses on every
+release.
+
 The Go implementation was written independently. Behaviour was determined
 from the pinned LGPL-2.1 sources (some headers also permit LGPL-3.0),
 including `src/crush/{crush.h,mapper.c,hash.c,builder.c,crush_ln_table.h,CrushWrapper.cc}`,
