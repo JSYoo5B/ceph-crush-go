@@ -368,3 +368,33 @@ func TestActingPGsMatchesMap(t *testing.T) {
 		}
 	}
 }
+
+// TestRefusedRule checks that a rule crush.Map.Execute refuses fails only the
+// pool that uses it.
+func TestRefusedRule(t *testing.T) {
+	root := crush.Bucket{ID: -1, Type: 1, Algorithm: crush.Straw2, Items: []crush.ItemID{0, 1}, Weights: []uint32{0x10000, 0x10000}}
+	steps := []crush.Step{{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpChooseFirstN}, {Op: crush.OpEmit}}
+	m, err := crush.NewMap(crush.Spec{
+		MaxDevices: 2, Buckets: []crush.Bucket{root}, Tunables: crush.Tunables{ChooseTotalTries: 50},
+		Rules: []crush.Rule{{ID: 0, Type: crush.Replicated, Steps: steps}, {ID: 1, Type: 9, Steps: steps}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool := func(id PoolID, rule crush.RuleID) Pool {
+		return Pool{ID: id, Type: Replicated, Size: 2, Rule: rule, PGNum: 1, PGPNum: 1, ObjectHash: HashRJenkins}
+	}
+	osd := OSDState{Exists: true, Up: true, Weight: 0x10000, PrimaryAffinity: 0x10000}
+	c, err := NewCluster(Spec{
+		CRUSH: m, Pools: []Pool{pool(1, 0), pool(2, 1)}, OSDs: []OSDState{osd, osd},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := c.Map(PG{Pool: 1}); err != nil || len(got.Up) != 2 {
+		t.Errorf("pool with a supported rule: %+v, %v", got, err)
+	}
+	if got, err := c.Map(PG{Pool: 2}); !errors.Is(err, crush.ErrUnsupported) || got.Up != nil {
+		t.Errorf("pool with a refused rule: %+v, %v, want ErrUnsupported", got, err)
+	}
+}

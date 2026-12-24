@@ -5,6 +5,12 @@ import (
 	"slices"
 )
 
+// addRule adds a rule to the map. Only its ID can make the map invalid.
+//
+// Stock Ceph keeps every rule and looks at the steps when it runs one, so a
+// rule nobody uses must not make the other rules unavailable. A rule this
+// library cannot execute with a known stock result keeps its refusal, and
+// Execute returns it.
 func (m *Map) addRule(field string, r Rule) error {
 	if r.ID < 0 {
 		return invalid(field+".id", fmt.Sprintf("%d is negative", r.ID))
@@ -13,28 +19,34 @@ func (m *Map) addRule(field string, r Rule) error {
 		return invalid(field+".id", fmt.Sprintf("duplicate rule ID %d", r.ID))
 	}
 	nr := &rule{id: r.ID, typ: r.Type, steps: slices.Clone(r.Steps)}
+	field = fmt.Sprintf("rule %d", r.ID)
 	var err error
 	switch r.Type {
 	case Replicated, Erasure:
-		err = m.checkClassicSteps(field, nr.steps)
+		m.dropMissingTakes(nr.steps)
+		err = checkClassicSteps(field, nr.steps)
 	case MSRFirstN, MSRIndep:
 		err = m.checkMSRSteps(field, nr.steps)
 	default:
+		// The pinned releases run any other type like a classic rule. A
+		// release that defines the type would not.
 		err = unsupported(field+".type", fmt.Sprintf("rule type %d is not defined", r.Type))
 	}
-	if err != nil {
-		return err
-	}
+	nr.refusal = err
 	m.rules[r.ID] = nr
 	return nil
 }
 
-// checkTake checks the target of a take step.
-func (m *Map) checkTake(field string, s Step) error {
-	if err := m.checkItem(ItemID(s.Arg1)); err != nil {
-		return within(field+".arg1", err)
+// dropMissingTakes replaces every take of a bucket or device that does not
+// exist with a noop. Stock Ceph ignores such a step of a classic rule, so the
+// items selected before it stay in effect. A removed bucket leaves such steps
+// behind.
+func (m *Map) dropMissingTakes(steps []Step) {
+	for i, s := range steps {
+		if s.Op == OpTake && m.checkItem(ItemID(s.Arg1)) != nil {
+			steps[i] = Step{Op: OpNoop}
+		}
 	}
-	return nil
 }
 
 func checkTries(field string, v int32) error {
@@ -44,15 +56,16 @@ func checkTries(field string, v int32) error {
 	return nil
 }
 
-// checkClassicSteps validates the steps of a replicated or erasure rule.
-func (m *Map) checkClassicSteps(field string, steps []Step) error {
+// checkClassicSteps validates the steps of a replicated or erasure rule. The
+// pinned releases ignore a step they do not define, and an MSR step. Such a
+// rule was written for a release that gives the step a meaning, so the result
+// of ignoring it would be wrong there.
+func checkClassicSteps(field string, steps []Step) error {
 	for i, s := range steps {
 		sf := fmt.Sprintf("%s.steps[%d]", field, i)
 		var err error
 		switch s.Op {
-		case OpNoop, OpEmit, OpChooseFirstN, OpChooseIndep, OpChooseLeafFirstN, OpChooseLeafIndep, OpSetChooseLeafStable:
-		case OpTake:
-			err = m.checkTake(sf, s)
+		case OpNoop, OpEmit, OpChooseFirstN, OpChooseIndep, OpChooseLeafFirstN, OpChooseLeafIndep, OpSetChooseLeafStable, OpTake:
 		case OpSetChooseTries, OpSetChooseLeafTries, OpSetChooseLocalTries, OpSetChooseLocalFallbackTries:
 			err = checkTries(sf+".arg1", s.Arg1)
 		case OpSetChooseLeafVaryR:
@@ -99,8 +112,9 @@ func (m *Map) checkMSRSteps(field string, steps []Step) error {
 		if take.Op != OpTake {
 			return unsupported(sf+".op", fmt.Sprintf("op %d where an MSR block must start with take", take.Op))
 		}
-		if err := m.checkTake(sf, take); err != nil {
-			return err
+		if m.checkItem(ItemID(take.Arg1)) != nil {
+			// The pinned releases read a missing bucket here and crash.
+			return unsupported(sf+".arg1", fmt.Sprintf("MSR take of item %d, which does not exist", take.Arg1))
 		}
 		i++
 		first := i

@@ -59,9 +59,10 @@ type bucket struct {
 func (b *bucket) field() string { return fmt.Sprintf("bucket %d", b.id) }
 
 type rule struct {
-	id    RuleID
-	typ   RuleType
-	steps []Step
+	id      RuleID
+	typ     RuleType
+	steps   []Step
+	refusal error // why Execute refuses the rule, or nil
 }
 
 type chooseArg struct {
@@ -74,8 +75,11 @@ type chooseArg struct {
 //
 // On failure NewMap returns nil and an *InputError. Invalid IDs, missing
 // references, cycles and inconsistent array lengths wrap ErrInvalidInput.
-// Unknown algorithms, unsupported steps or MSR layouts, and settings
-// outside execution limits wrap ErrUnsupported.
+// Unknown algorithms and tunables outside execution limits wrap
+// ErrUnsupported.
+//
+// A rule with an unsupported type, step, MSR layout or setting does not make
+// the map fail. Map.Execute refuses that rule and the others stay usable.
 //
 // Validation does not execute rules. A particular input can still fail
 // in Map.Execute or produce fewer items than requested.
@@ -114,7 +118,7 @@ func (m *Map) MaxDevices() int32 { return m.maxDevices }
 func (m *Map) Tunables() Tunables { return m.tunables }
 
 // RuleType returns the type of the rule with the given ID and whether the
-// rule exists.
+// rule exists. The type is as stored, also for a rule Execute refuses.
 func (m *Map) RuleType(id RuleID) (RuleType, bool) {
 	r, ok := m.rules[id]
 	if !ok {
@@ -140,13 +144,6 @@ func (m *Map) setTunables(t Tunables) error {
 	}
 	if t.ChooseLeafVaryR > maxVaryR {
 		return unsupported("tunables.chooseleaf_vary_r", fmt.Sprintf("%d exceeds %d", t.ChooseLeafVaryR, maxVaryR))
-	}
-	if t.StrawCalcVersion > 1 {
-		return unsupported("tunables.straw_calc_version", fmt.Sprintf("%d is not defined", t.StrawCalcVersion))
-	}
-	const defined = 1<<Uniform | 1<<List | 1<<Tree | 1<<Straw | 1<<Straw2
-	if t.AllowedBucketAlgs&^defined != 0 {
-		return unsupported("tunables.allowed_bucket_algs", fmt.Sprintf("%#x has undefined bits", t.AllowedBucketAlgs))
 	}
 	m.tunables = t
 	return nil

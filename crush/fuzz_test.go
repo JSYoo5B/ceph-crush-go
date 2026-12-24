@@ -31,6 +31,7 @@ func FuzzMap(f *testing.F) {
 	f.Add([]byte{3, 2, 5, 5, 1, 0, 6, 0, 1, 4, 9, 9, 9})
 	f.Add([]byte{6, 3, 1, 2, 3, 4, 5, 16, 16, 4, 0, 200, 17, 33, 1})
 	f.Add([]byte{2, 4, 3, 3, 3, 7, 2, 2, 1, 0, 0, 0, 255, 255, 128, 1, 2})
+	f.Add([]byte{2, 4, 3, 3, 3, 7, 2, 2, 1, 9, 9, 1, 255, 255, 128, 1, 2})
 	f.Fuzz(func(t *testing.T, data []byte) {
 		r := &fuzzReader{b: data}
 		devices := 1 + r.n(12)
@@ -93,7 +94,7 @@ func FuzzMap(f *testing.F) {
 		}
 		for id := 0; id < 2; id++ {
 			rule := crush.Rule{ID: crush.RuleID(id), Type: []crush.RuleType{crush.Replicated, crush.Erasure, crush.MSRFirstN, crush.MSRIndep}[r.n(4)]}
-			rule.Steps = append(rule.Steps, crush.Step{Op: crush.OpTake, Arg1: int32(-1 - r.n(nb))})
+			rule.Steps = append(rule.Steps, crush.Step{Op: crush.OpTake, Arg1: int32(-1 - r.n(nb+1))})
 			for s := r.n(6); s > 0; s-- {
 				rule.Steps = append(rule.Steps, crush.Step{Op: ops[r.n(len(ops))], Arg1: int32(r.n(9)) - 2, Arg2: int32(r.n(4))})
 			}

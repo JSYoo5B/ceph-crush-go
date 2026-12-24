@@ -135,6 +135,15 @@ case errors.Is(err, osdmap.ErrGap):
   verify the first table's rounding and exceptional final entry. The
   [second table](THIRD_PARTY_NOTICES.md) cannot be reconstructed from
   its stated formula without changing placement.
+- Keep a map usable when one of its rules is not. A rule with an undefined
+  type or step, an unsupported MSR layout or a setting beyond the bounds
+  fails when it is executed. The pinned releases ignore undefined steps, and
+  run undefined types as classic rules. The library refuses both, because a
+  release that defines them would place data differently. As in stock, a take
+  of a missing item has no effect in a classic rule. In an MSR rule it
+  crashes stock and is refused.
+- Ignore undefined `straw_calc_version` values and `allowed_bucket_algs`
+  bits. They only affect map editing.
 - Enforce [execution bounds](crush/map.go), including `MaxResultSize`
   and `MaxTries`. These are library limits. One execution also has a work
   limit, because the accepted settings multiply. A selection that exceeds it

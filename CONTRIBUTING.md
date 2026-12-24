@@ -7,8 +7,9 @@ type or the order of a calculation.
 ## Finding the code
 
 - For a rejected CRUSH map, start at `crush.NewMap`. Bucket validation
-  checks the hierarchy and stored arrays. Rule validation checks the steps
-  before execution. A rule may still fail for a specific input.
+  checks the hierarchy and stored arrays. Rule validation checks the steps,
+  and `crush.Map.Execute` returns its refusal. An accepted rule may still
+  fail for a specific input.
 - For a different device selection, follow `Map.Execute` into classic or
   MSR selection. Check the bucket draw and the supplied weights before
   changing retry logic.
@@ -80,6 +81,10 @@ update the source and image pins together and repeat all comparisons.
 Keep the representative vectors with their inputs, image and
 [generator](integration/testdata/v1/gen.sh). Use a separate output directory
 for wide runs. Check differences before replacing any stored expectation.
+
+The [unusual maps](integration/testdata/unusual/gen.sh) record what stock does
+with rules and tunables that the CRUSH compiler refuses.
+`TestUnusualMaps` states which of them the library refuses.
 
 The [OSDMap vectors](integration/testdata/osdmap/gen.sh) record every epoch of
 one scripted cluster per release: full map, incremental, stock dump and

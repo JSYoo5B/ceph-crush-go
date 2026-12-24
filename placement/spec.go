@@ -47,7 +47,8 @@ type Pool struct {
 	Type PoolType
 	// Size is the number of replicas, 1 to 255, or of shards, 1 to 128.
 	Size uint8
-	// Rule is the CRUSH rule of the pool; the map must have it.
+	// Rule is the CRUSH rule of the pool; the map must have it. If
+	// crush.Map.Execute refuses the rule, Cluster.Map fails for this pool.
 	Rule crush.RuleID
 	// PGNum and PGPNum are the pool's PG count and placement PG count
 	// (pg_placement_num in stock dumps), 1 to 2^31.

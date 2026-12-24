@@ -68,7 +68,9 @@ func (e *execution) itemType(item ItemID) int32 {
 // tries index -1, then the bucket's own weights and IDs.
 //
 // A missing rule or negative numRep returns an error wrapping ErrInvalidInput.
-// ErrUnsupported covers numRep above MaxResultSize, an MSR block whose
+// ErrUnsupported covers a rule with an unsupported type, step, MSR layout or
+// setting, which the *InputError locates, for example "rule 3.steps[1].op".
+// It also covers numRep above MaxResultSize, an MSR block whose
 // effective counts multiply to more than 1<<20, an undefined selection such as
 // reaching a tree leaf without an item, or a selection that needs too much
 // work. The work limit ends every call within about a second, whatever the map
@@ -78,6 +80,9 @@ func (m *Map) Execute(rule RuleID, x uint32, numRep int, weights []uint32, argsI
 	r, ok := m.rules[rule]
 	if !ok {
 		return nil, invalid("rule", fmt.Sprintf("rule %d does not exist", rule))
+	}
+	if r.refusal != nil {
+		return nil, r.refusal
 	}
 	if numRep < 0 {
 		return nil, invalid("num_rep", fmt.Sprintf("%d is negative", numRep))

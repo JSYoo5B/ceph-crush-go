@@ -108,7 +108,9 @@ const (
 	OpChooseMSR                   Op = 16 // Arg1: count, Arg2: type
 )
 
-// Step is one instruction in a Rule. OpTake takes an item ID in Arg1.
+// Step is one instruction in a Rule. OpTake takes an item ID in Arg1. In a
+// classic rule a take of an item that does not exist has no effect, as in
+// stock Ceph.
 // A setting uses Arg1 for its value. Choose steps use Arg1 for the count
 // and Arg2 for the target type, with zero identifying devices.
 //
@@ -140,9 +142,9 @@ type Rule struct {
 // A positive OpSetChooseTries value sets the total number of attempts.
 // Retry counts are limited to MaxTries and ChooseLeafVaryR to 32.
 //
-// StrawCalcVersion (0 or 1) selects the derivation used by StrawValues.
+// StrawCalcVersion names the derivation used for new straw buckets.
 // AllowedBucketAlgs records permitted algorithm bits. Neither setting
-// changes selection in an existing bucket.
+// changes selection in an existing bucket, so NewMap accepts any value.
 type Tunables struct {
 	ChooseLocalTries         uint32
 	ChooseLocalFallbackTries uint32
@@ -181,8 +183,8 @@ type ChooseArg struct {
 // Spec describes the decoded inputs to NewMap. The caller may reuse
 // all slices after NewMap returns.
 //
-// MaxDevices is the exclusive upper bound for device IDs, including
-// device targets of take steps. It must be in [0, 0x7ffffffe).
+// MaxDevices is the exclusive upper bound for device IDs in buckets.
+// It must be in [0, 0x7ffffffe).
 // Bucket IDs range from -1048576 to -1. Bucket and rule IDs must be
 // unique within their respective collections. Bucket order is immaterial,
 // but item order inside each bucket affects selection.

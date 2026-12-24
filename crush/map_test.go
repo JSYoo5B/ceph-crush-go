@@ -2,7 +2,10 @@ package crush_test
 
 import (
 	"errors"
+	"fmt"
+	"reflect"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 
@@ -70,24 +73,8 @@ func TestNewMapRefusals(t *testing.T) {
 			s.Buckets[1].Weights[1] = 7
 		}, crush.ErrInvalidInput},
 		{"duplicate rule", func(s *crush.Spec) { s.Rules[1].ID = 0 }, crush.ErrInvalidInput},
-		{"unknown rule type", func(s *crush.Spec) { s.Rules[0].Type = 2 }, crush.ErrUnsupported},
-		{"unknown op", func(s *crush.Spec) { s.Rules[0].Steps[1].Op = 5 }, crush.ErrUnsupported},
-		{"take missing bucket", func(s *crush.Spec) { s.Rules[0].Steps[0].Arg1 = -7 }, crush.ErrInvalidInput},
-		{"msr step in classic rule", func(s *crush.Spec) { s.Rules[0].Steps[1].Op = crush.OpChooseMSR }, crush.ErrUnsupported},
-		{"classic step in msr rule", func(s *crush.Spec) { s.Rules[1].Steps[1].Op = crush.OpChooseFirstN }, crush.ErrUnsupported},
-		{"msr take of a device", func(s *crush.Spec) { s.Rules[1].Steps = []crush.Step{{Op: crush.OpTake, Arg1: 1}, {Op: crush.OpEmit}} }, crush.ErrUnsupported},
-		{"msr without choose", func(s *crush.Spec) { s.Rules[1].Steps = []crush.Step{{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpEmit}} }, crush.ErrUnsupported},
-		{"msr last step not leaf", func(s *crush.Spec) { s.Rules[1].Steps[2].Arg2 = 1 }, crush.ErrUnsupported},
-		{"msr inner step leaf", func(s *crush.Spec) { s.Rules[1].Steps[1].Arg2 = 0 }, crush.ErrUnsupported},
-		{"msr missing emit", func(s *crush.Spec) { s.Rules[1].Steps = s.Rules[1].Steps[:3] }, crush.ErrUnsupported},
-		{"msr negative count", func(s *crush.Spec) { s.Rules[1].Steps[1].Arg1 = -1 }, crush.ErrUnsupported},
 		{"vary_r too large", func(s *crush.Spec) { s.Tunables.ChooseLeafVaryR = 33 }, crush.ErrUnsupported},
-		{"vary_r step too large", func(s *crush.Spec) {
-			s.Rules[0].Steps = append([]crush.Step{{Op: crush.OpSetChooseLeafVaryR, Arg1: 40}}, s.Rules[0].Steps...)
-		}, crush.ErrUnsupported},
 		{"tries too large", func(s *crush.Spec) { s.Tunables.ChooseTotalTries = crush.MaxTries + 1 }, crush.ErrUnsupported},
-		{"straw_calc_version", func(s *crush.Spec) { s.Tunables.StrawCalcVersion = 2 }, crush.ErrUnsupported},
-		{"allowed algs bits", func(s *crush.Spec) { s.Tunables.AllowedBucketAlgs = 1 << 7 }, crush.ErrUnsupported},
 		{"choose_args missing bucket", func(s *crush.Spec) {
 			s.ChooseArgs = []crush.ChooseArgSet{{Index: 0, Buckets: []crush.ChooseArg{{Bucket: -8}}}}
 		}, crush.ErrInvalidInput},
@@ -123,13 +110,12 @@ func TestNewMapErrorFields(t *testing.T) {
 		return []crush.ChooseArgSet{{Index: 7}, {Index: 0, Buckets: a}}
 	}
 	for want, edit := range map[string]func(*crush.Spec){
-		"buckets[1].id":          func(s *crush.Spec) { s.Buckets[1].ID = 5 },
-		"buckets[3].id":          func(s *crush.Spec) { s.Buckets = append(s.Buckets, s.Buckets[1]) },
-		"buckets[1].type":        func(s *crush.Spec) { s.Buckets[1].Type = 0 },
-		"buckets[2].weights":     func(s *crush.Spec) { s.Buckets[2].Weights = nil },
-		"buckets[2].list_sums":   func(s *crush.Spec) { s.Buckets[2].ListSums = []uint32{1} },
-		"bucket -1.items[1]":     func(s *crush.Spec) { s.Buckets[0].Items[1] = -9 },
-		"rules[1].steps[0].arg1": func(s *crush.Spec) { s.Rules[1].Steps[0].Arg1 = -9 },
+		"buckets[1].id":        func(s *crush.Spec) { s.Buckets[1].ID = 5 },
+		"buckets[3].id":        func(s *crush.Spec) { s.Buckets = append(s.Buckets, s.Buckets[1]) },
+		"buckets[1].type":      func(s *crush.Spec) { s.Buckets[1].Type = 0 },
+		"buckets[2].weights":   func(s *crush.Spec) { s.Buckets[2].Weights = nil },
+		"buckets[2].list_sums": func(s *crush.Spec) { s.Buckets[2].ListSums = []uint32{1} },
+		"bucket -1.items[1]":   func(s *crush.Spec) { s.Buckets[0].Items[1] = -9 },
 		"choose_args[1].buckets[1].ids": func(s *crush.Spec) {
 			s.ChooseArgs = args(crush.ChooseArg{Bucket: -1}, crush.ChooseArg{Bucket: -2, IDs: []crush.ItemID{1}})
 		},
@@ -151,6 +137,71 @@ func TestNewMapErrorFields(t *testing.T) {
 		if !errors.As(err, &ie) || ie.Field != want {
 			t.Errorf("err = %v, want field %q", err, want)
 		}
+	}
+}
+
+// TestRefusedRule checks that a rule without a supported result fails when it
+// is executed and leaves the other rule of the map usable.
+func TestRefusedRule(t *testing.T) {
+	weights := []uint32{0x10000, 0x10000, 0x10000, 0x10000}
+	for _, tc := range []struct {
+		name string
+		edit func(*crush.Spec)
+	}{
+		{"unknown rule type", func(s *crush.Spec) { s.Rules[0].Type = 2 }},
+		{"unknown op", func(s *crush.Spec) { s.Rules[0].Steps[1].Op = 5 }},
+		{"msr step in classic rule", func(s *crush.Spec) { s.Rules[0].Steps[1].Op = crush.OpChooseMSR }},
+		{"classic step in msr rule", func(s *crush.Spec) { s.Rules[1].Steps[1].Op = crush.OpChooseFirstN }},
+		{"msr take of a device", func(s *crush.Spec) { s.Rules[1].Steps = []crush.Step{{Op: crush.OpTake, Arg1: 1}, {Op: crush.OpEmit}} }},
+		{"msr without choose", func(s *crush.Spec) { s.Rules[1].Steps = []crush.Step{{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpEmit}} }},
+		{"msr last step not leaf", func(s *crush.Spec) { s.Rules[1].Steps[2].Arg2 = 1 }},
+		{"msr inner step leaf", func(s *crush.Spec) { s.Rules[1].Steps[1].Arg2 = 0 }},
+		{"msr missing emit", func(s *crush.Spec) { s.Rules[1].Steps = s.Rules[1].Steps[:3] }},
+		{"msr negative count", func(s *crush.Spec) { s.Rules[1].Steps[1].Arg1 = -1 }},
+		{"vary_r step too large", func(s *crush.Spec) {
+			s.Rules[0].Steps = append([]crush.Step{{Op: crush.OpSetChooseLeafVaryR, Arg1: 40}}, s.Rules[0].Steps...)
+		}},
+		{"tries step too large", func(s *crush.Spec) {
+			s.Rules[0].Steps[0] = crush.Step{Op: crush.OpSetChooseTries, Arg1: crush.MaxTries + 1}
+		}},
+		{"msr take missing bucket", func(s *crush.Spec) { s.Rules[1].Steps[0].Arg1 = -7 }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			intact := smallSpec()
+			s := smallSpec()
+			tc.edit(&s)
+			m, err := crush.NewMap(s)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, err := crush.NewMap(intact)
+			if err != nil {
+				t.Fatal(err)
+			}
+			refused := 0
+			for i, r := range s.Rules {
+				got, err := m.Execute(r.ID, 1, 2, weights, 0)
+				if reflect.DeepEqual(r, intact.Rules[i]) {
+					ref, _ := want.Execute(r.ID, 1, 2, weights, 0)
+					if err != nil || !slices.Equal(got, ref) {
+						t.Errorf("intact rule %d: got %v, %v, want %v", r.ID, got, err, ref)
+					}
+					continue
+				}
+				refused++
+				var ie *crush.InputError
+				if got != nil || !errors.Is(err, crush.ErrUnsupported) || !errors.As(err, &ie) ||
+					!strings.HasPrefix(ie.Field, fmt.Sprintf("rule %d.", r.ID)) || ie.Reason == "" {
+					t.Errorf("rule %d: got %v, %v, want ErrUnsupported naming the rule", r.ID, got, err)
+				}
+				if typ, ok := m.RuleType(r.ID); !ok || typ != r.Type {
+					t.Errorf("RuleType(%d) = %d, %v", r.ID, typ, ok)
+				}
+			}
+			if refused != 1 {
+				t.Errorf("%d rules refused, want 1", refused)
+			}
+		})
 	}
 }
 
