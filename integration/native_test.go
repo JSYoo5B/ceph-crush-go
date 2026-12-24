@@ -17,7 +17,8 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 )
 
-// pinnedImages selects a stock image for live comparisons.
+// pinnedImages selects the official Ceph image for live comparisons. Always pass
+// one to ceph.Run, because its default is a rebuilt image.
 var pinnedImages = map[string]string{
 	"umbrella": "quay.io/ceph/ceph:v21.2.1@sha256:b50269589f61b5c4ffa23d98b861b1584a1c300d1874599dd408b5f2a96d7244",
 	"tentacle": "quay.io/ceph/ceph:v20.2.4@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9",

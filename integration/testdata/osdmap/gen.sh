@@ -1,10 +1,13 @@
 #!/bin/bash
 # Records OSDMap vectors from a disposable stock cluster. The cluster runs in
-# one container of a pinned Ceph image and uses loopback addresses only:
+# one container of a pinned official Ceph image and uses loopback addresses only:
 #
 #   docker run --rm --network none --hostname node0 \
 #     --sysctl net.ipv6.conf.lo.disable_ipv6=0 \
-#     -v "$PWD/gen.sh:/gen.sh:ro" -v "$OUT:/out" --entrypoint bash IMAGE /gen.sh
+#     -v "$PWD/gen.sh:/gen.sh:ro" -v "$OUT:/out" --entrypoint bash \
+#     quay.io/ceph/ceph:v20.2.4@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9 /gen.sh
+#
+# integration/native_test.go lists the images of the other releases.
 #
 # Run it in the background or under a time limit. A run takes several minutes.
 # It writes to /out:

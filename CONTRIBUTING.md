@@ -59,6 +59,11 @@ The manual [native workflow](.github/workflows/native.yml) regenerates
 wide-range vectors and runs disposable clusters on authorized Linux Docker
 runners. Use one job per engine. A skipped comparison leaves coverage open.
 
+Compatibility evidence comes only from the official `quay.io/ceph/ceph` images,
+pinned by digest in [native_test.go](integration/native_test.go). This covers
+live comparisons and recorded vectors. Do not cite a result from a rebuilt or
+reduced image, such as the default image of ceph-testcontainers-go.
+
 To reproduce a live comparison, choose the `squid`, `tentacle` or `umbrella`
 image on a Linux Docker host.
 

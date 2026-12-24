@@ -4,6 +4,9 @@
 #
 #   bash upgrade.sh OUT squid=IMAGE tentacle=IMAGE umbrella=IMAGE
 #
+# Each IMAGE is the official quay.io/ceph/ceph image of that release, with the
+# digest listed in integration/native_test.go.
+#
 # The cluster starts on the first release and moves to each following one.
 # Every daemon runs in a container of its own image. The containers share one
 # network namespace without outside access and one volume. A run takes about
