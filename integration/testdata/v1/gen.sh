@@ -39,8 +39,11 @@ for dir in "$src"/cases/*/; do
       args=${args/--max-x 255/--max-x $MAX_X}
     fi
     echo "# $args" >> "$out/cases/$c/mappings.txt"
+    # crushtool makes its stderr non-blocking. With 2>&1 stdout would share
+    # that setting, and crushtool drops output while the pipe is full but
+    # still exits with status 0.
     # shellcheck disable=SC2086
-    crushtool -i "$tmp/map.bin" --test --show-mappings $args 2>&1 | grep '^CRUSH rule' >> "$out/cases/$c/mappings.txt"
+    crushtool -i "$tmp/map.bin" --test --show-mappings $args | grep '^CRUSH rule' >> "$out/cases/$c/mappings.txt"
   done < "$dir/tests.txt"
 done
 rm -rf "$tmp"

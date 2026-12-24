@@ -113,7 +113,8 @@ echo; echo '@@bin'; base64 -w0 /tmp/crush.bin; echo
 			for _, w := range []string{"", "--weight 2 0 --weight 3 0.5"} {
 				args := strings.TrimSpace(fmt.Sprintf("--rule %d --num-rep %d --min-x 0 --max-x 1023 %s", r.ID, nr, w))
 				fmt.Fprintf(&script, "echo '# %s'\n", args)
-				fmt.Fprintf(&script, "crushtool -i /tmp/crush.bin --test --show-mappings %s 2>&1 | grep '^CRUSH rule'\n", args)
+				// With 2>&1 crushtool can lose mappings; see testdata/v1/gen.sh.
+				fmt.Fprintf(&script, "crushtool -i /tmp/crush.bin --test --show-mappings %s | grep '^CRUSH rule'\n", args)
 			}
 		}
 	}
