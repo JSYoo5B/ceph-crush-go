@@ -47,6 +47,32 @@ Use [SPEC.md](SPEC.md) for the placement contract and release boundaries.
   ran and any remaining limits. Remove temporary files after use.
   Do not add a changelog.
 
+## Performance
+
+- Treat repeated lookups (`Execute`, `Cluster.Map`, `ObjectToPG`) as the hot
+  path. Keep their steady-state allocations low, with none where practical
+  beyond the results the caller owns. Map construction and decoding may
+  allocate in proportion to the map, updates should follow the size of the
+  change where practical, and full scans should not allocate per PG
+  without a reason.
+- Never trade away exact placement, execution bounds, concurrent reads or
+  independent results. A result must not alias input, a snapshot's internal
+  data or another result.
+- Support a performance change with before and after samples from the same
+  environment. Measure CPU time and allocations, and GC cost and retained
+  snapshots when the change affects them. Use the
+  [benchmark and profiling scripts](CONTRIBUTING.md#measuring-performance).
+  Do not add timing gates to CI. Drop a change whose gain does not justify
+  its complexity.
+- Keep three kinds of settings apart. [Execution bounds](crush/map.go) such as
+  `MaxTries` protect the caller and are not tuning options. Ceph tunables are
+  map data that decides placement, so never adjust them for speed.
+  Optional performance controls do not exist today. Before adding one, show
+  its benefit over the existing API and document its scope, default,
+  ownership and tradeoffs.
+- Leave process-wide GC settings such as `GOGC` and `GOMEMLIMIT` to the
+  consumer. The library must not change them.
+
 ## Verification
 
 - Follow the [contributor checks](CONTRIBUTING.md#local-checks). Run native
