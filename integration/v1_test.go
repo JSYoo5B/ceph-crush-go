@@ -89,8 +89,10 @@ func loadCase(t *testing.T, dir string) (convert.CRUSHMap, []crush.ItemID) {
 
 // testArgs holds what a tests.txt line sets.
 type testArgs struct {
-	numRep  int
-	weights []uint32
+	numRep     int
+	minX, maxX int64
+	rule       int64 // -1 for every rule
+	weights    []uint32
 }
 
 // parseArgs mirrors crushtool's weight conversion. A device starts fully
@@ -98,7 +100,7 @@ type testArgs struct {
 // converting to fixed point, then clamp it to the device weight range.
 func parseArgs(t *testing.T, line string, in convert.CRUSHMap) testArgs {
 	t.Helper()
-	a := testArgs{weights: make([]uint32, in.Spec.MaxDevices)}
+	a := testArgs{minX: -1, maxX: -1, rule: -1, weights: make([]uint32, in.Spec.MaxDevices)}
 	for i := range a.weights {
 		if in.InBucket[i] {
 			a.weights[i] = 0x10000
@@ -120,6 +122,11 @@ func parseArgs(t *testing.T, line string, in convert.CRUSHMap) testArgs {
 			}
 			i += 2
 		case "--min-x", "--max-x", "--rule":
+			v, err := strconv.ParseInt(f[i+1], 10, 64)
+			if err != nil {
+				t.Fatalf("%q: %v", line, err)
+			}
+			*map[string]*int64{"--min-x": &a.minX, "--max-x": &a.maxX, "--rule": &a.rule}[f[i]] = v
 			i++
 		default:
 			t.Fatalf("unhandled crushtool argument %q", f[i])
@@ -127,6 +134,9 @@ func parseArgs(t *testing.T, line string, in convert.CRUSHMap) testArgs {
 	}
 	if a.numRep == 0 {
 		t.Fatalf("no --num-rep in %q", line)
+	}
+	if a.minX < 0 || a.maxX < a.minX {
+		t.Fatalf("no input range in %q", line)
 	}
 	return a
 }
@@ -144,17 +154,38 @@ func checkMappings(t *testing.T, m *crush.Map, in convert.CRUSHMap, path string)
 // compareMappings reads crushtool --show-mappings output, each group headed
 // by a "# <crushtool arguments>" line, and compares every mapping with
 // Map.Execute under the same arguments. crushtool selects choose_args
-// index 0, falling back to -1 when absent.
+// index 0, falling back to -1 when absent. Every rule must have a line for each
+// input in the range, so that output lost by a generator is not taken for a
+// match.
 func compareMappings(t *testing.T, m *crush.Map, in convert.CRUSHMap, r io.Reader) {
 	t.Helper()
 	var args *testArgs
+	var header string
+	next := map[int64]int64{} // the input expected next, by rule
+	checkComplete := func() {
+		t.Helper()
+		if args == nil {
+			return
+		}
+		for _, rule := range in.Spec.Rules {
+			id := int64(rule.ID)
+			if args.rule >= 0 && args.rule != id {
+				continue
+			}
+			if x, ok := next[id]; !ok || x != args.maxX+1 {
+				t.Errorf("%q: rule %d has no mapping for x %d", header, id, max(x, args.minX))
+			}
+		}
+	}
 	lines, failures := 0, 0
 	sc := bufio.NewScanner(r)
 	for sc.Scan() {
 		line := sc.Text()
 		if rest, ok := strings.CutPrefix(line, "# "); ok {
+			checkComplete()
 			a := parseArgs(t, rest, in)
-			args = &a
+			args, header = &a, rest
+			clear(next)
 			continue
 		}
 		var rule, x int64
@@ -165,6 +196,10 @@ func compareMappings(t *testing.T, m *crush.Map, in convert.CRUSHMap, r io.Reade
 		if args == nil {
 			t.Fatalf("mapping before an argument header: %q", line)
 		}
+		if want, ok := next[rule]; ok && x != want || !ok && x != args.minX {
+			t.Fatalf("%q: rule %d jumps to x %d", header, rule, x)
+		}
+		next[rule] = x + 1
 		want := parseList(t, list)
 		got, err := m.Execute(crush.RuleID(rule), uint32(x), args.numRep, args.weights, 0)
 		lines++
@@ -178,6 +213,7 @@ func compareMappings(t *testing.T, m *crush.Map, in convert.CRUSHMap, r io.Reade
 	if err := sc.Err(); err != nil {
 		t.Fatal(err)
 	}
+	checkComplete()
 	if lines == 0 {
 		t.Fatal("no mappings")
 	}
