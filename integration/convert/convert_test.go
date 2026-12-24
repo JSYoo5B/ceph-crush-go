@@ -29,14 +29,14 @@ func TestPGID(t *testing.T) {
 
 func TestShardSet(t *testing.T) {
 	for in, want := range map[string][]uint8{"{}": nil, "{1}": {1}, "{1,2,3}": {1, 2, 3}} {
-		got, err := shardSet(in)
+		got, err := ShardSet(in)
 		if err != nil || !slices.Equal(got, want) {
-			t.Errorf("shardSet(%q) = %v, %v", in, got, err)
+			t.Errorf("ShardSet(%q) = %v, %v", in, got, err)
 		}
 	}
 	for _, in := range []string{"", "1", "{a}", "{1,", "{256}"} {
-		if _, err := shardSet(in); err == nil {
-			t.Errorf("shardSet(%q) accepted", in)
+		if _, err := ShardSet(in); err == nil {
+			t.Errorf("ShardSet(%q) accepted", in)
 		}
 	}
 }

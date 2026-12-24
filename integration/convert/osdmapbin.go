@@ -27,7 +27,50 @@ type StoredOSDs struct {
 // The layout was determined from OSDMap::encode. Pool records are skipped
 // by their encoded lengths. Parsing stops after the in-weights.
 func ReadStoredOSDs(bin []byte) (StoredOSDs, error) {
+	return readStoredOSDs(&reader{b: bin})
+}
+
+// StoredCRUSH returns the CRUSH map embedded in a binary OSDMap. The result
+// shares bin. It has the format CRUSHStored reads.
+func StoredCRUSH(bin []byte) ([]byte, error) {
 	r := &reader{b: bin}
+	if _, err := readStoredOSDs(r); err != nil {
+		return nil, err
+	}
+	skip := func(size int) {
+		n := int(r.u32())
+		if r.err == nil && n > len(r.b)/size {
+			r.err = fmt.Errorf("%d entries of %d bytes", n, size)
+		}
+		if r.err == nil {
+			r.take(n * size)
+		}
+	}
+	const pgSize = 17
+	for n := r.u32(); n > 0 && r.err == nil; n-- { // client addresses
+		r.u8() // marker of a list
+		for m := r.u32(); m > 0 && r.err == nil; m-- {
+			r.take(3) // marker of an address, version, compat version
+			skip(1)
+		}
+	}
+	for n := r.u32(); n > 0 && r.err == nil; n-- { // pg_temp
+		r.take(pgSize)
+		skip(4)
+	}
+	skip(pgSize + 4) // primary_temp
+	skip(4)          // primary affinity
+	n := int(r.u32())
+	if r.err == nil && n > len(r.b) {
+		r.err = fmt.Errorf("CRUSH map of %d bytes", n)
+	}
+	if r.err != nil {
+		return nil, fmt.Errorf("osdmap: %v", r.err)
+	}
+	return r.take(n), nil
+}
+
+func readStoredOSDs(r *reader) (StoredOSDs, error) {
 	r.u8()  // version
 	r.u8()  // compat version
 	r.u32() // length

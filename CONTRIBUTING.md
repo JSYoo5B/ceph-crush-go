@@ -81,6 +81,11 @@ Keep the representative vectors with their inputs, image and
 [generator](integration/testdata/v1/gen.sh). Use a separate output directory
 for wide runs. Check differences before replacing any stored expectation.
 
+The [OSDMap vectors](integration/testdata/osdmap/gen.sh) record every epoch of
+one scripted cluster per release: full map, incremental, stock dump and
+`osdmaptool` placement. `TestOSDMapVectors` replays them without Docker. Set
+`CEPH_CRUSH_OSDMAP_DIR` to replay another recording.
+
 ## Measuring performance
 
 Benchmarks sit beside the code in `bench_test.go` and need only the product

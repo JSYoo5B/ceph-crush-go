@@ -104,7 +104,7 @@ func OSDMap(raw []byte, m *crush.Map) (placement.Spec, error) {
 		var shards []uint8
 		if p.NonPrimaryShards != nil {
 			var err error
-			if shards, err = shardSet(*p.NonPrimaryShards); err != nil {
+			if shards, err = ShardSet(*p.NonPrimaryShards); err != nil {
 				return placement.Spec{}, fmt.Errorf("pool %d: %w", *p.Pool, err)
 			}
 		} else if *p.Flags&flagECOptimizations != 0 {
@@ -216,8 +216,8 @@ func PGID(s string) (placement.PG, error) {
 	return placement.PG{Pool: placement.PoolID(p), Seed: uint32(v)}, nil
 }
 
-// shardSet parses a shard set printed as "{}" or "{1,2}".
-func shardSet(s string) ([]uint8, error) {
+// ShardSet parses a shard set printed as "{}" or "{1,2}".
+func ShardSet(s string) ([]uint8, error) {
 	inner, ok := strings.CutPrefix(s, "{")
 	if ok {
 		inner, ok = strings.CutSuffix(inner, "}")

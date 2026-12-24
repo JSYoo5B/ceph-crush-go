@@ -1,0 +1,1 @@
+ceph version 21.2.1 (ed2469003a67535658f8f38f4c678551e27ad967) umbrella (stable)

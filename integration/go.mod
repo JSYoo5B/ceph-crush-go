@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	github.com/JSYoo5B/ceph-crush-go v0.0.0
+	github.com/JSYoo5B/ceph-msgr-go v0.1.1-0.20261224154234-899b633c18b6
 	github.com/testcontainers/testcontainers-go v0.45.0
 )
 
@@ -28,7 +29,7 @@ require (
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/klauspost/compress v1.20.5 // indirect
+	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/lufia/plan9stats v0.0.0-20261101121723-be84dd9509a0 // indirect
 	github.com/magiconair/properties v1.19.0 // indirect
 	github.com/moby/docker-image-spec v1.3.1 // indirect
