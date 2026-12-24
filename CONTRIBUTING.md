@@ -27,6 +27,8 @@ From the project root, run the following without Docker.
 
 ```sh
 bash tools/check_policy.sh
+bash tools/check_benchmarks_test.sh
+bash tools/check_benchmarks.sh
 gofmt -l .
 go build -mod=readonly ./...
 go vet -mod=readonly ./...
@@ -78,6 +80,41 @@ update the source and image pins together and repeat all comparisons.
 Keep the representative vectors with their inputs, image and
 [generator](integration/testdata/v1/gen.sh). Use a separate output directory
 for wide runs. Check differences before replacing any stored expectation.
+
+## Measuring performance
+
+Benchmarks sit beside the code in `bench_test.go` and need only the product
+module. The input sizes are documented there. Compare two commits with the
+same benchmarks on an idle machine:
+
+```sh
+bash tools/bench_compare.sh -b '^BenchmarkExecute$' BASE HEAD ./crush
+```
+
+The script leaves the working tree alone, alternates the commits for ten
+rounds and prints the output directory. Install
+[benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat) to get a
+comparison with confidence intervals. When you report a result, include
+`environment.txt`, the hardware and the sample count, and check
+the load averages first. Timings do not gate CI.
+
+To find the cause of a cost, profile one package:
+
+```sh
+bash tools/bench_profile.sh ./placement '^BenchmarkMap$/large/plain'
+```
+
+| Question | Where to look in the output directory |
+| --- | --- |
+| CPU hotspots | `go tool pprof -top bench.test cpu.out` |
+| Allocation sites | `go tool pprof -sample_index=alloc_space -top bench.test mem.out` |
+| Retained memory | `go tool pprof -sample_index=inuse_space -top bench.test mem.out`. The profile is written after the run, so it shows only what is still referenced. |
+| Contention | `mutex.out` and `block.out`, from a parallel benchmark. The test framework's own waiting also appears in `block.out`. |
+| GC frequency and cost | `gc.txt`, one [gctrace](https://pkg.go.dev/runtime#hdr-Environment_Variables) line per collection |
+
+`bash tools/check_benchmarks.sh` reports a product package without a benchmark.
+If a package has no meaningful workload, put `//benchmark:none <reason>` on
+its own line at the end of the package comment in `doc.go`.
 
 ## Writing a change
 

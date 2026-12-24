@@ -24,6 +24,10 @@ jobs:
           cache: false
       - name: Policy checks
         run: bash tools/check_policy.sh
+      - name: Benchmark coverage
+        run: |
+          bash tools/check_benchmarks_test.sh
+          bash tools/check_benchmarks.sh
       - name: gofmt
         run: |
           out=$(gofmt -l .)
