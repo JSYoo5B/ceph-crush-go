@@ -6,6 +6,12 @@ type or the order of a calculation.
 
 ## Finding the code
 
+- For a refused binary map, start at `osdmap.Decode`, `Snapshot.Apply` or
+  `DecodeCRUSH`. The error names the section and the
+  [outcome table](SPEC.md#binary-maps-and-updates) its meaning.
+- For a wrong value after an update, compare the snapshot from `Apply` with
+  `Decode` of the full map of the same epoch. If they differ, follow
+  `readUpdate` and `state.update`. If they agree, check the decoder.
 - For a rejected CRUSH map, start at `crush.NewMap`. Bucket validation
   checks the hierarchy and stored arrays. Rule validation checks the steps,
   and `crush.Map.Execute` returns its refusal. An accepted rule may still
@@ -41,7 +47,7 @@ go -C integration test -count=1 ./...
 ```
 
 Formatting should list no files. The fixture tests replay stored
-`crushtool` vectors and check input conversion. Live tests skip by default.
+`crushtool` and OSDMap vectors and check input conversion. Live tests skip by default.
 [CI](.github/workflows/ci.yml) also runs bounded fuzzing and vulnerability
 checks. All of these checks must pass before merge.
 
@@ -76,7 +82,7 @@ weights, epoch, max_osd, existence and existing OSD weights against the
 dumps. Check any new field before relying on it. Expected answers must
 come from Ceph independently of the Go implementation.
 
-To support another release, compare the [reference sources](SPEC.md#ceph-compatibility),
+To support another release, compare the [reference sources](SPEC.md#reference-sources),
 update the source and image pins together and repeat all comparisons.
 Keep the representative vectors with their inputs, image and
 [generator](integration/testdata/v1/gen.sh). Use a separate output directory

@@ -95,27 +95,10 @@ placement and request metadata always come from the same epoch.
 | Addressing requests | OSD client addresses and state bits; cluster and pool flags; required release; pool names, minimum size, stripe width, tiers, snapshots, pending merges and forced resend epochs; EC shard mapping and counts; erasure code profiles |
 | Not exposed | Heartbeat and cluster addresses, OSD history and UUIDs, quotas, cache tuning and application tags serve daemons or administration. A blocklisted client learns its state from the OSD's reply. |
 
-Comparing two stored maps offline needs no client:
-
-```go
-id, err := osdmap.Inspect(data) // for each file
-before, err := osdmap.Decode(data, id)
-was, err := before.Placement().Map(pg) // likewise for the later map
-```
-
-An Objecter keeps using its current snapshot until an update succeeds:
-
-```go
-next, err := current.Apply(data, id)
-switch {
-case err == nil:
-	current = next // requests on the old snapshot can finish
-case errors.Is(err, osdmap.ErrStale):
-	// already covered
-case errors.Is(err, osdmap.ErrGap):
-	// keep current, fetch the missing epochs or a full map
-}
-```
+The [examples](osdmap/example_test.go) show both uses and run with the tests.
+`Example_compareEpochs` compares two stored maps without a client.
+`ExampleSnapshot_Apply` keeps the current snapshot until an update succeeds
+and handles updates that arrive late or early.
 
 ## Rule execution
 
@@ -128,9 +111,10 @@ case errors.Is(err, osdmap.ErrGap):
   and IDs. When the requested index is absent, fall back to index -1,
   then to the bucket's weights and IDs.
 - Support uniform, list, tree, straw and straw2 buckets. Use stored running
-  sums, node weights and straw values. The derivation helpers apply only
-  to buckets built in one step. Changing straw_calc_version need not
-  rebuild old buckets, and shadow trees can retain different node weights.
+  sums, node weights and straw values. Never recompute them from item weights,
+  which gives the stored values only for buckets built in one step. Changing
+  straw_calc_version need not rebuild old buckets, and shadow trees can
+  retain different node weights.
 - Use both pinned straw2 logarithm tables. Pin every entry in tests and
   verify the first table's rounding and exceptional final entry. The
   [second table](THIRD_PARTY_NOTICES.md) cannot be reconstructed from
@@ -185,6 +169,8 @@ propagates the first mapping error.
 
 ## Ceph compatibility
 
+### Supported releases
+
 Squid, Tentacle and Umbrella are the supported families. Existing maps can
 retain older tunables. Do not add earlier-family support, compatibility
 wrappers or deprecated aliases.
@@ -194,6 +180,11 @@ wrappers or deprecated aliases.
 | Squid | v19.2.7 `9ec952b9f9668e9fa97e29a4c2b51e951674df2a` | Pools use ordinary EC shard order. |
 | Tentacle | v20.2.4 `7f793731f1b39eb4f465e960113d2363c311b964` | Optimized EC pools can carry non-primary shards. |
 | Umbrella | v21.2.1 `ed2469003a67535658f8f38f4c678551e27ad967` | Placement matches Tentacle. Pools can carry a shard mapping and EC shard counts for direct reads. |
+
+A new input or release needs an independent stock comparison before it
+can be supported. See [Checking compatibility](CONTRIBUTING.md#checking-compatibility).
+
+### Shard metadata in Umbrella
 
 Pool encoding v33 adds the shard of each erasure code chunk and optional
 data and coding shard counts. An Umbrella cluster keeps v32 until
@@ -210,6 +201,8 @@ empty, even if the profile defines one. Both appear when
 `allow_ec_optimizations` is set again. Until then an empty mapping does not
 show that chunks and shards have the same order.
 
+### Upgraded clusters
+
 Stock daemons may skip one release. Full maps, incrementals and placement were
 verified against stock output before, during and after these upgrades of the
 pinned releases, with MON, MGR and OSD versions mixed on the way:
@@ -224,11 +217,15 @@ The clusters kept bobtail tunables, list, tree and straw buckets, weight sets,
 upmap and temporary overrides, and replicated, EC and MSR pools. Upgrades from
 a pre-Squid cluster, downgrades and stretch mode remain unverified.
 
+### Delivery through ceph-msgr-go
+
 Maps that ceph-msgr-go delivers over a MGR session were passed to the decoder
 unchanged and matched stock on Tentacle and Umbrella. Delivery from Squid is
 unverified, because ceph-msgr-go refuses MGR sessions to that release. Its
 client sessions receive a pool encoding that the library refuses on every
 release.
+
+### Reference sources
 
 The Go implementation was written independently. Behaviour was determined
 from the pinned LGPL-2.1 sources (some headers also permit LGPL-3.0),
@@ -237,6 +234,3 @@ including `src/crush/{crush.h,mapper.c,hash.c,builder.c,crush_ln_table.h,CrushWr
 and `src/osdc/Objecter.cc`. Binary layouts were also determined from
 `src/include/{encoding,denc}.h`, `src/common/bitset_set.h` and
 `src/msg/msg_types.{h,cc}`.
-
-A new input or release needs an independent stock comparison before it
-can be supported. See [Checking compatibility](CONTRIBUTING.md#checking-compatibility).

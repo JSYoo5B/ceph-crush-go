@@ -4,5 +4,6 @@
 // and removed OSD weights from the OSDMap. It checks overlapping fields
 // against the dumps. Squid lacks Tentacle's nonprimary_shards pool field.
 //
-// These readers belong to the fixture. Product callers supply decoded values.
+// Package osdmap is the product decoder. These readers stay separate from it so
+// that a decoding error cannot hide by affecting both sides of a comparison.
 package convert
