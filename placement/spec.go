@@ -158,6 +158,9 @@ type Mapping struct {
 	// With optimized EC and pg_temp, the client searches in stored order
 	// and translates the match to a shard. A replicated pool or an acting
 	// primary with no matching position yields NoShard.
+	//
+	// It is not a read target. A client that reads from another OSD or directly
+	// from one shard must determine the shard of that target itself.
 	PrimaryShard Shard
 }
 
