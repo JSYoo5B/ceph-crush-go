@@ -21,13 +21,12 @@ func (m *Map) setBuckets(in []Bucket) error {
 	}
 	m.buckets = make([]*bucket, count)
 	for i, b := range in {
-		field := fmt.Sprintf("buckets[%d]", i)
-		nb, err := newBucket(field, b)
+		nb, err := newBucket(b)
 		if err != nil {
-			return err
+			return within(fmt.Sprintf("buckets[%d]", i), err)
 		}
 		if m.buckets[nb.index] != nil {
-			return invalid(field+".id", fmt.Sprintf("duplicate bucket ID %d", b.ID))
+			return invalid(fmt.Sprintf("buckets[%d].id", i), fmt.Sprintf("duplicate bucket ID %d", b.ID))
 		}
 		m.buckets[nb.index] = nb
 	}
@@ -36,8 +35,8 @@ func (m *Map) setBuckets(in []Bucket) error {
 			continue
 		}
 		for j, item := range b.items {
-			if err := m.checkItem(fmt.Sprintf("%s.items[%d]", b.field(), j), item); err != nil {
-				return err
+			if err := m.checkItem(item); err != nil {
+				return within(fmt.Sprintf("%s.items[%d]", b.field(), j), err)
 			}
 		}
 	}
@@ -45,16 +44,16 @@ func (m *Map) setBuckets(in []Bucket) error {
 }
 
 // checkItem checks that item names a device below MaxDevices or an existing
-// bucket.
-func (m *Map) checkItem(field string, item ItemID) error {
+// bucket. The caller adds the field to the error.
+func (m *Map) checkItem(item ItemID) error {
 	if item >= 0 {
 		if item >= ItemID(m.maxDevices) {
-			return invalid(field, fmt.Sprintf("device %d is not below max_devices %d", item, m.maxDevices))
+			return invalid("", fmt.Sprintf("device %d is not below max_devices %d", item, m.maxDevices))
 		}
 		return nil
 	}
 	if m.bucketByID(item) == nil {
-		return invalid(field, fmt.Sprintf("bucket %d does not exist", item))
+		return invalid("", fmt.Sprintf("bucket %d does not exist", item))
 	}
 	return nil
 }
@@ -108,7 +107,9 @@ func (m *Map) checkAcyclic() error {
 	return nil
 }
 
-func newBucket(field string, b Bucket) (*bucket, error) {
+// newBucket checks and copies one bucket. Its errors name fields relative to
+// the bucket.
+func newBucket(b Bucket) (*bucket, error) {
 	nb := &bucket{
 		id:      b.ID,
 		index:   int(-1 - b.ID),
@@ -118,28 +119,27 @@ func newBucket(field string, b Bucket) (*bucket, error) {
 		weights: slices.Clone(b.Weights),
 	}
 	if b.Type == 0 {
-		return nil, invalid(field+".type", "bucket type 0 is the device type")
+		return nil, invalid(".type", "bucket type 0 is the device type")
 	}
 	if b.Hash != RJenkins1 {
-		return nil, unsupported(field+".hash", fmt.Sprintf("hash %d is not defined", b.Hash))
+		return nil, unsupported(".hash", fmt.Sprintf("hash %d is not defined", b.Hash))
 	}
 	n := len(b.Items)
 	if len(b.Weights) != n {
-		return nil, invalid(field+".weights", fmt.Sprintf("%d weights for %d items", len(b.Weights), n))
+		return nil, invalid(".weights", fmt.Sprintf("%d weights for %d items", len(b.Weights), n))
 	}
-	extra := map[string]int{"list_sums": len(b.ListSums), "tree_node_weights": len(b.TreeNodeWeights), "straw_values": len(b.StrawValues)}
 	used := ""
 	switch b.Algorithm {
 	case Uniform:
 		for i, w := range b.Weights {
 			if w != b.Weights[0] {
-				return nil, invalid(fmt.Sprintf("%s.weights[%d]", field, i), "uniform bucket items must share one weight")
+				return nil, invalid(fmt.Sprintf(".weights[%d]", i), "uniform bucket items must share one weight")
 			}
 		}
 	case List:
 		used = "list_sums"
 		if len(b.ListSums) != n {
-			return nil, invalid(field+".list_sums", fmt.Sprintf("%d sums for %d items", len(b.ListSums), n))
+			return nil, invalid(".list_sums", fmt.Sprintf("%d sums for %d items", len(b.ListSums), n))
 		}
 		nb.sums = slices.Clone(b.ListSums)
 	case Tree:
@@ -147,30 +147,37 @@ func newBucket(field string, b Bucket) (*bucket, error) {
 		nodes := len(b.TreeNodeWeights)
 		if n == 0 {
 			if nodes != 0 {
-				return nil, invalid(field+".tree_node_weights", "an empty tree has no nodes")
+				return nil, invalid(".tree_node_weights", "an empty tree has no nodes")
 			}
 		} else {
 			if nodes > maxTreeNodes {
-				return nil, unsupported(field+".tree_node_weights", fmt.Sprintf("%d nodes exceed %d", nodes, maxTreeNodes))
+				return nil, unsupported(".tree_node_weights", fmt.Sprintf("%d nodes exceed %d", nodes, maxTreeNodes))
 			}
 			if nodes < 2 || bits.OnesCount(uint(nodes)) != 1 || 2*n-1 >= nodes {
-				return nil, invalid(field+".tree_node_weights", fmt.Sprintf("%d nodes do not form a tree for %d items", nodes, n))
+				return nil, invalid(".tree_node_weights", fmt.Sprintf("%d nodes do not form a tree for %d items", nodes, n))
 			}
 		}
 		nb.nodes = slices.Clone(b.TreeNodeWeights)
 	case Straw:
 		used = "straw_values"
 		if len(b.StrawValues) != n {
-			return nil, invalid(field+".straw_values", fmt.Sprintf("%d straws for %d items", len(b.StrawValues), n))
+			return nil, invalid(".straw_values", fmt.Sprintf("%d straws for %d items", len(b.StrawValues), n))
 		}
 		nb.straws = slices.Clone(b.StrawValues)
 	case Straw2:
 	default:
-		return nil, unsupported(field+".algorithm", fmt.Sprintf("algorithm %d is not defined", b.Algorithm))
+		return nil, unsupported(".algorithm", fmt.Sprintf("algorithm %d is not defined", b.Algorithm))
 	}
-	for name, l := range extra {
-		if name != used && l != 0 {
-			return nil, invalid(field+"."+name, fmt.Sprintf("not used by algorithm %d", b.Algorithm))
+	for _, data := range [...]struct {
+		name string
+		size int
+	}{
+		{"list_sums", len(b.ListSums)},
+		{"tree_node_weights", len(b.TreeNodeWeights)},
+		{"straw_values", len(b.StrawValues)},
+	} {
+		if data.name != used && data.size != 0 {
+			return nil, invalid("."+data.name, fmt.Sprintf("not used by algorithm %d", b.Algorithm))
 		}
 	}
 	return nb, nil

@@ -116,6 +116,44 @@ func TestNewMapRefusals(t *testing.T) {
 	}
 }
 
+// TestNewMapErrorFields pins the location reported for refusals in nested
+// data, which NewMap assembles from the failing check and its callers.
+func TestNewMapErrorFields(t *testing.T) {
+	args := func(a ...crush.ChooseArg) []crush.ChooseArgSet {
+		return []crush.ChooseArgSet{{Index: 7}, {Index: 0, Buckets: a}}
+	}
+	for want, edit := range map[string]func(*crush.Spec){
+		"buckets[1].id":          func(s *crush.Spec) { s.Buckets[1].ID = 5 },
+		"buckets[3].id":          func(s *crush.Spec) { s.Buckets = append(s.Buckets, s.Buckets[1]) },
+		"buckets[1].type":        func(s *crush.Spec) { s.Buckets[1].Type = 0 },
+		"buckets[2].weights":     func(s *crush.Spec) { s.Buckets[2].Weights = nil },
+		"buckets[2].list_sums":   func(s *crush.Spec) { s.Buckets[2].ListSums = []uint32{1} },
+		"bucket -1.items[1]":     func(s *crush.Spec) { s.Buckets[0].Items[1] = -9 },
+		"rules[1].steps[0].arg1": func(s *crush.Spec) { s.Rules[1].Steps[0].Arg1 = -9 },
+		"choose_args[1].buckets[1].ids": func(s *crush.Spec) {
+			s.ChooseArgs = args(crush.ChooseArg{Bucket: -1}, crush.ChooseArg{Bucket: -2, IDs: []crush.ItemID{1}})
+		},
+		"choose_args[1].buckets[1].bucket": func(s *crush.Spec) {
+			s.ChooseArgs = args(crush.ChooseArg{Bucket: -1}, crush.ChooseArg{Bucket: -1})
+		},
+		"choose_args[1].buckets[0].weight_sets[1]": func(s *crush.Spec) {
+			s.ChooseArgs = args(crush.ChooseArg{Bucket: -1, WeightSets: [][]uint32{{1, 2}, {1}}})
+		},
+		"buckets[1].weights[1]": func(s *crush.Spec) {
+			s.Buckets[1].Algorithm = crush.Uniform
+			s.Buckets[1].Weights[1] = 7
+		},
+	} {
+		s := smallSpec()
+		edit(&s)
+		_, err := crush.NewMap(s)
+		var ie *crush.InputError
+		if !errors.As(err, &ie) || ie.Field != want {
+			t.Errorf("err = %v, want field %q", err, want)
+		}
+	}
+}
+
 func TestExecuteRefusals(t *testing.T) {
 	m, err := crush.NewMap(smallSpec())
 	if err != nil {

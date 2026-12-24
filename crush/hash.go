@@ -10,29 +10,31 @@ const (
 	padY     = 1232
 )
 
-// mix is one round of Robert Jenkins' 96-bit mixing function. It updates the
-// three words in place.
-func mix(a, b, c *uint32) {
-	for _, s := range [3][3]uint{{13, 8, 13}, {12, 16, 5}, {3, 10, 15}} {
-		*a -= *b
-		*a -= *c
-		*a ^= *c >> s[0]
-		*b -= *c
-		*b -= *a
-		*b ^= *a << s[1]
-		*c -= *a
-		*c -= *b
-		*c ^= *b >> s[2]
-	}
+// mix applies one round of Robert Jenkins' 96-bit mixing function and returns
+// the updated words. Hashing dominates rule execution, so the nine steps are
+// written out on local values instead of looping over the shift amounts.
+func mix(a, b, c uint32) (uint32, uint32, uint32) {
+	a = (a - b - c) ^ c>>13
+	b = (b - c - a) ^ a<<8
+	c = (c - a - b) ^ b>>13
+
+	a = (a - b - c) ^ c>>12
+	b = (b - c - a) ^ a<<16
+	c = (c - a - b) ^ b>>5
+
+	a = (a - b - c) ^ c>>3
+	b = (b - c - a) ^ a<<10
+	c = (c - a - b) ^ b>>15
+	return a, b, c
 }
 
 // hash2 hashes two words.
 func hash2(a, b uint32) uint32 {
 	h := hashSeed ^ a ^ b
 	x, y := uint32(padX), uint32(padY)
-	mix(&a, &b, &h)
-	mix(&x, &a, &h)
-	mix(&b, &y, &h)
+	a, b, h = mix(a, b, h)
+	x, a, h = mix(x, a, h)
+	b, y, h = mix(b, y, h)
 	return h
 }
 
@@ -40,11 +42,11 @@ func hash2(a, b uint32) uint32 {
 func hash3(a, b, c uint32) uint32 {
 	h := hashSeed ^ a ^ b ^ c
 	x, y := uint32(padX), uint32(padY)
-	mix(&a, &b, &h)
-	mix(&c, &x, &h)
-	mix(&y, &a, &h)
-	mix(&b, &x, &h)
-	mix(&y, &c, &h)
+	a, b, h = mix(a, b, h)
+	c, x, h = mix(c, x, h)
+	y, a, h = mix(y, a, h)
+	b, x, h = mix(b, x, h)
+	y, c, h = mix(y, c, h)
 	return h
 }
 
@@ -52,12 +54,12 @@ func hash3(a, b, c uint32) uint32 {
 func hash4(a, b, c, d uint32) uint32 {
 	h := hashSeed ^ a ^ b ^ c ^ d
 	x, y := uint32(padX), uint32(padY)
-	mix(&a, &b, &h)
-	mix(&c, &d, &h)
-	mix(&a, &x, &h)
-	mix(&y, &b, &h)
-	mix(&c, &x, &h)
-	mix(&y, &d, &h)
+	a, b, h = mix(a, b, h)
+	c, d, h = mix(c, d, h)
+	a, x, h = mix(a, x, h)
+	y, b, h = mix(y, b, h)
+	c, x, h = mix(c, x, h)
+	y, d, h = mix(y, d, h)
 	return h
 }
 

@@ -31,6 +31,16 @@ func (e *InputError) Error() string {
 // Unwrap returns the sentinel the error wraps.
 func (e *InputError) Unwrap() error { return e.Err }
 
+// within prefixes the field of a refusal from a nested check. Checks that run
+// for every element name fields relative to it, so that a valid map does not
+// pay for formatting positions.
+func within(prefix string, err error) error {
+	if e, ok := err.(*InputError); ok {
+		e.Field = prefix + e.Field
+	}
+	return err
+}
+
 func invalid(field, reason string) error {
 	return &InputError{Field: field, Reason: reason, Err: ErrInvalidInput}
 }

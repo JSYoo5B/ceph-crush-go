@@ -147,30 +147,38 @@ func (m *Map) addChooseArgs(field string, set ChooseArgSet) error {
 	}
 	args := make([]*chooseArg, len(m.buckets))
 	for i, a := range set.Buckets {
-		af := fmt.Sprintf("%s.buckets[%d]", field, i)
 		b := m.bucketByID(a.Bucket)
 		if b == nil {
-			return invalid(af+".bucket", fmt.Sprintf("bucket %d does not exist", a.Bucket))
+			return invalid(fmt.Sprintf("%s.buckets[%d].bucket", field, i), fmt.Sprintf("bucket %d does not exist", a.Bucket))
 		}
 		if args[b.index] != nil {
-			return invalid(af+".bucket", fmt.Sprintf("duplicate entry for bucket %d", a.Bucket))
+			return invalid(fmt.Sprintf("%s.buckets[%d].bucket", field, i), fmt.Sprintf("duplicate entry for bucket %d", a.Bucket))
 		}
-		n := len(b.items)
-		if len(a.IDs) != 0 && len(a.IDs) != n {
-			return invalid(af+".ids", fmt.Sprintf("%d IDs for %d items", len(a.IDs), n))
+		arg, err := newChooseArg(a, len(b.items))
+		if err != nil {
+			return within(fmt.Sprintf("%s.buckets[%d]", field, i), err)
 		}
-		na := &chooseArg{}
-		if len(a.IDs) != 0 {
-			na.ids = slices.Clone(a.IDs)
-		}
-		for p, ws := range a.WeightSets {
-			if len(ws) != n {
-				return invalid(fmt.Sprintf("%s.weight_sets[%d]", af, p), fmt.Sprintf("%d weights for %d items", len(ws), n))
-			}
-			na.weightSets = append(na.weightSets, slices.Clone(ws))
-		}
-		args[b.index] = na
+		args[b.index] = arg
 	}
 	m.chooseArgs[set.Index] = args
 	return nil
+}
+
+// newChooseArg checks and copies the replacement values of a bucket with n
+// items. Its errors name fields relative to the entry.
+func newChooseArg(a ChooseArg, n int) (*chooseArg, error) {
+	if len(a.IDs) != 0 && len(a.IDs) != n {
+		return nil, invalid(".ids", fmt.Sprintf("%d IDs for %d items", len(a.IDs), n))
+	}
+	arg := &chooseArg{}
+	if len(a.IDs) != 0 {
+		arg.ids = slices.Clone(a.IDs)
+	}
+	for p, ws := range a.WeightSets {
+		if len(ws) != n {
+			return nil, invalid(fmt.Sprintf(".weight_sets[%d]", p), fmt.Sprintf("%d weights for %d items", len(ws), n))
+		}
+		arg.weightSets = append(arg.weightSets, slices.Clone(ws))
+	}
+	return arg, nil
 }

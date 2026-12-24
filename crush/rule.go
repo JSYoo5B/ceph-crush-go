@@ -31,7 +31,10 @@ func (m *Map) addRule(field string, r Rule) error {
 
 // checkTake checks the target of a take step.
 func (m *Map) checkTake(field string, s Step) error {
-	return m.checkItem(field+".arg1", ItemID(s.Arg1))
+	if err := m.checkItem(ItemID(s.Arg1)); err != nil {
+		return within(field+".arg1", err)
+	}
+	return nil
 }
 
 func checkTries(field string, v int32) error {
