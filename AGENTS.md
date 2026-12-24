@@ -3,6 +3,14 @@
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes.
 Use [SPEC.md](SPEC.md) for the placement contract and release boundaries.
 
+## Product boundary
+
+- Keep the product module on the standard library alone, without cgo,
+  native libraries, subprocesses or I/O. Put anything that needs Ceph tools,
+  containers or ceph-testcontainers-go in the `integration` module.
+- Refuse inputs whose placement is unsupported or undefined. Do not
+  estimate a result or claim support without a stock comparison.
+
 ## Source provenance
 
 - Determine behaviour, encodings and constants from the pinned Ceph sources,
@@ -32,9 +40,22 @@ Use [SPEC.md](SPEC.md) for the placement contract and release boundaries.
   code. Keep run transcripts, experiment diaries, task lists and generated
   summaries out of the tree. Preserve reproducible vector inputs and
   expected results needed by tests.
+- The module is pre-release. Change a public API directly and update its
+  callers, tests and docs together. Do not add compatibility wrappers or
+  deprecated aliases.
 - In the change description, summarize the effect, why it matters, what
   ran and any remaining limits. Remove temporary files after use.
-  Follow the contributor checks. Never count skipped tests as passes.
+  Do not add a changelog.
+
+## Verification
+
+- Follow the [contributor checks](CONTRIBUTING.md#local-checks). Run native
+  comparisons on an authorized Linux Docker host.
+- Match each claim to the commit, release and configuration tested. Unit
+  tests, stored vectors and live comparisons are separate evidence. Never
+  count skipped tests as passes.
+- When a failure returns after a fix, or a defect appears while its test
+  passes, first confirm that the test fails for that defect.
 
 ## Publication
 
