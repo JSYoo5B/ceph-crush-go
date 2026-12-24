@@ -66,7 +66,7 @@ func (s *Snapshot) Apply(data []byte, id Identity) (*Snapshot, error) {
 	if err := st.update(u); err != nil {
 		return nil, err
 	}
-	return newSnapshot(st)
+	return st.after(s)
 }
 
 type epochError struct {

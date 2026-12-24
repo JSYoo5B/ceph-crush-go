@@ -2,10 +2,12 @@ package osdmap
 
 import (
 	"maps"
+	"reflect"
 	"slices"
 	"strconv"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
+	"github.com/JSYoo5B/ceph-crush-go/internal/handoff"
 	"github.com/JSYoo5B/ceph-crush-go/placement"
 )
 
@@ -40,34 +42,69 @@ type OSD struct {
 // and safe for concurrent use. Create one with Decode or Snapshot.Apply.
 type Snapshot struct {
 	st      state
+	spec    placement.Spec // the input of cluster, which shares its data
 	cluster *placement.Cluster
 }
 
+// newCluster builds placement data without copying. See package handoff.
+var newCluster = handoff.NewCluster.(func(*placement.Cluster, placement.Spec) (*placement.Cluster, error))
+
 func newSnapshot(st state) (*Snapshot, error) {
+	// The empty predecessor shares nothing.
+	return st.after(&Snapshot{})
+}
+
+// after builds the snapshot of st. It shares the placement data of prev that
+// comes from parts the update left alone, and does not refer to prev itself,
+// so that an old snapshot is freed when its last user drops it.
+func (st state) after(prev *Snapshot) (*Snapshot, error) {
+	// Deleting or creating a pool changes which overrides apply.
+	samePoolIDs := prev.cluster != nil && maps.EqualFunc(st.pools, prev.st.pools, func(Pool, Pool) bool { return true })
 	spec := placement.Spec{
 		Epoch:            st.id.Epoch,
 		CRUSH:            st.crush,
-		Pools:            make([]placement.Pool, 0, len(st.pools)),
-		OSDs:             make([]placement.OSDState, len(st.osds)),
-		PGUpmap:          ofKnownPools(st.pools, st.upmap),
-		PGUpmapItems:     ofKnownPools(st.pools, st.upmapItems),
-		PGUpmapPrimaries: ofKnownPools(st.pools, st.upmapPrimaries),
-		PGTemp:           ofKnownPools(st.pools, st.pgTemp),
-		PrimaryTemp:      ofKnownPools(st.pools, st.primaryTemp),
+		OSDs:             prev.spec.OSDs,
+		PGUpmap:          overrides(st.pools, st.upmap, prev.st.upmap, prev.spec.PGUpmap, samePoolIDs),
+		PGUpmapItems:     overrides(st.pools, st.upmapItems, prev.st.upmapItems, prev.spec.PGUpmapItems, samePoolIDs),
+		PGUpmapPrimaries: overrides(st.pools, st.upmapPrimaries, prev.st.upmapPrimaries, prev.spec.PGUpmapPrimaries, samePoolIDs),
+		PGTemp:           overrides(st.pools, st.pgTemp, prev.st.pgTemp, prev.spec.PGTemp, samePoolIDs),
+		PrimaryTemp:      overrides(st.pools, st.primaryTemp, prev.st.primaryTemp, prev.spec.PrimaryTemp, samePoolIDs),
 	}
-	for _, id := range slices.Sorted(maps.Keys(st.pools)) {
-		p := st.pools[id].Pool
-		p.ID = id
-		spec.Pools = append(spec.Pools, p)
+	if prev.cluster != nil && sameMap(st.pools, prev.st.pools) {
+		spec.Pools = prev.spec.Pools
+	} else {
+		spec.Pools = make([]placement.Pool, 0, len(st.pools))
+		for _, id := range slices.Sorted(maps.Keys(st.pools)) {
+			p := st.pools[id].Pool
+			p.ID = id
+			spec.Pools = append(spec.Pools, p)
+		}
 	}
-	for i, o := range st.osds {
-		spec.OSDs[i] = o.placement()
+	if prev.cluster == nil || len(st.osds) != len(prev.st.osds) || len(st.osds) > 0 && &st.osds[0] != &prev.st.osds[0] {
+		spec.OSDs = make([]placement.OSDState, len(st.osds))
+		for i, o := range st.osds {
+			spec.OSDs[i] = o.placement()
+		}
 	}
-	c, err := placement.NewCluster(spec)
+	c, err := newCluster(prev.cluster, spec)
 	if err != nil {
 		return nil, err
 	}
-	return &Snapshot{st: st, cluster: c}, nil
+	return &Snapshot{st: st, spec: spec, cluster: c}, nil
+}
+
+// overrides returns the entries of m that placement uses. It is the result
+// for the previous snapshot if neither the table nor the pool IDs changed.
+func overrides[V any](pools map[placement.PoolID]Pool, m, prevM, prevResult map[placement.PG]V, samePoolIDs bool) map[placement.PG]V {
+	if samePoolIDs && sameMap(m, prevM) {
+		return prevResult
+	}
+	return ofKnownPools(pools, m)
+}
+
+// sameMap reports whether both are one map, not merely equal.
+func sameMap[K comparable, V any](a, b map[K]V) bool {
+	return reflect.ValueOf(a).Pointer() == reflect.ValueOf(b).Pointer()
 }
 
 // ofKnownPools drops overrides that a map can still hold for a deleted pool.

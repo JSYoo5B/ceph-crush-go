@@ -3,9 +3,11 @@ package placement
 import (
 	"fmt"
 	"maps"
+	"reflect"
 	"slices"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
+	"github.com/JSYoo5B/ceph-crush-go/internal/handoff"
 )
 
 // maxPGNum bounds PGNum and PGPNum so that the seed masks fit in 32 bits.
@@ -45,45 +47,82 @@ type pool struct {
 // hashes and in-range optimized EC pg_temp entries of the wrong length
 // wrap crush.ErrUnsupported.
 func NewCluster(s Spec) (*Cluster, error) {
+	s.OSDs = slices.Clone(s.OSDs)
+	s.PGUpmap = cloneSets(s.PGUpmap)
+	s.PGUpmapItems = cloneSets(s.PGUpmapItems)
+	s.PGUpmapPrimaries = maps.Clone(s.PGUpmapPrimaries)
+	s.PGTemp = cloneSets(s.PGTemp)
+	s.PrimaryTemp = maps.Clone(s.PrimaryTemp)
+	return newCluster(nil, s)
+}
+
+func init() { handoff.NewCluster = newCluster }
+
+// newCluster keeps the OSDs and overrides of s. It takes what prev derived
+// from the same OSD slice, pools or override maps instead of computing or
+// checking it again.
+func newCluster(prev *Cluster, s Spec) (*Cluster, error) {
 	if s.CRUSH == nil {
 		return nil, invalid("CRUSH", "no CRUSH map")
+	}
+	if len(s.OSDs) > int(crush.None) {
+		return nil, invalid("OSDs", "more OSDs than device IDs")
+	}
+	if prev == nil {
+		prev = &Cluster{}
 	}
 	c := &Cluster{
 		epoch:          s.Epoch,
 		crush:          s.CRUSH,
-		pools:          make(map[PoolID]*pool, len(s.Pools)),
-		osds:           slices.Clone(s.OSDs),
-		upmap:          cloneSets(s.PGUpmap),
-		upmapItems:     cloneSets(s.PGUpmapItems),
-		upmapPrimaries: maps.Clone(s.PGUpmapPrimaries),
-		pgTemp:         cloneSets(s.PGTemp),
-		primaryTemp:    maps.Clone(s.PrimaryTemp),
+		osds:           s.OSDs,
+		upmap:          s.PGUpmap,
+		upmapItems:     s.PGUpmapItems,
+		upmapPrimaries: s.PGUpmapPrimaries,
+		pgTemp:         s.PGTemp,
+		primaryTemp:    s.PrimaryTemp,
 	}
-	if len(c.osds) > int(crush.None) {
-		return nil, invalid("OSDs", "more OSDs than device IDs")
-	}
-	c.weights = make([]uint32, len(c.osds))
-	for i, o := range c.osds {
-		c.weights[i] = o.Weight
-		if o.PrimaryAffinity != fullAffinity {
-			c.affinity = true
+	if len(c.osds) > 0 && len(c.osds) == len(prev.osds) && &c.osds[0] == &prev.osds[0] {
+		c.weights, c.affinity = prev.weights, prev.affinity
+	} else {
+		c.weights = make([]uint32, len(c.osds))
+		for i, o := range c.osds {
+			c.weights[i] = o.Weight
+			if o.PrimaryAffinity != fullAffinity {
+				c.affinity = true
+			}
 		}
 	}
-	for i, p := range s.Pools {
-		field := fmt.Sprintf("Pools[%d]", i)
-		np, err := newPool(field, p, s.CRUSH)
-		if err != nil {
-			return nil, err
-		}
-		if _, dup := c.pools[p.ID]; dup {
-			return nil, invalid(field, "duplicate pool ID")
-		}
-		c.pools[p.ID] = np
+	samePools, err := c.addPools(prev, s.Pools)
+	if err != nil {
+		return nil, err
 	}
-	if err := c.checkOverrides(); err != nil {
+	if err := c.checkOverrides(prev, samePools); err != nil {
 		return nil, err
 	}
 	return c, nil
+}
+
+// addPools reports whether the pools have the settings they had in prev.
+func (c *Cluster) addPools(prev *Cluster, pools []Pool) (same bool, err error) {
+	same = len(pools) == len(prev.pools)
+	c.pools = make(map[PoolID]*pool, len(pools))
+	for i, p := range pools {
+		np := prev.pools[p.ID]
+		if np == nil || !reflect.DeepEqual(np.Pool, p) {
+			np, same = nil, false
+		}
+		// Another CRUSH map can lack the rule of an unchanged pool.
+		if np == nil || c.crush != prev.crush {
+			if np, err = newPool(i, p, c.crush); err != nil {
+				return false, err
+			}
+		}
+		if _, dup := c.pools[p.ID]; dup {
+			return false, invalid(fmt.Sprintf("Pools[%d]", i), "duplicate pool ID")
+		}
+		c.pools[p.ID] = np
+	}
+	return same, nil
 }
 
 func cloneSets[V any](m map[PG][]V) map[PG][]V {
@@ -97,7 +136,8 @@ func cloneSets[V any](m map[PG][]V) map[PG][]V {
 	return out
 }
 
-func newPool(field string, p Pool, m *crush.Map) (*pool, error) {
+func newPool(index int, p Pool, m *crush.Map) (*pool, error) {
+	field := fmt.Sprintf("Pools[%d]", index)
 	np := &pool{Pool: p}
 	np.NonPrimaryShards = slices.Clone(p.NonPrimaryShards)
 	switch {
@@ -146,7 +186,8 @@ func seedMask(n uint32) uint32 {
 
 // checkOverrides accepts entries beyond the current PG count. Map rejects
 // those seeds before accessing the override, including any stale shard list.
-func (c *Cluster) checkOverrides() error {
+// With the pools of prev, the tables taken from prev need no second check.
+func (c *Cluster) checkOverrides(prev *Cluster, samePools bool) error {
 	poolOf := func(field string, pg PG) (*pool, error) {
 		p, ok := c.pools[pg.Pool]
 		if !ok {
@@ -154,25 +195,36 @@ func (c *Cluster) checkOverrides() error {
 		}
 		return p, nil
 	}
-	for pg := range c.upmap {
-		if _, err := poolOf("PGUpmap", pg); err != nil {
-			return err
+	if !samePools || !sameMap(c.upmap, prev.upmap) {
+		for pg := range c.upmap {
+			if _, err := poolOf("PGUpmap", pg); err != nil {
+				return err
+			}
 		}
 	}
-	for pg := range c.upmapItems {
-		if _, err := poolOf("PGUpmapItems", pg); err != nil {
-			return err
+	if !samePools || !sameMap(c.upmapItems, prev.upmapItems) {
+		for pg := range c.upmapItems {
+			if _, err := poolOf("PGUpmapItems", pg); err != nil {
+				return err
+			}
 		}
 	}
-	for pg := range c.upmapPrimaries {
-		if _, err := poolOf("PGUpmapPrimaries", pg); err != nil {
-			return err
+	if !samePools || !sameMap(c.upmapPrimaries, prev.upmapPrimaries) {
+		for pg := range c.upmapPrimaries {
+			if _, err := poolOf("PGUpmapPrimaries", pg); err != nil {
+				return err
+			}
 		}
 	}
-	for pg := range c.primaryTemp {
-		if _, err := poolOf("PrimaryTemp", pg); err != nil {
-			return err
+	if !samePools || !sameMap(c.primaryTemp, prev.primaryTemp) {
+		for pg := range c.primaryTemp {
+			if _, err := poolOf("PrimaryTemp", pg); err != nil {
+				return err
+			}
 		}
+	}
+	if samePools && sameMap(c.pgTemp, prev.pgTemp) {
+		return nil
 	}
 	for pg, set := range c.pgTemp {
 		p, err := poolOf("PGTemp", pg)
@@ -184,6 +236,11 @@ func (c *Cluster) checkOverrides() error {
 		}
 	}
 	return nil
+}
+
+// sameMap reports whether both are one map, not merely equal.
+func sameMap[V any](a, b map[PG]V) bool {
+	return reflect.ValueOf(a).Pointer() == reflect.ValueOf(b).Pointer()
 }
 
 // Epoch returns the OSDMap epoch supplied to NewCluster.
