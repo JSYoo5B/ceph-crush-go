@@ -10,9 +10,15 @@ placement.
 | --- | --- |
 | `crush` | Validate a decoded CRUSH map and execute a rule for one input. |
 | `placement` | Validate a cluster snapshot and compute object, PG and OSD placement at that epoch. Depends on `crush`. |
-| Consumer (objecter layer) | Decode maps, apply incrementals, verify CRCs, track epochs, select targets and retry requests. |
-| ceph-msgr-go | Deliver opaque maps and send requests to caller-selected targets. |
+| `osdmap` | Decode binary full, incremental and CRUSH maps, verify their CRCs and produce an immutable snapshot per epoch. Depends on `placement` and `crush`. |
+| Consumer (objecter layer) | Subscribe to maps, fetch missing epochs, choose the current snapshot, select addresses and read targets, pause and resend requests. |
+| ceph-msgr-go | Deliver opaque maps with their cluster identity and epoch and send requests to caller-selected targets. |
 | `integration` | Convert stock output and compare with native answers in a separate test module. |
+
+The library answers what can be reproduced from stored input alone. A
+decision that needs connection state, request history or operator intent
+belongs to the consumer. Callers can use `crush` and `placement` with values
+they decoded themselves.
 
 The product is a Go 1.25 module with standard library dependencies only.
 It performs no I/O, calls no native libraries or subprocesses and keeps no
@@ -41,6 +47,73 @@ are out of scope. Applying an existing upmap is part of placement.
   define units, IDs and field layouts. Preserve 16.16 weights, including
   in-weights of removed OSDs. Interpret class shadow IDs as bucket IDs.
   Names and class labels stay with the consumer.
+
+## Binary maps and updates
+
+`osdmap.Decode` reads a full map and `Snapshot.Apply` the incremental that
+leads to the next epoch. The caller supplies the cluster identity and epoch
+it received with the bytes. Each snapshot has one placement view, so
+placement and request metadata always come from the same epoch.
+
+| Outcome | Meaning | Possible response |
+| --- | --- | --- |
+| `ErrStale` | The snapshot covers the epoch. | Ignore the update. |
+| `ErrGap` | An earlier epoch is missing. | Fetch it or a full map. |
+| `ErrWrongMap` | The cluster differs, or the content is not the announced epoch. | Investigate the source. |
+| `ErrCorrupt` | The bytes are truncated, inconsistent or fail the CRC. | Fetch the map again. |
+| `crush.ErrUnsupported` | The library does not support an encoding, feature or size. | Stop using this map. |
+| `crush.ErrInvalidInput` | Intact bytes describe a map that placement cannot use. | Stop using this map. |
+
+- `Apply` checks the announced identity against the snapshot before it reads
+  any data. A failure returns no snapshot. The previous one stays usable.
+- The library keeps no reference to input bytes. Returned slices and maps
+  belong to the caller. Snapshots can share unchanged internal data.
+- The CRC of each encoding covers all of its other bytes and is always
+  verified. It detects damage and does not authenticate the sender.
+- An incremental also stores the CRC of the resulting full map. Verifying it
+  requires re-encoding the complete map, including OSD-only data. Encoding is
+  out of scope, so this check is not performed. Tests compare the result with
+  the stock full map of the same epoch instead.
+- Ceph separates client data from OSD-only data in both encodings. The
+  library decodes the client data. From the OSD-only data it reads the
+  required OSD release, which determines some cluster flags.
+- Supported encodings are those that the pinned releases write for clients
+  with Nautilus or later features: envelope 8, full map client data 9 and 10,
+  incremental client data 8 and 9, OSD data 9 to 12 and pools 29 to 32.
+  Older encodings are refused. Fields appended by a newer version that remains
+  readable are ignored in OSDMap structures and refused after a CRUSH map,
+  where they could change placement.
+- Element counts are checked against the remaining input before allocation.
+  `osdmap.MaxOSDs` bounds the OSD vector, whose size an incremental can set
+  without supplying the entries.
+
+| Decoded for | Values |
+| --- | --- |
+| Placement | CRUSH map; pool type, size, rule, PG counts, object hash and placement flags; OSD existence, up state, in-weight and primary affinity; all PG overrides |
+| Addressing requests | OSD client addresses and state bits; cluster and pool flags; required release; pool names, minimum size, stripe width, tiers, snapshots, pending merges and forced resend epochs; erasure code profiles |
+| Not exposed | Heartbeat and cluster addresses, OSD history and UUIDs, quotas, cache tuning and application tags serve daemons or administration. A blocklisted client learns its state from the OSD's reply. |
+
+Comparing two stored maps offline needs no client:
+
+```go
+id, err := osdmap.Inspect(data) // for each file
+before, err := osdmap.Decode(data, id)
+was, err := before.Placement().Map(pg) // likewise for the later map
+```
+
+An Objecter keeps using its current snapshot until an update succeeds:
+
+```go
+next, err := current.Apply(data, id)
+switch {
+case err == nil:
+	current = next // requests on the old snapshot can finish
+case errors.Is(err, osdmap.ErrStale):
+	// already covered
+case errors.Is(err, osdmap.ErrGap):
+	// keep current, fetch the missing epochs or a full map
+}
+```
 
 ## Rule execution
 
@@ -119,7 +192,9 @@ The Go implementation was written independently. Behaviour was determined
 from the pinned LGPL-2.1 sources (some headers also permit LGPL-3.0),
 including `src/crush/{crush.h,mapper.c,hash.c,builder.c,crush_ln_table.h,CrushWrapper.cc}`,
 `src/common/ceph_hash.cc`, `src/osd/{OSDMap.cc,OSDMap.h,osd_types.cc,osd_types.h}`
-and `src/osdc/Objecter.cc`.
+and `src/osdc/Objecter.cc`. Binary layouts were also determined from
+`src/include/{encoding,denc}.h`, `src/common/bitset_set.h` and
+`src/msg/msg_types.{h,cc}`.
 
 A new input or release needs an independent stock comparison before it
 can be supported. See [Checking compatibility](CONTRIBUTING.md#checking-compatibility).
