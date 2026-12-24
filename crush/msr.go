@@ -87,6 +87,9 @@ func (m *msrRun) block(take ItemID, chooses []Step, start int, next *int) error 
 	}
 	end := min(start+int(width), m.size)
 	m.used = m.used[:0]
+	if err := m.spend(len(chooses) * m.size); err != nil {
+		return err
+	}
 	for range chooses {
 		v := make([]ItemID, m.size)
 		for i := range v {
@@ -128,6 +131,9 @@ func (m *msrRun) emit(position int, item ItemID) {
 func (m *msrRun) choose(b *bucket, chooses []Step, k, width, start, end int, descent uint32) (int, error) {
 	step := chooses[k]
 	strides := m.count(step)
+	if err := m.spend(strides + end - start); err != nil {
+		return 0, err
+	}
 	strideLen := width / strides
 	leafVec := m.used[len(m.used)-1]
 	used := m.used[k]
@@ -147,7 +153,10 @@ func (m *msrRun) choose(b *bucket, chooses []Step, k, width, start, end int, des
 		}
 		candidate, found := undefinedItem, false
 		for try := uint32(0); try < m.collisionTries; try++ {
-			var err error
+			err := m.spend(end - start)
+			if err != nil {
+				return 0, err
+			}
 			if candidate, err = m.descend(b, step.Arg2, descent, try, stride); err != nil {
 				return 0, err
 			}
@@ -208,6 +217,9 @@ func (m *msrRun) choose(b *bucket, chooses []Step, k, width, start, end int, des
 func (m *msrRun) descend(b *bucket, target int32, descent, try uint32, stride int) (ItemID, error) {
 	r := (descent*uint32(m.size)+uint32(stride))<<16 + try
 	for {
+		if err := m.spend(1 + len(b.items)); err != nil {
+			return 0, err
+		}
 		if len(b.items) == 0 {
 			// The pinned release asserts on an empty bucket here.
 			return 0, unsupported(b.field(), "MSR descent reached an empty bucket")

@@ -136,7 +136,9 @@ case errors.Is(err, osdmap.ErrGap):
   [second table](THIRD_PARTY_NOTICES.md) cannot be reconstructed from
   its stated formula without changing placement.
 - Enforce [execution bounds](crush/map.go), including `MaxResultSize`
-  and `MaxTries`. These are library limits. Preserve current map contents
+  and `MaxTries`. These are library limits. One execution also has a work
+  limit, because the accepted settings multiply. A selection that exceeds it
+  returns an error instead of a shorter result. Preserve current map contents
   accepted by the pins, including older tunable profiles, within those limits.
 
 ## Placement order

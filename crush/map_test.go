@@ -291,3 +291,90 @@ func TestStrawValuesRefusals(t *testing.T) {
 		t.Fatalf("got %v %v", got, err)
 	}
 }
+
+// TestExecuteWorkLimit checks that settings which NewMap accepts one by one
+// cannot multiply into a call that runs for minutes. Every device is out, so
+// that no attempt succeeds.
+func TestExecuteWorkLimit(t *testing.T) {
+	classic := func(steps ...crush.Step) func(*crush.Spec) {
+		return func(s *crush.Spec) {
+			steps = append([]crush.Step{{Op: crush.OpTake, Arg1: -1}}, append(steps, crush.Step{Op: crush.OpEmit})...)
+			s.Rules = []crush.Rule{{ID: 0, Type: crush.Replicated, Steps: steps}}
+		}
+	}
+	msr := func(edit func(*crush.Tunables)) func(*crush.Spec) {
+		return func(s *crush.Spec) {
+			s.Rules = []crush.Rule{{ID: 0, Type: crush.MSRIndep, Steps: []crush.Step{
+				{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpChooseMSR, Arg1: 0, Arg2: 1},
+				{Op: crush.OpChooseMSR, Arg1: 1}, {Op: crush.OpEmit}}}}
+			edit(&s.Tunables)
+		}
+	}
+	for name, edit := range map[string]func(*crush.Spec){
+		"firstn count": classic(crush.Step{Op: crush.OpChooseLeafFirstN, Arg1: 1 << 30, Arg2: 1}),
+		"firstn count of an empty bucket": func(s *crush.Spec) {
+			classic(crush.Step{Op: crush.OpChooseFirstN, Arg1: 1 << 30})(s)
+			s.Buckets = append(s.Buckets, crush.Bucket{ID: -9, Type: 1, Algorithm: crush.Straw2})
+			s.Rules[0].Steps[0].Arg1 = -9
+		},
+		"local fallback tries": func(s *crush.Spec) {
+			classic(crush.Step{Op: crush.OpChooseLeafFirstN, Arg2: 1})(s)
+			s.Tunables.ChooseLocalFallbackTries = crush.MaxTries
+		},
+		"indep tries and leaf tries": classic(
+			crush.Step{Op: crush.OpSetChooseTries, Arg1: crush.MaxTries},
+			crush.Step{Op: crush.OpSetChooseLeafTries, Arg1: crush.MaxTries},
+			crush.Step{Op: crush.OpChooseLeafIndep, Arg2: 1}),
+		"msr descents": msr(func(t *crush.Tunables) { t.MSRDescents, t.MSRCollisionTries = crush.MaxTries, crush.MaxTries }),
+		"msr steps": func(s *crush.Spec) {
+			steps := []crush.Step{{Op: crush.OpTake, Arg1: -1}}
+			for range 1 << 15 {
+				steps = append(steps, crush.Step{Op: crush.OpChooseMSR, Arg1: 1, Arg2: 1})
+			}
+			steps = append(steps, crush.Step{Op: crush.OpChooseMSR, Arg1: 1}, crush.Step{Op: crush.OpEmit})
+			s.Rules = []crush.Rule{{ID: 0, Type: crush.MSRFirstN, Steps: steps}}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := smallSpec()
+			edit(&s)
+			m, err := crush.NewMap(s)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := m.Execute(0, 1, crush.MaxResultSize, make([]uint32, s.MaxDevices), 0)
+			if got != nil || !errors.Is(err, crush.ErrUnsupported) {
+				t.Errorf("got %d items, %v, want ErrUnsupported", len(got), err)
+			}
+		})
+	}
+}
+
+// TestExecuteAllDevicesOut checks that a large flat bucket without an
+// available device, the most expensive real input, stays within the limit.
+func TestExecuteAllDevicesOut(t *testing.T) {
+	const devices = 1000
+	root := crush.Bucket{ID: -1, Type: 1, Algorithm: crush.Straw2}
+	for i := range crush.ItemID(devices) {
+		root.Items = append(root.Items, i)
+		root.Weights = append(root.Weights, 0x10000)
+	}
+	m, err := crush.NewMap(crush.Spec{
+		MaxDevices: devices, Buckets: []crush.Bucket{root}, Tunables: jewel,
+		Rules: []crush.Rule{{ID: 0, Type: crush.Erasure, Steps: []crush.Step{
+			{Op: crush.OpSetChooseLeafTries, Arg1: 5}, {Op: crush.OpSetChooseTries, Arg1: 100},
+			{Op: crush.OpTake, Arg1: -1}, {Op: crush.OpChooseIndep}, {Op: crush.OpEmit}}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := m.Execute(0, 1, 20, make([]uint32, devices), 0)
+	if err != nil || len(got) != 20 {
+		t.Fatalf("got %v, %v, want 20 holes", got, err)
+	}
+	for _, item := range got {
+		if item != crush.None {
+			t.Fatalf("got %v, want 20 holes", got)
+		}
+	}
+}

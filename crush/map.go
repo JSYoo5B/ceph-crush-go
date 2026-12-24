@@ -5,8 +5,10 @@ import (
 	"slices"
 )
 
-// Execution limits bound work and memory per call. Exceeding a limit
-// returns an error wrapping ErrUnsupported.
+// Limits of the library. Exceeding one returns an error wrapping
+// ErrUnsupported. NewMap enforces those on map contents, but their product
+// does not bound the time of a call. maxWork does that: a call that needs more
+// work stops with an error instead of a different result.
 const (
 	// MaxResultSize is the largest result size Map.Execute accepts.
 	MaxResultSize = 1024
@@ -14,6 +16,15 @@ const (
 	// choose_local_tries, choose_local_fallback_tries, msr_descents and
 	// msr_collision_tries tunables and the rule steps that set them.
 	MaxTries = 1 << 16
+	// maxWork bounds the work of one Execute call. A unit is one bucket item
+	// or one earlier result that a selection attempt considers, at tens of
+	// nanoseconds each. The most expensive real input is a map whose devices
+	// are all out, because every retry fails. With 100 retries, 5 leaf tries
+	// and 20 results, that takes 0.8 million units on 100000 devices in hosts
+	// of 50 and 10 million on a single bucket of 1000. Larger flat buckets, or
+	// flat buckets under the local fallback retries of the oldest tunable
+	// profiles, can exceed the limit when all devices are out.
+	maxWork = 1 << 24
 	// maxVaryR is the largest chooseleaf_vary_r value with a defined stock
 	// result; larger values shift a 32-bit value by 32 bits or more.
 	maxVaryR = 32

@@ -50,6 +50,9 @@ func (e *execution) firstNOne(root *bucket, p firstNParams, out, leaves []ItemID
 		in := root
 		var local uint32 // failed attempts in the current bucket
 		for {
+			if err := e.spend(1 + len(in.items) + pos); err != nil {
+				return 0, false, err
+			}
 			r := rep + parentR + failures
 			var item ItemID
 			rejected, collided := false, false
@@ -200,6 +203,9 @@ func (e *execution) indepAt(root *bucket, p indepParams, out, leaves []ItemID, p
 func (e *execution) indepSlot(root *bucket, p indepParams, out, leaves []ItemID, pos, slot int, parentR, round uint32) (bool, error) {
 	in := root
 	for {
+		if err := e.spend(1 + len(in.items) + len(out)); err != nil {
+			return false, err
+		}
 		r := uint32(pos+slot) + parentR
 		if in.alg == Uniform && uint32(len(in.items))%uint32(p.count) == 0 {
 			r += uint32(p.count+1) * round

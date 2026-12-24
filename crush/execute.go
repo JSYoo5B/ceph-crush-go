@@ -7,10 +7,25 @@ import "fmt"
 // mutable.
 type execution struct {
 	m       *Map
+	rule    RuleID
 	x       uint32
 	weights []uint32
 	args    []*chooseArg // per bucket index; nil without choose_args
 	perm    []uint32     // scratch for permutationPick
+	work    int          // units left of maxWork
+}
+
+// spend accounts for work before it is done.
+func (e *execution) spend(units int) error {
+	e.work -= units
+	if e.work < 0 {
+		return e.exhausted()
+	}
+	return nil
+}
+
+func (e *execution) exhausted() error {
+	return unsupported(fmt.Sprintf("rule %d", e.rule), fmt.Sprintf("selection needs more than %d units of work", maxWork))
 }
 
 func (e *execution) argFor(b *bucket) *chooseArg {
@@ -54,8 +69,11 @@ func (e *execution) itemType(item ItemID) int32 {
 //
 // A missing rule or negative numRep returns an error wrapping ErrInvalidInput.
 // ErrUnsupported covers numRep above MaxResultSize, an MSR block whose
-// effective counts multiply to more than 1<<20, or an undefined selection
-// such as reaching a tree leaf without an item. On error the result is nil.
+// effective counts multiply to more than 1<<20, an undefined selection such as
+// reaching a tree leaf without an item, or a selection that needs too much
+// work. The work limit ends every call within about a second, whatever the map
+// contains. Only flat buckets of a thousand or more devices with none
+// available come close to it otherwise. On error the result is nil.
 func (m *Map) Execute(rule RuleID, x uint32, numRep int, weights []uint32, argsIndex int64) ([]ItemID, error) {
 	r, ok := m.rules[rule]
 	if !ok {
@@ -67,7 +85,7 @@ func (m *Map) Execute(rule RuleID, x uint32, numRep int, weights []uint32, argsI
 	if numRep > MaxResultSize {
 		return nil, unsupported("num_rep", fmt.Sprintf("%d exceeds %d", numRep, MaxResultSize))
 	}
-	e := &execution{m: m, x: x, weights: weights}
+	e := &execution{m: m, rule: rule, x: x, weights: weights, work: maxWork}
 	if args, ok := m.chooseArgs[argsIndex]; ok {
 		e.args = args
 	} else if args, ok := m.chooseArgs[-1]; ok {
@@ -140,6 +158,9 @@ func (e *execution) runClassic(r *rule, numRep int) ([]ItemID, error) {
 		case OpChooseFirstN, OpChooseIndep, OpChooseLeafFirstN, OpChooseLeafIndep:
 			if len(work) == 0 {
 				continue
+			}
+			if err := e.spend(len(work)); err != nil {
+				return nil, err
 			}
 			produced, err := e.chooseStep(step, s, work, next, leaves, numRep)
 			if err != nil {
