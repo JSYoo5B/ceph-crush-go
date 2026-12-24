@@ -80,7 +80,9 @@ placement and request metadata always come from the same epoch.
 - Supported encodings are those that the pinned releases write for clients
   with Nautilus or later features: envelope 8, full map client data 9 and 10,
   incremental client data 8 and 9, OSD data 9 to 12 and pools 29 to 32.
-  Older encodings are refused. Fields appended by a newer version that remains
+  Older encodings are refused. A monitor chooses the encoding from the
+  features its peer negotiated, so a client must advertise those that select
+  these versions. Fields appended by a newer version that remains
   readable are ignored in OSDMap structures and refused after a CRUSH map,
   where they could change placement.
 - Element counts are checked against the remaining input before allocation.

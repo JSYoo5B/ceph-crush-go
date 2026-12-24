@@ -76,10 +76,12 @@ const (
 
 // poolBody reads one pool. The ID is the key of the enclosing map.
 func (r *reader) poolBody() Pool {
-	version, s := r.section("pool", poolVersion)
-	if r.err() == nil && version < oldestPoolVersion {
-		r.fail(unsupported("pool", "encoding version %d", version))
+	// Check the version before the length, which the oldest encodings lack. A
+	// monitor sends those to a session that did not negotiate newer features.
+	if len(r.b) > 0 && r.b[0] < oldestPoolVersion {
+		r.fail(unsupported("pool", "encoding version %d", r.b[0]))
 	}
+	version, s := r.section("pool", poolVersion)
 	var p Pool
 	p.Type = placement.PoolType(s.u8())
 	p.Size = s.u8()

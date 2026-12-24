@@ -259,6 +259,8 @@ func TestDecodeRefusals(t *testing.T) {
 		"missing rule":       {with(func(in *fullInput) { in.pools[1] = poolInput{typ: 1, size: 3, pgs: 8, badPlaceRef: true}.encode() }), crush.ErrInvalidInput},
 		"pool type":          {with(func(in *fullInput) { in.pools[1] = poolInput{typ: 2, size: 3, pgs: 8}.encode() }), crush.ErrUnsupported},
 		"old pool":           {with(func(in *fullInput) { p := replicated(8); p.version = 28; in.pools[1] = p.encode() }), crush.ErrUnsupported},
+		// Version 2 has no compatible version and length after its version.
+		"unframed pool": {with(func(in *fullInput) { in.pools[1] = append([]byte{2, 1, 3, 0, 2}, make([]byte, 60)...) }), crush.ErrUnsupported},
 		"oversized shard bits": {with(func(in *fullInput) {
 			p := replicated(8)
 			p.nonPrimary = slices.Repeat([]byte{0xff}, 20)
