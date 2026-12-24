@@ -170,8 +170,8 @@ func (st *state) update(u update) error {
 	if u.flags >= 0 {
 		st.flags = Flags(u.flags)
 	}
-	if u.maxOSD > MaxOSDs {
-		return unsupported("incremental", "%d OSDs exceed the limit of %d", u.maxOSD, MaxOSDs)
+	if u.maxOSD > OSDLimit {
+		return unsupported("incremental", "%d OSDs exceed the limit of %d", u.maxOSD, OSDLimit)
 	}
 	st.pools = merged(st.pools, u.pools, u.oldPools)
 	st.poolNames = merged(st.poolNames, u.poolNames, u.oldPools)

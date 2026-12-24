@@ -45,7 +45,7 @@ func testSpec(t testing.TB) Spec {
 	s.Pools = []Pool{
 		{ID: 1, Type: Replicated, Size: 3, Rule: 0, PGNum: 16, PGPNum: 16, ObjectHash: HashRJenkins, HashPSPool: true},
 		{ID: 2, Type: Erasure, Size: 3, Rule: 1, PGNum: 8, PGPNum: 8, ObjectHash: HashRJenkins, HashPSPool: true,
-			ECOptimizations: true, NonPrimaryShards: []uint8{1}},
+			ECOptimizations: true, NonPrimaryShards: []Shard{1}},
 	}
 	return s
 }
@@ -68,8 +68,9 @@ func TestNewClusterRefusals(t *testing.T) {
 		{"missing rule", func(s *Spec) { s.Pools[0].Rule = 9 }, crush.ErrInvalidInput},
 		{"ec optimizations on replicated", func(s *Spec) { s.Pools[0].ECOptimizations = true }, crush.ErrInvalidInput},
 		{"non-primary shards without ec optimizations", func(s *Spec) { s.Pools[1].ECOptimizations = false }, crush.ErrInvalidInput},
-		{"shard out of range", func(s *Spec) { s.Pools[1].NonPrimaryShards = []uint8{3} }, crush.ErrInvalidInput},
-		{"repeated shard", func(s *Spec) { s.Pools[1].NonPrimaryShards = []uint8{1, 1} }, crush.ErrInvalidInput},
+		{"shard out of range", func(s *Spec) { s.Pools[1].NonPrimaryShards = []Shard{3} }, crush.ErrInvalidInput},
+		{"negative shard", func(s *Spec) { s.Pools[1].NonPrimaryShards = []Shard{NoShard} }, crush.ErrInvalidInput},
+		{"repeated shard", func(s *Spec) { s.Pools[1].NonPrimaryShards = []Shard{1, 1} }, crush.ErrInvalidInput},
 		{"override of a missing pool", func(s *Spec) { s.PGTemp = map[PG][]OSD{{Pool: 9}: {1}} }, crush.ErrInvalidInput},
 		{"upmap of a missing pool", func(s *Spec) { s.PGUpmapItems = map[PG][]UpmapItem{{Pool: 9}: {{0, 1}}} }, crush.ErrInvalidInput},
 		{"short optimized pg_temp", func(s *Spec) { s.PGTemp = map[PG][]OSD{{Pool: 2, Seed: 1}: {1, 2}} }, crush.ErrUnsupported},
@@ -296,7 +297,7 @@ func FuzzCluster(f *testing.F) {
 				ObjectHash: HashRJenkins, HashPSPool: next(2) == 0}
 			if p.Type == Erasure && next(2) == 0 {
 				p.ECOptimizations = true
-				p.NonPrimaryShards = []uint8{uint8(next(4))}
+				p.NonPrimaryShards = []Shard{Shard(next(4))}
 			}
 			s.Pools = append(s.Pools, p)
 		}

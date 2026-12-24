@@ -171,7 +171,7 @@ func newPool(index int, p Pool, m *crush.Map) (*pool, error) {
 	if p.ECOptimizations {
 		np.nonPrimary = make([]bool, p.Size)
 		for _, sh := range p.NonPrimaryShards {
-			if int(sh) >= int(p.Size) || np.nonPrimary[sh] {
+			if sh < 0 || int(sh) >= int(p.Size) || np.nonPrimary[sh] {
 				return nil, invalid(field+".NonPrimaryShards", fmt.Sprintf("shard %d out of range or repeated", sh))
 			}
 			np.nonPrimary[sh] = true

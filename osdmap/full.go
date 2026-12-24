@@ -15,10 +15,11 @@ const (
 	oldestOSDData     = 9
 )
 
-// MaxOSDs is the largest OSD vector accepted. An incremental can request any
+// OSDLimit is the largest OSD vector accepted from any map. Snapshot.MaxOSD
+// is the size of the vector in one map. An incremental can request any
 // size in four bytes, so the limit bounds what one update can allocate. The
 // default limit of a Ceph monitor is 10000.
-const MaxOSDs = 1 << 20
+const OSDLimit = 1 << 20
 
 // Decode reads a full OSDMap and returns its snapshot. The identity is the
 // cluster and epoch the caller received with the bytes.
@@ -78,8 +79,8 @@ func (st *state) readFull(e envelope) error {
 		return err
 	}
 
-	if maxOSD > MaxOSDs {
-		return unsupported("full map", "%d OSDs exceed the limit of %d", maxOSD, MaxOSDs)
+	if maxOSD > OSDLimit {
+		return unsupported("full map", "%d OSDs exceed the limit of %d", maxOSD, OSDLimit)
 	}
 	n := int(maxOSD)
 	if len(states) != n || len(weights) != n || len(addrs) != n || len(affinity) != 0 && len(affinity) != n {

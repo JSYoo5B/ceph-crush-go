@@ -28,13 +28,13 @@ func TestPGID(t *testing.T) {
 }
 
 func TestShardSet(t *testing.T) {
-	for in, want := range map[string][]uint8{"{}": nil, "{1}": {1}, "{1,2,3}": {1, 2, 3}} {
+	for in, want := range map[string][]placement.Shard{"{}": nil, "{1}": {1}, "{1,2,3}": {1, 2, 3}} {
 		got, err := ShardSet(in)
 		if err != nil || !slices.Equal(got, want) {
 			t.Errorf("ShardSet(%q) = %v, %v", in, got, err)
 		}
 	}
-	for _, in := range []string{"", "1", "{a}", "{1,", "{256}"} {
+	for _, in := range []string{"", "1", "{a}", "{1,", "{128}"} {
 		if _, err := ShardSet(in); err == nil {
 			t.Errorf("ShardSet(%q) accepted", in)
 		}

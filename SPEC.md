@@ -86,7 +86,7 @@ placement and request metadata always come from the same epoch.
   readable are ignored in OSDMap structures and refused after a CRUSH map,
   where they could change placement.
 - Element counts are checked against the remaining input before allocation.
-  `osdmap.MaxOSDs` bounds the OSD vector, whose size an incremental can set
+  `osdmap.OSDLimit` bounds the OSD vector, whose size an incremental can set
   without supplying the entries.
 
 | Decoded for | Values |

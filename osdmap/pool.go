@@ -152,7 +152,7 @@ func (r *reader) poolBody() Pool {
 			bits := s.varint()
 			for i := range 64 {
 				if bits&(1<<i) != 0 {
-					p.NonPrimaryShards = append(p.NonPrimaryShards, uint8(word*64+i))
+					p.NonPrimaryShards = append(p.NonPrimaryShards, placement.Shard(word*64+i))
 				}
 			}
 		}

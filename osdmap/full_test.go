@@ -250,7 +250,7 @@ func TestDecodeRefusals(t *testing.T) {
 		"old client data":    {client(8, 1), crush.ErrUnsupported},
 		"future client data": {client(11, 11), crush.ErrUnsupported},
 		"old OSD data":       {with(func(in *fullInput) { in.osdVersion = 8 }), crush.ErrUnsupported},
-		"too many OSDs":      {with(func(in *fullInput) { in.maxOSD = MaxOSDs + 1 }), crush.ErrUnsupported},
+		"too many OSDs":      {with(func(in *fullInput) { in.maxOSD = OSDLimit + 1 }), crush.ErrUnsupported},
 		"max_osd mismatch":   {with(func(in *fullInput) { in.maxOSD = 5 }), ErrCorrupt},
 		"weight count":       {with(func(in *fullInput) { in.weight = in.weight[:3] }), ErrCorrupt},
 		"address count":      {with(func(in *fullInput) { in.addrs = in.addrs[:3] }), ErrCorrupt},
@@ -320,7 +320,7 @@ func TestNonPrimaryShards(t *testing.T) {
 	p.nonPrimary = append(binary.AppendUvarint(nil, 1<<1|1<<8|1<<63), 1)
 	in.pools[1] = p.encode()
 	got, _ := mustDecode(t, in).Pool(1)
-	if want := []uint8{1, 8, 63, 64}; !slices.Equal(got.NonPrimaryShards, want) || !got.ECOptimizations {
+	if want := []placement.Shard{1, 8, 63, 64}; !slices.Equal(got.NonPrimaryShards, want) || !got.ECOptimizations {
 		t.Errorf("shards %v, want %v", got.NonPrimaryShards, want)
 	}
 }

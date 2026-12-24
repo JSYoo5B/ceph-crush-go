@@ -101,7 +101,7 @@ func OSDMap(raw []byte, m *crush.Map) (placement.Spec, error) {
 		}
 		// Squid dumps no nonprimary_shards and defines no ec_optimizations
 		// flag; a pool without the field has neither.
-		var shards []uint8
+		var shards []placement.Shard
 		if p.NonPrimaryShards != nil {
 			var err error
 			if shards, err = ShardSet(*p.NonPrimaryShards); err != nil {
@@ -217,7 +217,7 @@ func PGID(s string) (placement.PG, error) {
 }
 
 // ShardSet parses a shard set printed as "{}" or "{1,2}".
-func ShardSet(s string) ([]uint8, error) {
+func ShardSet(s string) ([]placement.Shard, error) {
 	inner, ok := strings.CutPrefix(s, "{")
 	if ok {
 		inner, ok = strings.CutSuffix(inner, "}")
@@ -228,13 +228,13 @@ func ShardSet(s string) ([]uint8, error) {
 	if inner == "" {
 		return nil, nil
 	}
-	var out []uint8
+	var out []placement.Shard
 	for _, f := range strings.Split(inner, ",") {
-		v, err := strconv.ParseUint(strings.TrimSpace(f), 10, 8)
+		v, err := strconv.ParseUint(strings.TrimSpace(f), 10, 7)
 		if err != nil {
 			return nil, fmt.Errorf("shard set %q", s)
 		}
-		out = append(out, uint8(v))
+		out = append(out, placement.Shard(v))
 	}
 	return out, nil
 }

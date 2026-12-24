@@ -62,9 +62,9 @@ type Pool struct {
 	// pool can have it.
 	ECOptimizations bool
 	// NonPrimaryShards lists the shards that cannot be primary. Only a pool
-	// with ECOptimizations can have them; each is below Size and appears
+	// with ECOptimizations can have them; each is in [0, Size) and appears
 	// once.
-	NonPrimaryShards []uint8
+	NonPrimaryShards []Shard
 }
 
 // OSDState is the placement state of one OSD.

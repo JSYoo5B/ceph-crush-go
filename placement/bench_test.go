@@ -66,7 +66,7 @@ func benchSpec(b *testing.B, size benchSize, overrides bool) placement.Spec {
 	replicated.ID, replicated.Type, replicated.Size = benchReplicated, placement.Replicated, 3
 	erasure.ID, erasure.Type, erasure.Size, erasure.Rule = benchErasure, placement.Erasure, 6, 1
 	optimized := erasure
-	optimized.ID, optimized.ECOptimizations, optimized.NonPrimaryShards = benchOptimized, true, []uint8{1, 2, 3}
+	optimized.ID, optimized.ECOptimizations, optimized.NonPrimaryShards = benchOptimized, true, []placement.Shard{1, 2, 3}
 	s := placement.Spec{Epoch: 1, CRUSH: m, Pools: []placement.Pool{replicated, erasure, optimized}}
 	for i := range osds {
 		o := placement.OSDState{Exists: true, Up: true, Weight: 0x10000, PrimaryAffinity: 0x10000}

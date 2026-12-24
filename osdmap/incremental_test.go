@@ -69,7 +69,7 @@ func TestApplyRefusals(t *testing.T) {
 	}{
 		"old client data":   {func(in *incInput) { in.version = 7 }, crush.ErrUnsupported},
 		"old OSD data":      {func(in *incInput) { in.osdVersion = 8 }, crush.ErrUnsupported},
-		"too many OSDs":     {func(in *incInput) { in.maxOSD = MaxOSDs + 1 }, crush.ErrUnsupported},
+		"too many OSDs":     {func(in *incInput) { in.maxOSD = OSDLimit + 1 }, crush.ErrUnsupported},
 		"negative OSD":      {func(in *incInput) { in.weight = map[int32]uint32{-1: 1} }, ErrCorrupt},
 		"weight beyond":     {func(in *incInput) { in.weight = map[int32]uint32{4: 1} }, ErrCorrupt},
 		"affinity beyond":   {func(in *incInput) { in.affinity = map[int32]uint32{4: 1} }, ErrCorrupt},
