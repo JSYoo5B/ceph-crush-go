@@ -1,0 +1,63 @@
+64- start of the recorded epochs, all daemons on squid
+64-64 ok osd crush weight-set create-compat
+65-66 ok osd crush weight-set reweight-compat osd.0 0.7
+67-68 ok legacycrush
+69-70 ok osd reweight 1 0.5
+71-72 ok osd primary-affinity 2 0.5
+73-74 ok osd pg-upmap-items 1.1 1 0
+75-76 ok osd pg-upmap 1.2 0 2 4
+77-78 ok osd pg-upmap-primary 1.3 0
+79-80 ok osd pg-upmap-items 4.1 0 1
+81-82 ok osd pg-temp 1.4 4 3 0
+83-85 ok osd primary-temp 1.5 4
+86-86 ok osd pg-temp 4.2 2 0 5
+87-88 ok osd primary-temp 4.3 2
+89-90 ok osd rm-primary-temp 4.3
+91-92 ok osd rm-primary-temp 1.5
+- ok upgrademon a umbrella
+93-95 ok osd reweight 1 0.6
+- ok upgrademon b umbrella
+- ok upgrademon c umbrella
+96-96 ok upgrademgr umbrella
+97-98 ok osd pool create mons-umbrella 4 4 replicated
+99-102 ok upgradeosd 0 umbrella
+103-108 ok upgradeosd 1 umbrella
+109-113 ok upgradeosd 2 umbrella
+- refused osd require-osd-release umbrella
+114-114 ok osd pool set rep pg_num 10
+116-117 ok osd pool set rep pgp_num 10
+119-120 ok osd reweight 1 0.5
+121-124 ok osd pg-temp 1.4 4 3 0
+125-126 ok osd primary-temp 1.5 4
+127-127 ok osd pg-temp 5.2 3 5 0
+128-129 ok osd primary-temp 5.3 0
+130-131 ok osd rm-primary-temp 5.3
+132-133 ok osd rm-primary-temp 1.5
+134-138 ok upgradeosd 3 umbrella
+139-143 ok upgradeosd 4 umbrella
+144-149 ok upgradeosd 5 umbrella
+150-151 ok osd primary-affinity 2 0.25
+152-152 ok osd require-osd-release umbrella
+153-155 ok osd pool create done-umbrella 4 4 erasure ec21
+157-158 ok osd pg-temp 1.4 4 3 0
+159-161 ok osd primary-temp 1.5 4
+162-162 ok osd pg-temp 5.2 3 5 0
+163-164 ok osd primary-temp 5.3 0
+165-166 ok osd rm-primary-temp 5.3
+167-168 ok osd rm-primary-temp 1.5
+169-169 ok osd erasure-code-profile set ec21map k=2 m=1 mapping=_DD crush-failure-domain=host
+170-172 ok osd pool create ecmap 4 4 erasure ec21map
+173-175 ok osd pool set ecmap allow_ec_optimizations true
+176-177 ok osd pool set ecopt allow_ec_optimizations true
+178-179 ok osd pg-temp 1.4 4 3 0
+180-182 ok osd primary-temp 1.5 4
+183-183 ok osd pg-temp 9.2 1 2 5
+184-185 ok osd primary-temp 9.3 3
+186-186 ok osd rm-primary-temp 9.3
+187-188 ok osd rm-primary-temp 1.5
+189-190 ok osd pg-upmap-items 1.6 3 2
+191-192 ok osd rm-pg-upmap 1.2
+193-194 ok osd crush tunables optimal
+196-197 ok straw2
+199-200 ok osd crush weight-set rm-compat
+201-201 ok osd pool delete legacy legacy --yes-i-really-really-mean-it

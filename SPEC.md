@@ -186,8 +186,8 @@ propagates the first mapping error.
 ## Ceph compatibility
 
 Squid, Tentacle and Umbrella are the supported families. Existing maps can
-retain older tunables. An upgrade from a pre-Squid cluster remains unverified.
-Do not add earlier-family support, compatibility wrappers or deprecated aliases.
+retain older tunables. Do not add earlier-family support, compatibility
+wrappers or deprecated aliases.
 
 | Family | Reference tag and commit | Effect on placement |
 | --- | --- | --- |
@@ -202,7 +202,27 @@ and whether each count is stored. They never change a `Mapping`. Selecting a
 direct-read target and handling retries belong to the consumer. Do not
 interpret `PrimaryShard` as a direct-read target. Stock JSON dumps omit the
 mapping and print an absent count as 0, so tests derive the expected mapping
-from the erasure code profile.
+from the erasure code profile of pools with the `split_reads` flag.
+
+When `require_osd_release` reaches Umbrella, the pinned MON stores shard counts
+for existing EC pools but leaves `split_reads` unset and the shard mapping
+empty, even if the profile defines one. Both appear when
+`allow_ec_optimizations` is set again. Until then an empty mapping does not
+show that chunks and shards have the same order.
+
+Stock daemons may skip one release. Full maps, incrementals and placement were
+verified against stock output before, during and after these upgrades of the
+pinned releases, with MON, MGR and OSD versions mixed on the way:
+
+| Upgrade | Result |
+| --- | --- |
+| Squid to Tentacle to Umbrella | 234 full maps and 233 incrementals match |
+| Squid to Umbrella | 138 full maps and 137 incrementals match |
+| Tentacle to Umbrella | 136 full maps and 135 incrementals match |
+
+The clusters kept bobtail tunables, list, tree and straw buckets, weight sets,
+upmap and temporary overrides, and replicated, EC and MSR pools. Upgrades from
+a pre-Squid cluster, downgrades and stretch mode remain unverified.
 
 The Go implementation was written independently. Behaviour was determined
 from the pinned LGPL-2.1 sources (some headers also permit LGPL-3.0),

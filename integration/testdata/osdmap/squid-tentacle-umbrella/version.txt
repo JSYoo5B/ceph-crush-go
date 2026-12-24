@@ -1,0 +1,3 @@
+ceph version 19.2.7 (9ec952b9f9668e9fa97e29a4c2b51e951674df2a) squid (stable)
+ceph version 20.2.4 (7f793731f1b39eb4f465e960113d2363c311b964) tentacle (stable)
+ceph version 21.2.1 (ed2469003a67535658f8f38f4c678551e27ad967) umbrella (stable)

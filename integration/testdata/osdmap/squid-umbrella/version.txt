@@ -1,0 +1,2 @@
+ceph version 19.2.7 (9ec952b9f9668e9fa97e29a4c2b51e951674df2a) squid (stable)
+ceph version 21.2.1 (ed2469003a67535658f8f38f4c678551e27ad967) umbrella (stable)

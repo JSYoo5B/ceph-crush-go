@@ -51,9 +51,11 @@ type Pool struct {
 	// separate epochs for clients without Nautilus or Luminous support.
 	LastForceResend, LastForceResendPreNautilus, LastForceResendPreLuminous uint32
 	// ShardMapping holds the shard that stores each erasure code chunk: data
-	// chunks first, then coding chunks. It is nil when chunks and shards have
-	// the same order. It serves reads that address a shard directly and never
-	// changes a placement.Mapping.
+	// chunks first, then coding chunks. In a pool with PoolSplitReads, nil
+	// means that chunks and shards have the same order. Without that flag nil
+	// says nothing about the order: a pool from before an upgrade to Umbrella
+	// can lack the mapping its profile defines. The mapping serves reads that
+	// address a shard directly and never changes a placement.Mapping.
 	ShardMapping []placement.Shard
 	// DataShards and CodingShards are the k and m of an erasure-coded pool.
 	// Only Umbrella stores them and ShardMapping, starting when the cluster

@@ -1,0 +1,60 @@
+70- start of the recorded epochs, all daemons on tentacle
+70-70 ok osd crush weight-set create-compat
+71-72 ok osd crush weight-set reweight-compat osd.0 0.7
+73-74 ok legacycrush
+75-77 ok osd reweight 1 0.5
+78-79 ok osd primary-affinity 2 0.5
+80-81 ok osd pg-upmap-items 1.1 1 0
+82-83 ok osd pg-upmap 1.2 0 2 4
+84-85 ok osd pg-upmap-primary 1.3 0
+86-87 ok osd pg-upmap-items 4.1 0 1
+88-89 ok osd pg-temp 1.4 4 3 0
+90-92 ok osd primary-temp 1.5 4
+93-93 ok osd pg-temp 4.2 2 0 5
+94-95 ok osd primary-temp 4.3 2
+96-97 ok osd rm-primary-temp 4.3
+98-99 ok osd rm-primary-temp 1.5
+100-100 ok upgrademon a umbrella
+101-102 ok osd reweight 1 0.6
+- ok upgrademon b umbrella
+- ok upgrademon c umbrella
+103-103 ok upgrademgr umbrella
+104-105 ok osd pool create mons-umbrella 4 4 replicated
+106-110 ok upgradeosd 0 umbrella
+111-115 ok upgradeosd 1 umbrella
+117-120 ok upgradeosd 2 umbrella
+- refused osd require-osd-release umbrella
+122-122 ok osd pool set rep pg_num 10
+123-124 ok osd pool set rep pgp_num 10
+127-128 ok osd reweight 1 0.5
+129-131 ok osd pg-temp 1.4 4 3 0
+132-134 ok osd primary-temp 1.5 4
+135-136 ok osd pg-temp 5.2 3 5 0
+137-139 ok osd primary-temp 5.3 0
+140-141 ok osd rm-primary-temp 5.3
+142-143 ok osd rm-primary-temp 1.5
+144-148 ok upgradeosd 3 umbrella
+149-152 ok upgradeosd 4 umbrella
+154-159 ok upgradeosd 5 umbrella
+160-161 ok osd primary-affinity 2 0.25
+162-162 ok osd require-osd-release umbrella
+163-165 ok osd pool create done-umbrella 4 4 erasure ec21
+167-168 ok osd pg-temp 1.4 4 3 0
+169-171 ok osd primary-temp 1.5 4
+172-173 ok osd pg-temp 5.2 3 5 0
+174-176 ok osd primary-temp 5.3 0
+177-178 ok osd rm-primary-temp 5.3
+179-180 ok osd rm-primary-temp 1.5
+181-181 ok osd pool set ecmap allow_ec_optimizations true
+182-183 ok osd pg-temp 1.4 4 3 0
+184-186 ok osd primary-temp 1.5 4
+187-187 ok osd pg-temp 7.2 4 0 3
+188-189 ok osd primary-temp 7.3 2
+190-190 ok osd rm-primary-temp 7.3
+191-192 ok osd rm-primary-temp 1.5
+193-194 ok osd pg-upmap-items 1.6 3 2
+195-196 ok osd rm-pg-upmap 1.2
+197-198 ok osd crush tunables optimal
+200-201 ok straw2
+203-204 ok osd crush weight-set rm-compat
+205-205 ok osd pool delete legacy legacy --yes-i-really-really-mean-it

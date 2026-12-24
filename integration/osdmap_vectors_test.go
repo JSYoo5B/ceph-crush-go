@@ -320,11 +320,12 @@ func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump) {
 			want.NonPrimaryShards = shards
 		}
 		// The dump prints an absent count as zero, which no pool stores. It
-		// omits the shard mapping, which follows from the profile. Releases
-		// before Umbrella store neither.
+		// omits the shard mapping. Umbrella stores the one of the profile
+		// when it sets the split_reads flag. An existing pool has neither
+		// after the upgrade until its EC optimizations are set again.
 		want.DataShards = osdmap.ShardCount{N: p.DataShards, Stored: p.DataShards != 0}
 		want.CodingShards = osdmap.ShardCount{N: p.CodingShards, Stored: p.CodingShards != 0}
-		if want.ECOptimizations && d.Release == "umbrella" {
+		if want.ECOptimizations && want.Flags&osdmap.PoolSplitReads != 0 {
 			want.ShardMapping = profileMapping(d.Profiles[p.Profile]["mapping"])
 		}
 		got, _ := s.Pool(id)

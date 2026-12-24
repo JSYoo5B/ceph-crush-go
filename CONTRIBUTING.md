@@ -88,7 +88,9 @@ with rules and tunables that the CRUSH compiler refuses.
 
 The [OSDMap vectors](integration/testdata/osdmap/gen.sh) record every epoch of
 one scripted cluster per release: full map, incremental, stock dump and
-`osdmaptool` placement. `TestOSDMapVectors` replays them without Docker. Set
+`osdmaptool` placement. The [upgrade vectors](integration/testdata/osdmap/upgrade.sh)
+hold selected epochs of clusters whose daemons move to a later release one by
+one. `TestOSDMapVectors` replays both without Docker. Set
 `CEPH_CRUSH_OSDMAP_DIR` to replay another recording.
 
 ## Measuring performance
