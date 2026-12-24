@@ -34,6 +34,4 @@
 // The package keeps no reference to input bytes. Snapshots are safe for
 // concurrent use, also while Apply runs on them. The caller owns returned
 // slices and maps.
-//
-//benchmark:none decoding benchmarks need representative stock maps, which are being added
 package osdmap
