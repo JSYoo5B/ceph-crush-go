@@ -10,6 +10,9 @@ import (
 	"github.com/JSYoo5B/ceph-crush-go/internal/handoff"
 )
 
+// maxShards is the number of shards the signed byte of Shard can tell apart.
+const maxShards = 128
+
 // maxPGNum bounds PGNum and PGPNum so that the seed masks fit in 32 bits.
 const maxPGNum = 1 << 31
 
@@ -147,6 +150,8 @@ func newPool(index int, p Pool, m *crush.Map) (*pool, error) {
 		return nil, unsupported(field+".Type", fmt.Sprintf("pool type %d", p.Type))
 	case p.Size == 0:
 		return nil, invalid(field+".Size", "zero size")
+	case p.Type == Erasure && p.Size > maxShards:
+		return nil, unsupported(field+".Size", fmt.Sprintf("%d shards exceed the limit of %d", p.Size, maxShards))
 	case p.PGNum == 0 || p.PGNum > maxPGNum:
 		return nil, invalid(field+".PGNum", "PG count out of range")
 	case p.PGPNum == 0 || p.PGPNum > maxPGNum:

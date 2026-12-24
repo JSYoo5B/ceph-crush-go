@@ -45,7 +45,7 @@ const HashRJenkins StringHash = 2
 type Pool struct {
 	ID   PoolID
 	Type PoolType
-	// Size is the number of replicas or shards, 1 to 255.
+	// Size is the number of replicas, 1 to 255, or of shards, 1 to 128.
 	Size uint8
 	// Rule is the CRUSH rule of the pool; the map must have it.
 	Rule crush.RuleID

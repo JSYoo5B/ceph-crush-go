@@ -18,6 +18,7 @@ type Flags uint32
 // Cluster flags that affect client requests. The names follow the flag names
 // in stock dumps.
 const (
+	FlagFull            Flags = 1 << 1
 	FlagPauseRead       Flags = 1 << 2
 	FlagPauseWrite      Flags = 1 << 3
 	FlagSortBitwise     Flags = 1 << 15
@@ -39,7 +40,8 @@ type OSD struct {
 }
 
 // Snapshot is the state of a cluster's OSDMap at one epoch. It is immutable
-// and safe for concurrent use. Create one with Decode or Snapshot.Apply.
+// and safe for concurrent use. Create one with Decode or Snapshot.Apply. The
+// zero value holds no map and cannot be used.
 type Snapshot struct {
 	st      state
 	spec    placement.Spec // the input of cluster, which shares its data
