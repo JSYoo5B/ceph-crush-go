@@ -63,7 +63,9 @@ func hashRJenkins(s []byte) uint32 {
 // objectHash hashes the locator string: the namespace and a 0x1f separator
 // when the namespace is not empty, then the key or the object name.
 func objectHash(namespace, name string) uint32 {
-	buf := make([]byte, 0, len(namespace)+1+len(name))
+	// Typical names fit the array, which stays on the stack.
+	var short [128]byte
+	buf := short[:0]
 	if namespace != "" {
 		buf = append(buf, namespace...)
 		buf = append(buf, 0x1f)

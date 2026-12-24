@@ -330,3 +330,41 @@ func FuzzCluster(f *testing.F) {
 		}
 	})
 }
+
+// TestActingPGsMatchesMap checks that the scan, which skips the parts of a
+// Mapping it does not report, selects the PGs whose acting set holds the OSD.
+func TestActingPGsMatchesMap(t *testing.T) {
+	s := testSpec(t)
+	s.PGTemp = map[PG][]OSD{
+		{Pool: 1, Seed: 2}: {4, 1, 0},
+		{Pool: 2, Seed: 3}: {5, 3, 1},
+		{Pool: 1, Seed: 5}: {99}, // no usable member: the up set applies
+	}
+	s.PrimaryTemp = map[PG]OSD{{Pool: 1, Seed: 1}: 0}
+	s.OSDs[2].Up = false // leaves holes in the erasure pool
+	c, err := NewCluster(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, osd := range []OSD{0, 1, 2, 3, 4, 5, 6, NoOSD} {
+		var want []PG
+		for _, p := range s.Pools {
+			for seed := range p.PGNum {
+				m, err := c.Map(PG{Pool: p.ID, Seed: seed})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if slices.Contains(m.Acting, osd) {
+					want = append(want, m.PG)
+				}
+			}
+		}
+		got, err := c.ActingPGs(osd)
+		if err != nil || !slices.Equal(got, want) {
+			t.Errorf("osd %d: got %v, %v, want %v", osd, got, err, want)
+		}
+		if (osd == 0 || osd == NoOSD) && len(got) == 0 {
+			t.Errorf("osd %d: no PG matches, so the comparison covers nothing", osd)
+		}
+	}
+}

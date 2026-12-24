@@ -57,15 +57,9 @@ func (c *Cluster) Map(pg PG) (Mapping, error) {
 	if pg.Seed >= p.PGNum {
 		return Mapping{}, ErrPGOutOfRange
 	}
-	seed := p.placementSeed(pg.Seed)
-	raw, err := c.rawSet(p, seed)
+	raw, up, upPrimary, err := c.upSet(p, pg)
 	if err != nil {
 		return Mapping{}, err
-	}
-	up := keep(p, c.overridden(pg, raw), c.usable)
-	upPrimary := firstOSD(up)
-	if c.affinity {
-		upPrimary = c.preferByAffinity(p, seed, up, upPrimary)
 	}
 	acting, actingPrimary, primarySet := c.tempSet(p, pg)
 	if len(acting) == 0 {
@@ -84,6 +78,22 @@ func (c *Cluster) Map(pg PG) (Mapping, error) {
 		ActingPrimary: actingPrimary,
 		PrimaryShard:  c.primaryShard(p, pg, acting, actingPrimary),
 	}, nil
+}
+
+// upSet computes the raw and up sets and the up primary of a PG in range.
+func (c *Cluster) upSet(p *pool, pg PG) (raw, up []OSD, primary OSD, err error) {
+	seed := p.placementSeed(pg.Seed)
+	raw, err = c.rawSet(p, seed)
+	if err != nil {
+		return nil, nil, NoOSD, err
+	}
+	set := c.overridden(pg, raw)
+	up = keep(p, set, c.usable)
+	primary = firstOSD(up)
+	if c.affinity {
+		primary = c.preferByAffinity(p, seed, up, primary)
+	}
+	return raw, up, primary, nil
 }
 
 // primaryShard finds the shard of the acting primary of an erasure pool's
@@ -136,13 +146,20 @@ func (c *Cluster) ActingPGs(osd OSD) ([]PG, error) {
 	ids := slices.Sorted(maps.Keys(c.pools))
 	var out []PG
 	for _, id := range ids {
-		for seed := uint32(0); seed < c.pools[id].PGNum; seed++ {
-			m, err := c.Map(PG{Pool: id, Seed: seed})
+		p := c.pools[id]
+		for seed := range p.PGNum {
+			pg := PG{Pool: id, Seed: seed}
+			// The rule runs even when pg_temp decides the set, because its
+			// error must stop the scan.
+			_, acting, _, err := c.upSet(p, pg)
 			if err != nil {
 				return nil, err
 			}
-			if slices.Contains(m.Acting, osd) {
-				out = append(out, m.PG)
+			if temp, _, _ := c.tempSet(p, pg); len(temp) > 0 {
+				acting = temp
+			}
+			if slices.Contains(acting, osd) {
+				out = append(out, pg)
 			}
 		}
 	}
