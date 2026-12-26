@@ -76,6 +76,18 @@ type native struct {
 	maps map[uint32]*placement.Cluster
 }
 
+// Primary upmaps require Reef. MSR rules additionally require Squid.
+func (n *native) prepareRules() {
+	if !n.release.MSR {
+		n.ceph("osd", "set-require-min-compat-client", "reef", "--yes-i-really-mean-it")
+		return
+	}
+	n.ceph("osd", "set-require-min-compat-client", "squid", "--yes-i-really-mean-it")
+	n.ceph("osd", "erasure-code-profile", "set", "msr42", "k=4", "m=2",
+		"crush-failure-domain=host", "crush-num-failure-domains=3", "crush-osds-per-failure-domain=2")
+	n.ceph("osd", "crush", "rule", "create-erasure", "msr42", "msr42")
+}
+
 // ceph runs one Ceph CLI command and fails the test on an error.
 func (n *native) ceph(args ...string) []byte {
 	n.t.Helper()

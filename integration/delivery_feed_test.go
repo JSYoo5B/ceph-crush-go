@@ -3,6 +3,7 @@ package integration
 import (
 	"context"
 	"encoding/json"
+	"net"
 	"testing"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/JSYoo5B/ceph-msgr-go/ceph/mon"
 	"github.com/JSYoo5B/ceph-msgr-go/client/osd"
 	"github.com/JSYoo5B/ceph-msgr-go/daemon/mgr"
+	"github.com/JSYoo5B/ceph-testcontainers-go/ceph"
 )
 
 // delivery is one map as ceph-msgr-go handed it over: the identity of the
@@ -33,35 +35,63 @@ func deliveries(batch osd.MapBatch) []delivery {
 	return out
 }
 
-// monitorAddrs returns the msgr2 addresses of the MONs. The test host reaches
-// them directly over the container network.
-func (n *native) monitorAddrs() []string {
-	n.t.Helper()
-	var d struct {
-		Mons []struct {
-			Public struct {
-				Addrs []struct {
-					Type string `json:"type"`
-					Addr string `json:"addr"`
-				} `json:"addrvec"`
-			} `json:"public_addrs"`
-		} `json:"mons"`
+// The MON checks its advertised address during Messenger identification.
+// Keep that address in the session and use Docker's published port only
+// for TCP, so the test host need not route the container network.
+type monitorRoutes map[string]string
+
+func (r monitorRoutes) dial(ctx context.Context, network, addr string) (net.Conn, error) {
+	if endpoint, ok := r[addr]; ok {
+		addr = endpoint
 	}
-	if err := json.Unmarshal(n.ceph("mon", "dump", "--format", "json"), &d); err != nil {
+	return (&net.Dialer{}).DialContext(ctx, network, addr)
+}
+
+func (n *native) monitorRoutes() ([]string, monitorRoutes) {
+	n.t.Helper()
+	mons, err := n.c.Monitors(n.ctx)
+	if err != nil {
+		n.t.Fatal(err)
+	}
+	byName := make(map[string]*ceph.MonitorContainer)
+	for _, mon := range mons {
+		byName[mon.DaemonName] = mon
+	}
+	observer, err := ceph.Observe(n.c)
+	if err != nil {
+		n.t.Fatal(err)
+	}
+	addresses, err := observer.DaemonAddresses(n.ctx)
+	if err != nil {
 		n.t.Fatal(err)
 	}
 	var out []string
-	for _, m := range d.Mons {
-		for _, a := range m.Public.Addrs {
-			if a.Type == "v2" {
-				out = append(out, a.Addr)
+	routes := monitorRoutes{}
+	for _, m := range addresses.Monitors {
+		mon := byName[m.Name]
+		if mon == nil {
+			n.t.Fatalf("no container for mon.%s", m.Name)
+		}
+		for _, a := range m.Addrs {
+			if a.Type != "v2" {
+				continue
 			}
+			_, port, err := net.SplitHostPort(a.Addr)
+			if err != nil {
+				n.t.Fatal(err)
+			}
+			endpoint, err := mon.PortEndpoint(n.ctx, port+"/tcp", "")
+			if err != nil {
+				n.t.Fatal(err)
+			}
+			routes[a.Addr] = endpoint
+			out = append(out, a.Addr)
 		}
 	}
 	if len(out) == 0 {
-		n.t.Fatal("no MON has a msgr2 address")
+		n.t.Fatal("no MON has a published msgr2 address")
 	}
-	return out
+	return out, routes
 }
 
 // createKey creates a CephX identity and returns its secret.
@@ -94,10 +124,12 @@ type mapFeed struct {
 func (n *native) mgrOptions() mgr.Options {
 	n.t.Helper()
 	const entity = "mgr.mapfeed"
+	addrs, routes := n.monitorRoutes()
 	return mgr.Options{
-		Monitors: n.monitorAddrs(),
-		Identity: entity,
-		Key:      n.createKey(entity, "mon", "allow *", "osd", "allow *"),
+		Monitors:    addrs,
+		DialContext: routes.dial,
+		Identity:    entity,
+		Key:         n.createKey(entity, "mon", "allow *", "osd", "allow *"),
 	}
 }
 

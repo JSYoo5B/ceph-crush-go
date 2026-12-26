@@ -16,7 +16,15 @@
 set -euo pipefail
 cd /v
 crushtool --version > version.txt 2>&1 || ceph --version > version.txt
-crushtool -c map.txt -o /tmp/map.bin
+runs=("--rule 0 --num-rep 3" "--rule 1 --num-rep 3" "--rule 1 --num-rep 5")
+input=map.txt
+if grep -q '^ceph version 18\.' version.txt; then
+  sed '/^rule msr {/,/^}/d' map.txt > /tmp/classic.txt
+  input=/tmp/classic.txt
+else
+  runs+=("--rule 2 --num-rep 3")
+fi
+crushtool -c "$input" -o /tmp/map.bin
 python3 - <<'PY'
 import os, struct
 base = open('/tmp/map.bin', 'rb').read()
@@ -56,7 +64,6 @@ cases = {
     # Nothing is selected when the second emit runs.
     'take-missing-last': edited(b=step(TAKE, -9)),
     'take-device-last': edited(b=step(TAKE, 5)),
-    'msr-take-missing': replace(plain, msr_take, step(TAKE, -9) + step(CHOOSE_MSR, 3, 1)),
     'unknown-op': edited(step(5, 3, 1)),
     'future-op': edited(step(40, 3, 1)),
     'msr-op-in-classic-rule': edited(step(CHOOSE_MSR, 3, 1)),
@@ -65,13 +72,15 @@ cases = {
     'straw-calc-version': tunables(7, 54),
     'allowed-algs': tunables(1, 0xffffff00 | 54),
 }
+if msr_take in plain:
+    cases['msr-take-missing'] = replace(plain, msr_take, step(TAKE, -9) + step(CHOOSE_MSR, 3, 1))
 for name, data in cases.items():
     os.makedirs('cases/' + name, exist_ok=True)
     open('cases/' + name + '/map.bin', 'wb').write(data)
 PY
 for dir in cases/*/; do
 	: > "$dir/mappings.txt"
-	for args in "--rule 0 --num-rep 3" "--rule 1 --num-rep 3" "--rule 1 --num-rep 5" "--rule 2 --num-rep 3"; do
+	for args in "${runs[@]}"; do
 		args="$args --min-x 0 --max-x 63"
 		echo "# $args" >> "$dir/mappings.txt"
 		status=0

@@ -113,10 +113,12 @@ func TestLiveClientMapDelivery(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
+	addrs, routes := n.monitorRoutes()
 	c, err := control.Dial(ctx, control.Options{
-		Monitors: n.monitorAddrs(),
-		Identity: "client.mapfeed",
-		Key:      n.createKey("client.mapfeed", "mon", "allow r"),
+		Monitors:    addrs,
+		DialContext: routes.dial,
+		Identity:    "client.mapfeed",
+		Key:         n.createKey("client.mapfeed", "mon", "allow r"),
 	})
 	if err != nil {
 		t.Fatalf("client session: %v", err)

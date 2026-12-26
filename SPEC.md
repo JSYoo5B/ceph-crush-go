@@ -171,18 +171,33 @@ propagates the first mapping error.
 
 ### Supported releases
 
-Squid, Tentacle and Umbrella are the supported families. Existing maps can
-retain older tunables. Do not add earlier-family support, compatibility
-wrappers or deprecated aliases.
+Reef, Squid, Tentacle and Umbrella are the supported families. Existing
+maps can retain older tunables. Releases before Reef are outside the scope
+of this library.
 
 | Family | Reference tag and commit | Effect on placement |
 | --- | --- | --- |
-| Squid | v19.2.7 `9ec952b9f9668e9fa97e29a4c2b51e951674df2a` | Pools use ordinary EC shard order. |
+| Reef | v18.2.7 `6b0e988052ec84cf2d4a54ff9bbbc5e720b621ad` | Classic rules, primary upmaps and ordinary EC shard order. |
+| Squid | v19.2.7 `9ec952b9f9668e9fa97e29a4c2b51e951674df2a` | Adds MSR rules. Pools retain ordinary EC shard order. |
 | Tentacle | v20.2.4 `7f793731f1b39eb4f465e960113d2363c311b964` | Optimized EC pools can carry non-primary shards. |
 | Umbrella | v21.2.1 `ed2469003a67535658f8f38f4c678551e27ad967` | Placement matches Tentacle. Pools can carry a shard mapping and EC shard counts for direct reads. |
 
 A new input or release needs an independent stock comparison before it
 can be supported. See [Checking compatibility](CONTRIBUTING.md#checking-compatibility).
+
+### Reef compatibility
+
+The [reference sources](#reference-sources) show that Reef writes full
+client sections 9 or 10, incremental client sections 8 or 9 and pool
+versions 29 or 30 for the feature set above. Reef dumps omit both MSR
+tunables. Only classic rules are available.
+
+Classic placement and binary CRUSH decoding were verified against
+`crushtool` in the [pinned official image](integration/releases.json).
+The [Reef recording](integration/testdata/osdmap/reef) covers 219 full
+maps and 218 updates. Placement matched `osdmaptool` and each updated
+snapshot matched the full map of the same epoch. Local placement still
+requires a usable map from the caller. See [map delivery](#delivery-through-ceph-msgr-go).
 
 ### Shard metadata in Umbrella
 
@@ -220,10 +235,11 @@ a pre-Squid cluster, downgrades and stretch mode remain unverified.
 ### Delivery through ceph-msgr-go
 
 Maps that ceph-msgr-go delivers over a MGR session were passed to the decoder
-unchanged and matched stock on Tentacle and Umbrella. Delivery from Squid is
-unverified, because ceph-msgr-go refuses MGR sessions to that release. Its
-client sessions receive a pool encoding that the library refuses on every
-release.
+unchanged and matched stock on Tentacle and Umbrella. Reef and Squid
+support client sessions in ceph-msgr-go, but the MGR role requires at least
+Tentacle. MGR delivery remains unverified on both earlier releases. The
+client session on Reef receives pool encoding v2, which lacks the flags
+needed for placement. Client map decoding is refused on every pinned release.
 
 ### Reference sources
 

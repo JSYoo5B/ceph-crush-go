@@ -31,12 +31,26 @@ func TestUnusualMaps(t *testing.T) {
 	if dir == "" {
 		dir = filepath.Join("testdata", "unusual")
 	}
+	version, err := os.ReadFile(filepath.Join(dir, "version.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	release, err := runningRelease(readReleases(t), "", string(version))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Rule 0 runs once and rule 1 twice. Rule 2 requires MSR.
+	wantRuns, wantCases := 3, 12
+	if release.MSR {
+		wantRuns++
+		wantCases++ // msr-take-missing
+	}
 	cases, err := filepath.Glob(filepath.Join(dir, "cases", "*"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) <= len(refused) {
-		t.Fatalf("%d cases under %s", len(cases), dir)
+	if len(cases) != wantCases {
+		t.Fatalf("%d cases under %s, want %d", len(cases), dir, wantCases)
 	}
 	for _, c := range cases {
 		name := filepath.Base(c)
@@ -70,8 +84,8 @@ func TestUnusualMaps(t *testing.T) {
 				in.Spec.Rules = []crush.Rule{{ID: crush.RuleID(a.rule)}}
 				compareMappings(t, m, in, strings.NewReader("# "+section))
 			}
-			if len(sections) != 4 {
-				t.Errorf("%d argument sets, want 4", len(sections))
+			if len(sections) != wantRuns {
+				t.Errorf("%d argument sets, want %d", len(sections), wantRuns)
 			}
 		})
 	}

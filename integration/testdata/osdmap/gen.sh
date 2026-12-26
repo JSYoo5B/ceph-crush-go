@@ -186,8 +186,10 @@ step c osd erasure-code-profile set ec42 k=4 m=2 crush-failure-domain=osd
 step c osd pool create ecopt 8 8 erasure ec42
 step c osd pool set ecopt allow_ec_overwrites true
 step c osd pool set ecopt allow_ec_optimizations true
-step c osd erasure-code-profile set msr k=2 m=2 crush-failure-domain=host crush-num-failure-domains=2 crush-osds-per-failure-domain=2
-step c osd pool create msr 8 8 erasure msr
+if [ "$release" != reef ]; then
+	step c osd erasure-code-profile set msr k=2 m=2 crush-failure-domain=host crush-num-failure-domains=2 crush-osds-per-failure-domain=2
+	step c osd pool create msr 8 8 erasure msr
+fi
 step c osd pool create doomed 4 4 replicated
 settle
 id() { c osd pool ls detail --format json | jq -r ".[]|select(.pool_name==\"$1\")|.pool_id"; }

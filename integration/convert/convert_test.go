@@ -2,6 +2,7 @@ package convert
 
 import (
 	"encoding/binary"
+	"encoding/json"
 	"slices"
 	"testing"
 
@@ -152,5 +153,41 @@ func TestReadStoredOSDs(t *testing.T) {
 	}
 	if _, err := ReadStoredOSDs(b[:len(b)-2]); err == nil {
 		t.Fatal("truncated map accepted")
+	}
+}
+
+func TestClassicTunablesWithoutMSR(t *testing.T) {
+	const dump = `{
+		"tunables": {
+			"choose_local_tries": 0, "choose_local_fallback_tries": 0,
+			"choose_total_tries": 50, "chooseleaf_descend_once": 1,
+			"chooseleaf_vary_r": 1, "chooseleaf_stable": 1,
+			"straw_calc_version": 1, "allowed_bucket_algs": 54
+		},
+		"rules": [{"rule_id": 0, "type": 1}]
+	}`
+	var d crushDump
+	if err := json.Unmarshal([]byte(dump), &d); err != nil {
+		t.Fatal(err)
+	}
+	got, err := d.tunables()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.MSRDescents != 100 || got.MSRCollisionTries != 100 {
+		t.Fatalf("legacy defaults: %+v", got)
+	}
+	for _, key := range []string{"msr_descents", "msr_collision_tries"} {
+		d.Tunables[key] = json.RawMessage("100")
+		if _, err := d.tunables(); err == nil {
+			t.Errorf("accepted only %s", key)
+		}
+		delete(d.Tunables, key)
+	}
+	for _, typ := range []crush.RuleType{crush.MSRFirstN, crush.MSRIndep} {
+		*d.Rules[0].Type = uint8(typ)
+		if _, err := d.tunables(); err == nil {
+			t.Errorf("accepted rule type %d without MSR tunables", typ)
+		}
 	}
 }

@@ -22,15 +22,24 @@ set -euo pipefail
 src=/v
 out=${OUT:-/v}
 crushtool --version > "$out/version.txt" 2>&1 || ceph --version > "$out/version.txt"
+classic=false
+if grep -q '^ceph version 18\.' "$out/version.txt"; then classic=true; fi
 tmp=$(mktemp -d)
 for dir in "$src"/cases/*/; do
   c=$(basename "$dir")
+  # Reef predates MSR. Keep the classic rules of the mixed large map.
+  if $classic && [ "$c" = msr ]; then continue; fi
   mkdir -p "$out/cases/$c"
   if [ -f "$dir/build.txt" ]; then
     # shellcheck disable=SC2046
     crushtool --build $(cat "$dir/build.txt") -o "$tmp/map.bin" > /dev/null 2>&1
   else
-    crushtool -c "$dir/map.txt" -o "$tmp/map.bin"
+    input="$dir/map.txt"
+    if $classic; then
+      sed '/^tunable msr_/d; /^rule msr_rack {/,/^}/d' "$input" > "$tmp/classic.txt"
+      input="$tmp/classic.txt"
+    fi
+    crushtool -c "$input" -o "$tmp/map.bin"
   fi
   crushtool -i "$tmp/map.bin" --dump > "$out/cases/$c/dump.json"
   cp "$tmp/map.bin" "$out/cases/$c/map.bin"

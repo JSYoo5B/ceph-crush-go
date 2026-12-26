@@ -81,6 +81,7 @@ var namedOps = map[string]crush.Op{
 // lists. Conversion rejects unknown algorithms, malformed steps and
 // inexact weights. Use crush.NewMap to validate the resulting Spec.
 //
+// Classic maps without either MSR tunable use the legacy defaults.
 // JSON omits list sums, tree nodes and straw lengths. CRUSH derives them
 // from item weights and the current tunables. Use CRUSHStored for an
 // existing map whose stored values may differ.
@@ -91,7 +92,7 @@ func CRUSH(raw []byte) (CRUSHMap, error) {
 	}
 	var out CRUSHMap
 	var err error
-	if out.Spec.Tunables, err = tunables(d.Tunables); err != nil {
+	if out.Spec.Tunables, err = d.tunables(); err != nil {
 		return CRUSHMap{}, err
 	}
 	maxID := int32(-1)
@@ -207,7 +208,8 @@ func CRUSH(raw []byte) (CRUSHMap, error) {
 	return out, nil
 }
 
-func tunables(m map[string]json.RawMessage) (crush.Tunables, error) {
+func (d crushDump) tunables() (crush.Tunables, error) {
+	m := d.Tunables
 	var err error
 	get := func(name string, limit uint64) uint32 {
 		if err != nil {
@@ -234,8 +236,19 @@ func tunables(m map[string]json.RawMessage) (crush.Tunables, error) {
 		ChooseLeafStable:         uint8(get("chooseleaf_stable", math.MaxUint8)),
 		StrawCalcVersion:         uint8(get("straw_calc_version", math.MaxUint8)),
 		AllowedBucketAlgs:        get("allowed_bucket_algs", math.MaxUint32),
-		MSRDescents:              get("msr_descents", math.MaxUint32),
-		MSRCollisionTries:        get("msr_collision_tries", math.MaxUint32),
+	}
+	// Reef omits both fields. Use the binary decoder's legacy defaults only
+	// for classic maps. A partial pair or an MSR rule needs both values.
+	if m["msr_descents"] == nil && m["msr_collision_tries"] == nil {
+		for _, r := range d.Rules {
+			if r.Type != nil && (crush.RuleType(*r.Type) == crush.MSRFirstN || crush.RuleType(*r.Type) == crush.MSRIndep) {
+				return t, fmt.Errorf("MSR rule without MSR tunables")
+			}
+		}
+		t.MSRDescents, t.MSRCollisionTries = 100, 100
+	} else {
+		t.MSRDescents = get("msr_descents", math.MaxUint32)
+		t.MSRCollisionTries = get("msr_collision_tries", math.MaxUint32)
 	}
 	return t, err
 }

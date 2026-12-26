@@ -27,7 +27,7 @@ func TestLiveObserved(t *testing.T) {
 	n := nativeCluster(t, ctx, liveLayout)
 	n.maps = map[uint32]*placement.Cluster{}
 
-	n.ceph("osd", "set-require-min-compat-client", "squid", "--yes-i-really-mean-it")
+	n.prepareRules()
 	var pools []*ceph.Pool
 	for _, cfg := range []ceph.PoolConfig{
 		{Name: "rep", PGNum: 32, Replicas: 3, FailureDomain: "host"},
@@ -42,10 +42,10 @@ func TestLiveObserved(t *testing.T) {
 		}
 		pools = append(pools, p)
 	}
-	n.ceph("osd", "erasure-code-profile", "set", "msr42", "k=4", "m=2",
-		"crush-failure-domain=host", "crush-num-failure-domains=3", "crush-osds-per-failure-domain=2")
-	n.ceph("osd", "crush", "rule", "create-erasure", "msr42", "msr42")
-	cli := [][]string{{"msr", "8", "8", "erasure", "msr42", "msr42"}}
+	var cli [][]string
+	if n.release.MSR {
+		cli = append(cli, []string{"msr", "8", "8", "erasure", "msr42", "msr42"})
+	}
 	if n.release.ECOptimizations {
 		n.ceph("osd", "erasure-code-profile", "set", "ec21opt", "k=2", "m=1", "crush-failure-domain=host")
 		cli = append(cli, []string{"ecopt", "8", "8", "erasure", "ec21opt"})

@@ -48,10 +48,10 @@ object through an update.
 
 ## Supported clusters
 
-Decoding and placement match stock output for every recorded epoch of Squid
-v19.2.7, Tentacle v20.2.4 and Umbrella v21.2.1 clusters, including upgrades
-between them. See [Ceph compatibility](SPEC.md#ceph-compatibility) for the
-details and limits.
+Decoding and placement match stock output for every recorded epoch of Reef
+v18.2.7, Squid v19.2.7, Tentacle v20.2.4 and Umbrella v21.2.1 clusters.
+Upgrade comparisons start at Squid. See
+[Ceph compatibility](SPEC.md#ceph-compatibility) for the details and limits.
 
 A client built on this library still has to:
 

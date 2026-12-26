@@ -12,7 +12,7 @@ import (
 	"github.com/JSYoo5B/ceph-crush-go/osdmap"
 )
 
-// releases.json is the only place that lists the supported releases. The
+// releases.json is the only place that lists the comparison releases. The
 // native workflow reads it through tools/native_matrix.sh.
 //
 //go:embed releases.json
@@ -21,7 +21,7 @@ var releasesJSON []byte
 // defaultRelease is the release of a live comparison without CEPH_TEST_IMAGE.
 const defaultRelease = "tentacle"
 
-// cephRelease describes one supported release and what the comparisons can
+// cephRelease describes one pinned release and what the comparisons can
 // use on it. Test a feature field instead of comparing names, so that adding a
 // release does not change the meaning of a condition.
 type cephRelease struct {
@@ -29,6 +29,8 @@ type cephRelease struct {
 	Number osdmap.Release `json:"number"`
 	// Image is the official Ceph image, pinned by digest.
 	Image string `json:"image"`
+	// MSR enables multi-step retry rules and their pools.
+	MSR bool `json:"msr"`
 	// ECOptimizations tells whether pools accept allow_ec_optimizations.
 	ECOptimizations bool `json:"ec_optimizations"`
 	// MGRSessions tells whether ceph-msgr-go opens MGR sessions.
@@ -104,6 +106,7 @@ func TestReleases(t *testing.T) {
 		}
 	}
 	for _, tc := range []struct{ image, output, want string }{
+		{"quay.io/ceph/ceph:v18.2.7", "ceph version 18.2.7 (0) reef", "reef"},
 		{"quay.io/ceph/ceph:v20.2.6", "ceph version 20.2.6 (0) tentacle", "tentacle"},
 		{"registry.example.com/ceph:dev", "ceph version 19.2.8-5 (0) squid", "squid"},
 		{"quay.io/ceph/ceph:v20.2.6", "ceph version 20.2.4 (0) tentacle", ""},

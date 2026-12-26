@@ -1,23 +1,34 @@
 [
   {
+    "name": "reef",
+    "number": 18,
+    "image": "quay.io/ceph/ceph:v18.2.7@sha256:1b9158ce28975f95def6a0ad459fa19f1336506074267a4b47c1bd914a00fec0",
+    "ec_optimizations": false,
+    "mgr_sessions": false,
+    "msr": false
+  },
+  {
     "name": "squid",
     "number": 19,
     "image": "quay.io/ceph/ceph:v19.2.7@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e",
     "ec_optimizations": false,
-    "mgr_sessions": false
+    "mgr_sessions": false,
+    "msr": true
   },
   {
     "name": "tentacle",
     "number": 20,
     "image": "quay.io/ceph/ceph:v20.2.4@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9",
     "ec_optimizations": true,
-    "mgr_sessions": true
+    "mgr_sessions": true,
+    "msr": true
   },
   {
     "name": "umbrella",
     "number": 21,
     "image": "quay.io/ceph/ceph:v21.2.1@sha256:b50269589f61b5c4ffa23d98b861b1584a1c300d1874599dd408b5f2a96d7244",
     "ec_optimizations": true,
-    "mgr_sessions": true
+    "mgr_sessions": true,
+    "msr": true
   }
 ]

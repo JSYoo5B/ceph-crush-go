@@ -28,10 +28,7 @@ func TestLiveCRUSH(t *testing.T) {
 	n.ceph("osd", "crush", "rule", "create-replicated", "rep-hdd-osd", "default", "osd", "hdd")
 	n.ceph("osd", "erasure-code-profile", "set", "ec21", "k=2", "m=1", "crush-failure-domain=host")
 	n.ceph("osd", "crush", "rule", "create-erasure", "ec21", "ec21")
-	n.ceph("osd", "set-require-min-compat-client", "squid", "--yes-i-really-mean-it")
-	n.ceph("osd", "erasure-code-profile", "set", "msr42", "k=4", "m=2",
-		"crush-failure-domain=host", "crush-num-failure-domains=3", "crush-osds-per-failure-domain=2")
-	n.ceph("osd", "crush", "rule", "create-erasure", "msr42", "msr42")
+	n.prepareRules()
 	n.compareCRUSH("rules")
 
 	n.ceph("osd", "crush", "reweight", "osd.1", "0.7")

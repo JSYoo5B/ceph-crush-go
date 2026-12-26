@@ -57,7 +57,7 @@ checks. All of these checks must pass before merge.
 For product changes, run the affected comparisons for each supported pin
 before merge. Documentation-only edits are exempt from native comparisons.
 The [native workflow](.github/workflows/native.yml) runs them for every
-supported release when code changes, and once a week. Each version has its own
+pinned release when code changes, and once a week. Each version has its own
 jobs: `tools` records new vectors with the stock tools and replays them, and
 the others compare live clusters. The run summary lists skipped tests, which
 leave coverage open.
@@ -66,7 +66,7 @@ Start it by hand to choose versions. A version that is not pinned uses the
 official tag, for example to try a patch version before pinning it:
 
 ```sh
-gh workflow run native.yml -f versions='squid 20.2.6'
+gh workflow run native.yml -f versions='reef squid 20.2.6'
 ```
 
 Compatibility evidence comes only from the official `quay.io/ceph/ceph` images,

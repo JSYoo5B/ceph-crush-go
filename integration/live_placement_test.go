@@ -45,15 +45,12 @@ func TestLivePlacement(t *testing.T) {
 	n := nativeCluster(t, ctx, liveLayout)
 
 	n.ceph("config", "set", "mon", "mon_osd_report_timeout", "3600")
-	n.ceph("osd", "set-require-min-compat-client", "squid", "--yes-i-really-mean-it")
+	n.prepareRules()
 	n.ceph("osd", "crush", "rule", "create-replicated", "rep-host", "default", "host")
 	n.ceph("osd", "crush", "rule", "create-replicated", "rep-rack", "default", "rack")
 	n.ceph("osd", "crush", "rule", "create-replicated", "rep-ssd", "default", "host", "ssd")
 	n.ceph("osd", "erasure-code-profile", "set", "ec21", "k=2", "m=1", "crush-failure-domain=host")
-	n.ceph("osd", "erasure-code-profile", "set", "msr42", "k=4", "m=2",
-		"crush-failure-domain=host", "crush-num-failure-domains=3", "crush-osds-per-failure-domain=2")
 	n.ceph("osd", "crush", "rule", "create-erasure", "ec21", "ec21")
-	n.ceph("osd", "crush", "rule", "create-erasure", "msr42", "msr42")
 	ecopt := n.release.ECOptimizations
 	if ecopt {
 		// Data chunks on shards 1 and 2 make shard 2 the non-primary one. Releases
@@ -61,6 +58,9 @@ func TestLivePlacement(t *testing.T) {
 		n.ceph("osd", "erasure-code-profile", "set", "ec21map", "k=2", "m=1", "mapping=_DD", "crush-failure-domain=host")
 	}
 	for _, p := range livePools {
+		if p[0] == "msr" && !n.release.MSR {
+			continue
+		}
 		if (p[0] == "ecopt" || p[0] == "ecmap") && !ecopt {
 			continue
 		}
