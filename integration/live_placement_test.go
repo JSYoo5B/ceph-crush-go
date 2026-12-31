@@ -276,7 +276,7 @@ func compareDecoded(t *testing.T, sections map[string][]byte) {
 	if err := json.Unmarshal(sections["osd"], &dump); err != nil {
 		t.Fatal(err)
 	}
-	compareDump(t, id.Epoch, s, dump)
+	compareDump(t, id.Epoch, s, dump, bin)
 	comparePGDump(t, s.Placement(), sections["pgs"])
 	for _, id := range s.PoolIDs() {
 		if p, _ := s.Pool(id); p.DataShards.Stored {

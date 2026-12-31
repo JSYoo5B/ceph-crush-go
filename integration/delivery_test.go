@@ -268,7 +268,7 @@ func (f *follower) compareStock(t *testing.T, s *osdmap.Snapshot, stock map[stri
 	if !reflect.DeepEqual(s, full) {
 		t.Error("the snapshot differs from the stock full map")
 	}
-	compareDump(t, epoch, s, dump)
+	compareDump(t, epoch, s, dump, raw)
 	if len(s.PoolIDs()) > 0 {
 		comparePGDump(t, s.Placement(), section("pgs"))
 		comparePrimaries(t, s, dump, section("pgs"))

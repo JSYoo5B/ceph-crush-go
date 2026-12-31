@@ -34,6 +34,9 @@ shard addressed through the acting primary.
 For an object request, `Cluster.ObjectToPGWithHash` returns both the PG and
 the full 32-bit hash. The PG seed alone cannot recover that hash.
 
+Each named snapshot in `pool.Snaps` includes its ID, name and UTC creation
+time (`CreatedAt`). Use `CreatedAt.Unix()` if you need whole seconds.
+
 ## Follow map changes
 
 `Apply` takes the incremental for the next epoch and returns a new snapshot.

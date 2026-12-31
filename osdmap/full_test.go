@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
 	"github.com/JSYoo5B/ceph-crush-go/placement"
@@ -18,7 +19,10 @@ func TestDecodeFull(t *testing.T) {
 	pg := placement.PG{Pool: 1, Seed: 3}
 	p := replicated(8)
 	p.flags |= 1 << 40
-	p.snapSeq, p.snaps = 7, map[uint64]string{3: "a", 7: "b"}
+	p.snapSeq, p.snaps = 7, map[uint64][]byte{
+		3: snapRecord(3, 0, 0, "a"),
+		7: snapRecord(7, 0xffffffff, 999_999_999, "b"),
+	}
 	p.profile = "ec"
 	in.pools[1] = p.encode()
 	in.flags |= 1 << 30
@@ -50,7 +54,10 @@ func TestDecodeFull(t *testing.T) {
 		PGNumPending: 7, StripeWidth: 8192, ErasureCodeProfile: "ec",
 		TierOf: NoPool, ReadTier: 21, WriteTier: 22,
 		LastForceResend: 103, LastForceResendPreNautilus: 102, LastForceResendPreLuminous: 101,
-		SnapSeq: 7, Snaps: []PoolSnap{{3, "a"}, {7, "b"}},
+		SnapSeq: 7, Snaps: []PoolSnap{
+			{ID: 3, Name: "a", CreatedAt: time.Unix(0, 0).UTC()},
+			{ID: 7, Name: "b", CreatedAt: time.Unix(0xffffffff, 999_999_999).UTC()},
+		},
 	}
 	if !ok || !reflect.DeepEqual(got, want) {
 		t.Errorf("pool\n got %+v\nwant %+v", got, want)
@@ -488,7 +495,7 @@ func TestResultsAreCopies(t *testing.T) {
 	in.profiles = map[string]map[string]string{"ec": {"k": "2"}}
 	p := poolInput{typ: 3, size: 4, pgs: 8, flags: uint64(PoolECOptimizations), nonPrimary: []byte{2, 0},
 		version: 33, shards: []byte{1, 0, 0, 0, 0, 0, 0},
-		snapSeq: 1, snaps: map[uint64]string{1: "s"}}
+		snapSeq: 1, snaps: map[uint64][]byte{1: snapRecord(1, 0, 0, "s")}}
 	in.pools[1] = p.encode()
 	s := mustDecode(t, in)
 	pool, _ := s.Pool(1)

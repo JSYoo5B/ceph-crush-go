@@ -2,7 +2,9 @@ package integration
 
 import (
 	"archive/tar"
+	"bytes"
 	"compress/gzip"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -16,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
 	"github.com/JSYoo5B/ceph-crush-go/integration/convert"
@@ -138,7 +141,7 @@ func checkRecordedMaps(t *testing.T, recorded map[uint32]*recordedMap) {
 			t.Fatalf("epoch %d: %v", epoch, err)
 		}
 		decoded++
-		compareDump(t, epoch, full, d)
+		compareDump(t, epoch, full, d, m.full)
 		if len(m.pgs) > 0 {
 			comparePGDump(t, full.Placement(), m.pgs)
 		} else if len(full.PoolIDs()) > 0 {
@@ -245,8 +248,9 @@ type stockDump struct {
 		ResendLuminous dumpEpoch `json:"last_force_op_resend_preluminous"`
 		SnapSeq        uint64    `json:"snap_seq"`
 		Snaps          []struct {
-			ID   uint64 `json:"snapid"`
-			Name string `json:"name"`
+			ID    uint64 `json:"snapid"`
+			Name  string `json:"name"`
+			Stamp string `json:"stamp"`
 		} `json:"pool_snaps"`
 		NonPrimary   string `json:"nonprimary_shards"`
 		DataShards   uint8  `json:"ec_data_shard_count"`
@@ -277,7 +281,7 @@ func (e *dumpEpoch) UnmarshalJSON(b []byte) error {
 	return err
 }
 
-func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump) {
+func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump, raw []byte) {
 	t.Helper()
 	check := func(what string, got, want any) {
 		t.Helper()
@@ -309,7 +313,11 @@ func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump) {
 			HashPSPool: p.Flags&uint64(osdmap.PoolHashPSPool) != 0, ECOptimizations: p.Flags&uint64(osdmap.PoolECOptimizations) != 0,
 		}
 		for _, sn := range p.Snaps {
-			want.Snaps = append(want.Snaps, osdmap.PoolSnap{ID: sn.ID, Name: sn.Name})
+			stamp, err := time.Parse("2006-01-02T15:04:05.000000-0700", sn.Stamp)
+			if err != nil {
+				t.Fatalf("epoch %d pool %d snapshot %d: %v", epoch, id, sn.ID, err)
+			}
+			want.Snaps = append(want.Snaps, osdmap.PoolSnap{ID: sn.ID, Name: sn.Name, CreatedAt: stamp.UTC()})
 		}
 		if p.NonPrimary != "" {
 			shards, err := convert.ShardSet(p.NonPrimary)
@@ -328,9 +336,21 @@ func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump) {
 			want.ShardMapping = profileMapping(d.Profiles[p.Profile]["mapping"])
 		}
 		got, _ := s.Pool(id)
-		check(fmt.Sprintf("pool %d", id), got, want)
 		byName, _ := s.PoolByName(p.Name)
-		check("pool "+p.Name, byName, want)
+		check("pool "+p.Name, byName, got)
+		for i, sn := range got.Snaps {
+			// Stock JSON truncates to microseconds. Check all nine digits
+			// against the binary record before comparing the dump.
+			record := binary.LittleEndian.AppendUint64(nil, sn.ID)
+			record = binary.LittleEndian.AppendUint32(record, uint32(sn.CreatedAt.Unix()))
+			record = binary.LittleEndian.AppendUint32(record, uint32(sn.CreatedAt.Nanosecond()))
+			record = binary.LittleEndian.AppendUint32(record, uint32(len(sn.Name)))
+			if !bytes.Contains(raw, append(record, sn.Name...)) {
+				t.Errorf("epoch %d pool %d: snapshot %+v absent from stock map", epoch, id, sn)
+			}
+			got.Snaps[i].CreatedAt = sn.CreatedAt.Truncate(time.Microsecond)
+		}
+		check(fmt.Sprintf("pool %d", id), got, want)
 	}
 
 	existing := map[placement.OSD]bool{}

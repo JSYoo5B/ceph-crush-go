@@ -2,6 +2,7 @@ package osdmap
 
 import (
 	"slices"
+	"time"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
 	"github.com/JSYoo5B/ceph-crush-go/placement"
@@ -77,6 +78,9 @@ type ShardCount struct {
 type PoolSnap struct {
 	ID   uint64
 	Name string
+	// CreatedAt is the creation time in UTC with the nanosecond precision
+	// stored in the map.
+	CreatedAt time.Time
 }
 
 func (p Pool) clone() Pool {
@@ -186,6 +190,11 @@ func (r *reader) shardCount() ShardCount {
 func (r *reader) poolSnap() PoolSnap {
 	id := r.u64()
 	_, s := r.section("pool snapshot", 2)
-	s.bytes(8 + 8) // ID again and creation time
-	return PoolSnap{ID: id, Name: s.text()}
+	s.u64() // repeated ID, the map key identifies the snapshot
+	sec, nsec := s.u32(), s.u32()
+	// time.Unix would silently carry an invalid fraction into the seconds.
+	if nsec >= 1_000_000_000 {
+		s.fail(corrupt(s.field, "invalid nanoseconds %d", nsec))
+	}
+	return PoolSnap{ID: id, Name: s.text(), CreatedAt: time.Unix(int64(sec), int64(nsec)).UTC()}
 }

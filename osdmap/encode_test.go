@@ -101,7 +101,7 @@ type poolInput struct {
 	pgs         uint32
 	flags       uint64
 	snapSeq     uint64
-	snaps       map[uint64]string
+	snaps       map[uint64][]byte
 	removed     int    // removed snapshot intervals
 	stretch     bool   // carry stretch peering settings
 	nonPrimary  []byte // encoded shard bits, two zero words when nil
@@ -116,6 +116,10 @@ func replicated(pgs uint32) poolInput {
 	return poolInput{typ: 1, size: 3, pgs: pgs, flags: uint64(PoolHashPSPool)}
 }
 
+func snapRecord(id uint64, sec, nsec uint32, name string) []byte {
+	return (&encoder{}).put(id, sec, nsec).str(name).b
+}
+
 func (p poolInput) encode() []byte {
 	version := p.version
 	if version == 0 {
@@ -128,8 +132,8 @@ func (p poolInput) encode() []byte {
 	var e encoder
 	e.put(p.typ, p.size, rule, uint8(2), p.pgs, p.pgs, uint32(0), uint32(0))
 	e.put(uint32(5), p.snapSeq, uint32(4))
-	putMap(&e, p.snaps, func(id uint64) { e.put(id) }, func(name string) {
-		e.put(section(2, 2, (&encoder{}).put(uint64(1), uint64(0)).str(name).b))
+	putMap(&e, p.snaps, func(id uint64) { e.put(id) }, func(record []byte) {
+		e.put(section(2, 2, record))
 	})
 	e.put(uint32(p.removed), make([]uint64, 2*p.removed))
 	e.put(uint64(0), p.flags, uint32(0), uint8(2), uint64(11), uint64(12))

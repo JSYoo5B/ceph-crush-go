@@ -7,10 +7,72 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/JSYoo5B/ceph-crush-go/crush"
 	"github.com/JSYoo5B/ceph-crush-go/placement"
 )
+
+func TestPoolSnapshotUpdates(t *testing.T) {
+	first := PoolSnap{ID: 1, Name: "first", CreatedAt: time.Unix(100, 123456789).UTC()}
+	second := PoolSnap{ID: 2, Name: "second", CreatedAt: time.Unix(101, 1).UTC()}
+	p := replicated(8)
+	p.snapSeq = 1
+	p.snaps = map[uint64][]byte{1: snapRecord(1, 100, 123456789, "first")}
+	in := newFull()
+	in.pools[1] = p.encode()
+	original := mustDecode(t, in)
+
+	apply := func(s *Snapshot, epoch uint32) *Snapshot {
+		t.Helper()
+		update := newInc(epoch)
+		update.pools = map[int64][]byte{1: p.encode()}
+		next, err := s.Apply(update.encode(), at(epoch))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return next
+	}
+	p.snapSeq = 2
+	p.snaps[2] = snapRecord(2, 101, 1, "second")
+	both := apply(original, 11)
+	delete(p.snaps, 1)
+	remaining := apply(both, 12)
+
+	returned, _ := both.Pool(1)
+	clear(returned.Snaps)
+	for s, want := range map[*Snapshot][]PoolSnap{
+		original: {first}, both: {first, second}, remaining: {second},
+	} {
+		got, ok := s.PoolByName("one")
+		if !ok || !slices.Equal(got.Snaps, want) {
+			t.Errorf("epoch %d: snapshots %v, want %v", s.Identity().Epoch, got.Snaps, want)
+		}
+	}
+}
+
+func TestMalformedPoolSnapshot(t *testing.T) {
+	base := mustDecode(t, newFull())
+	record := snapRecord(1, 123, 456, "first")
+	for name, data := range map[string][]byte{
+		"seconds":          record[:11],
+		"nanoseconds":      record[:15],
+		"name":             record[:len(record)-1],
+		"invalid fraction": snapRecord(1, 123, 1_000_000_000, "first"),
+	} {
+		p := replicated(8)
+		p.snapSeq, p.snaps = 1, map[uint64][]byte{1: data}
+		full, update := newFull(), newInc(11)
+		full.pools[1] = p.encode()
+		update.pools = map[int64][]byte{1: full.pools[1]}
+		if got, err := Decode(full.encode(), full.id); got != nil || !errors.Is(err, ErrCorrupt) {
+			t.Errorf("%s: Decode got %v, %v", name, got, err)
+		}
+		if got, err := base.Apply(update.encode(), update.id); got != nil || !errors.Is(err, ErrCorrupt) {
+			t.Errorf("%s: Apply got %v, %v", name, got, err)
+		}
+	}
+}
 
 func TestApplyEpochOrder(t *testing.T) {
 	s := mustDecode(t, newFull())

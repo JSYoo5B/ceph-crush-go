@@ -46,7 +46,7 @@ func fuzzFull() fullInput {
 	pg := placement.PG{Pool: 1, Seed: 3}
 	in := newFull()
 	p := poolInput{typ: 3, size: 4, pgs: 8, flags: uint64(PoolECOptimizations), nonPrimary: []byte{2, 0},
-		snapSeq: 1, snaps: map[uint64]string{1: "s"}, stretch: true}
+		snapSeq: 1, snaps: map[uint64][]byte{1: snapRecord(1, 0, 0, "s")}, stretch: true}
 	in.pools[1] = p.encode()
 	in.addrs[1] = addrList(rawAddr(2, 8, inet6([16]byte{0: 0xfe, 15: 1}, 1, 3)))
 	in.affinity = []uint32{0, 1, 2, 3}

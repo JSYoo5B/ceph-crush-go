@@ -95,6 +95,10 @@ placement and request metadata always come from the same epoch.
 | Addressing requests | OSD client addresses and state bits; cluster and pool flags; required release; pool names, minimum size, stripe width, tiers, snapshots, pending merges and forced resend epochs; EC shard mapping and counts; erasure code profiles |
 | Not exposed | Heartbeat and cluster addresses, OSD history and UUIDs, quotas, cache tuning and application tags serve daemons or administration. A blocklisted client learns its state from the OSD's reply. |
 
+Named pool snapshots retain the creation time stored in the map, including
+nanoseconds. A fractional part outside 0 through 999,999,999 is corrupt.
+The stock JSON dump prints only microseconds.
+
 The [examples](osdmap/example_test.go) show both uses and run with the tests.
 `Example_compareEpochs` compares two stored maps without a client.
 `ExampleSnapshot_Apply` keeps the current snapshot until an update succeeds
@@ -249,5 +253,5 @@ from the pinned LGPL-2.1 sources (some headers also permit LGPL-3.0),
 including `src/crush/{crush.h,mapper.c,hash.c,builder.c,crush_ln_table.h,CrushWrapper.cc}`,
 `src/common/ceph_hash.cc`, `src/osd/{OSDMap.cc,OSDMap.h,osd_types.cc,osd_types.h}`
 and `src/osdc/Objecter.cc`. Binary layouts were also determined from
-`src/include/{encoding,denc}.h`, `src/common/bitset_set.h` and
+`src/include/{encoding,denc,utime}.h`, `src/common/bitset_set.h` and
 `src/msg/msg_types.{h,cc}`.
