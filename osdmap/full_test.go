@@ -320,6 +320,59 @@ func TestPoolVersions(t *testing.T) {
 	}
 }
 
+func TestClientPool(t *testing.T) {
+	in := newFull()
+	p := poolInput{version: 14, typ: 3, size: 3, pgs: 8, flags: uint64(PoolHashPSPool), profile: "ec21"}
+	in.pools[1] = p.encode()
+	s := mustDecode(t, in)
+	got, _ := s.Pool(1)
+	if !got.MissingMergeAndResend || !got.HashPSPool || got.MinSize != 2 || got.StripeWidth != 8192 || got.ErasureCodeProfile != "ec21" ||
+		got.PGNumPending != 8 || got.LastForceResend != 0 || got.LastForceResendPreNautilus != 0 || got.LastForceResendPreLuminous != 0 {
+		t.Fatalf("client pool: %+v", got)
+	}
+
+	// An update can arrive over a different session. Keep the indication
+	// on the individual pool and replace it with the new pool record.
+	update := newInc(11)
+	update.pools = map[int64][]byte{1: replicated(8).encode(), 2: in.pools[1]}
+	next, err := s.Apply(update.encode(), update.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	modern, _ := next.Pool(1)
+	client, _ := next.Pool(2)
+	if modern.MissingMergeAndResend || modern.LastForceResend != 103 || modern.PGNumPending != 7 ||
+		!client.MissingMergeAndResend || client.LastForceResend != 0 || client.PGNumPending != 8 {
+		t.Errorf("updated pools: %+v, %+v", modern, client)
+	}
+}
+
+func TestClientPoolRefusals(t *testing.T) {
+	base := mustDecode(t, newFull())
+	p := poolInput{version: 14, typ: 3, size: 3, pgs: 8, profile: "ec21"}
+	raw := p.encode()
+	p.flags = uint64(PoolECOptimizations)
+	for name, tc := range map[string]struct {
+		data []byte
+		want error
+	}{
+		"optimized EC":      {p.encode(), crush.ErrUnsupported},
+		"truncated profile": {section(14, 5, raw[sectionHeader:len(raw)-1]), ErrCorrupt},
+		"earlier pool":      {section(13, 5, raw[sectionHeader:]), crush.ErrUnsupported},
+		"later pool":        {section(15, 5, raw[sectionHeader:]), crush.ErrUnsupported},
+	} {
+		full, update := newFull(), newInc(11)
+		full.pools[1] = tc.data
+		update.pools = map[int64][]byte{1: tc.data}
+		if got, err := Decode(full.encode(), full.id); got != nil || !errors.Is(err, tc.want) {
+			t.Errorf("%s: Decode got %v, %v", name, got, err)
+		}
+		if got, err := base.Apply(update.encode(), update.id); got != nil || !errors.Is(err, tc.want) {
+			t.Errorf("%s: Apply got %v, %v", name, got, err)
+		}
+	}
+}
+
 func TestNonPrimaryShards(t *testing.T) {
 	in := newFull()
 	p := poolInput{typ: 3, size: 70, pgs: 8, flags: uint64(PoolECOptimizations)}

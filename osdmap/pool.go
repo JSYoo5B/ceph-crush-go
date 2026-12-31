@@ -37,8 +37,12 @@ type Pool struct {
 	Name    string
 	Flags   PoolFlags
 	MinSize uint8
+	// MissingMergeAndResend reports that the pool encoding omitted the
+	// pending PG count and all three resend epochs. In that case Ceph
+	// defaults PGNumPending to PGNum and the resend epochs to zero.
+	MissingMergeAndResend bool
 	// PGNumPending is the PG count after a merge that is being prepared. It
-	// equals PGNum otherwise.
+	// equals PGNum otherwise or when MissingMergeAndResend is true.
 	PGNumPending uint32
 	// StripeWidth is the data size of one erasure-coded stripe in bytes.
 	StripeWidth uint32
@@ -90,18 +94,19 @@ func (p Pool) clone() Pool {
 	return p
 }
 
-// The pinned releases write pool versions 29 to 33 for clients that
-// understand Nautilus or later. Version 5 is the oldest reader they permit.
+// A MON sends version 14 to clients with PGPOOL3 and OSDENC but without
+// OSD_POOLRESEND. The other supported encodings start at version 29.
 const (
-	poolVersion       = 33
-	oldestPoolVersion = 29
+	clientPoolVersion      = 14
+	firstModernPoolVersion = 29
+	poolVersion            = 33
 )
 
 // poolBody reads one pool. The ID is the key of the enclosing map.
 func (r *reader) poolBody() Pool {
 	// Check the version before the length, which the oldest encodings lack. A
 	// monitor sends those to a session that did not negotiate newer features.
-	if len(r.b) > 0 && r.b[0] < oldestPoolVersion {
+	if len(r.b) > 0 && r.b[0] != clientPoolVersion && r.b[0] < firstModernPoolVersion {
 		r.fail(unsupported("pool", "encoding version %d", r.b[0]))
 	}
 	version, s := r.section("pool", poolVersion)
@@ -133,6 +138,34 @@ func (r *reader) poolBody() Pool {
 	p.StripeWidth = s.u32()
 	s.bytes(32) // cache tier targets and ages
 	p.ErasureCodeProfile = s.text()
+	if version == clientPoolVersion {
+		p.MissingMergeAndResend = true
+		p.PGNumPending = p.PGNum
+	} else {
+		s.poolTail(version, &p)
+	}
+
+	// A pool from before the snapshot mode was recorded has neither flag.
+	const snapModes = PoolSelfManagedSnap | PoolPoolSnaps
+	if p.SnapSeq > 0 && p.Flags&snapModes == 0 {
+		if removed > 0 {
+			p.Flags |= PoolSelfManagedSnap
+		} else {
+			p.Flags |= PoolPoolSnaps
+		}
+	}
+	p.HashPSPool = p.Flags&PoolHashPSPool != 0
+	p.ECOptimizations = p.Flags&PoolECOptimizations != 0
+	// Optimized EC can exclude shards from primary selection. A v14
+	// pool carries the flag but cannot say which shards are excluded.
+	if version == clientPoolVersion && p.ECOptimizations {
+		s.fail(unsupported("pool", "version 14 lacks non-primary shards for optimized EC"))
+	}
+	return p
+}
+
+// poolTail reads the fields after the profile in versions 29 and later.
+func (s *reader) poolTail(version uint8, p *Pool) {
 	p.LastForceResendPreLuminous = s.u32()
 	s.bytes(4 + 8 + 4 + 4 + 1 + 1 + 4 + 4) // promotion and hit set settings
 	s.skipSection()                        // options
@@ -165,19 +198,6 @@ func (r *reader) poolBody() Pool {
 		p.ShardMapping = readList(s, 1, func(s *reader) placement.Shard { return placement.Shard(int8(s.u8())) })
 		p.DataShards, p.CodingShards = s.shardCount(), s.shardCount()
 	}
-
-	// A pool from before the snapshot mode was recorded has neither flag.
-	const snapModes = PoolSelfManagedSnap | PoolPoolSnaps
-	if p.SnapSeq > 0 && p.Flags&snapModes == 0 {
-		if removed > 0 {
-			p.Flags |= PoolSelfManagedSnap
-		} else {
-			p.Flags |= PoolPoolSnaps
-		}
-	}
-	p.HashPSPool = p.Flags&PoolHashPSPool != 0
-	p.ECOptimizations = p.Flags&PoolECOptimizations != 0
-	return p
 }
 
 func (r *reader) shardCount() ShardCount {

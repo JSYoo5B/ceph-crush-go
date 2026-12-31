@@ -10,7 +10,8 @@
 // OSDs and shard of an object. Pool, OSD and Flags return the stored values
 // that a client needs to address a request. Selecting an address or read
 // target, choosing the current snapshot, fetching missing epochs and
-// resending requests belong to the caller.
+// resending requests belong to the caller. Check Pool.MissingMergeAndResend
+// before using the pending PG count or resend epochs from a client map.
 //
 // # Checks
 //

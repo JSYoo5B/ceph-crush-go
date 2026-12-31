@@ -63,6 +63,11 @@ func fuzzFull() fullInput {
 func FuzzDecode(f *testing.F) {
 	f.Add(newFull().encode())
 	f.Add(fuzzFull().encode())
+	client := newFull()
+	p := replicated(8)
+	p.version = 14
+	client.pools[1] = p.encode()
+	f.Add(client.encode())
 	f.Fuzz(func(t *testing.T, data []byte) {
 		data = slices.Clone(data)
 		reseal(data)
@@ -93,6 +98,10 @@ func FuzzApply(f *testing.F) {
 	in.upmap = map[placement.PG][]placement.OSD{pg: {1}}
 	in.oldUpmapItems = []placement.PG{pg}
 	in.upmapPrimaries = map[placement.PG]placement.OSD{pg: 0}
+	f.Add(in.encode())
+	p := replicated(8)
+	p.version = 14
+	in.pools[3] = p.encode()
 	f.Add(in.encode())
 	full := newFull()
 	full.id = at(11)

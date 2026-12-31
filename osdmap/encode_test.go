@@ -144,6 +144,9 @@ func (p poolInput) encode() []byte {
 	e.put(uint32(8192))
 	e.put([2]uint64{}, [4]uint32{})
 	e.str(p.profile)
+	if version == 14 {
+		return section(version, 5, e.b)
+	}
 	e.put(uint32(101))
 	e.put(uint32(1), uint64(2), uint32(3), uint32(4), uint8(1), uint8(1), uint32(5), uint32(6))
 	e.put(section(2, 1, (&encoder{}).put(uint32(0)).b))
