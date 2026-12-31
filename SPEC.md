@@ -77,12 +77,12 @@ placement and request metadata always come from the same epoch.
 - Ceph separates client data from OSD-only data in both encodings. The
   library decodes the client data. From the OSD-only data it reads the
   required OSD release, which determines some cluster flags.
-- Supported encodings are those that the pinned releases write for clients
-  with Nautilus or later features: envelope 8, full map client data 9 and 10,
-  incremental client data 8 and 9, OSD data 9 to 12 and pools 29 to 33.
-  Older encodings are refused. A monitor chooses the encoding from the
-  features its peer negotiated, so a client must advertise those that select
-  these versions. Fields appended by a newer version that remains
+- The supported layouts are envelope 8, full map client data 9 and 10,
+  incremental client data 8 and 9, OSD data 9 to 12 and pools 14 or 29
+  to 33. A MON chooses the encoding from the features its peer negotiated.
+  [Pool version 14](#delivery-through-ceph-msgr-go) lacks some request
+  metadata and cannot represent optimized EC placement.
+  Fields appended by a newer version that remains
   readable are ignored in OSDMap structures and refused after a CRUSH map,
   where they could change placement.
 - Element counts are checked against the remaining input before allocation.
@@ -193,7 +193,7 @@ can be supported. See [Checking compatibility](CONTRIBUTING.md#checking-compatib
 ### Quincy compatibility
 
 Quincy writes full map client section 9, incremental client section 8 and
-pool versions 29 or 30 with the features described above. It supports
+pool versions 29 or 30 with Nautilus features and OSD_POOLRESEND. It supports
 `pg_upmap` and `pg_upmap_items`. Primary upmaps first appear in Reef.
 The pinned Quincy and Reef sources agree on classic CRUSH selection,
 pool encoding and object hashing.
@@ -207,15 +207,14 @@ comparison requires every seed of every pool exactly once.
 
 Live comparisons against the pinned official image covered MON-built
 CRUSH rules, placement with overrides, recovery and PG splits. Each PG
-report matched the map of its reported epoch. Quincy upgrades and
-[map delivery](#delivery-through-ceph-msgr-go) remain unverified.
+report matched the map of its reported epoch. Quincy upgrades remain unverified.
 
 ### Reef compatibility
 
 The [reference sources](#reference-sources) show that Reef writes full
 client sections 9 or 10, incremental client sections 8 or 9 and pool
-versions 29 or 30 for the feature set above. Reef dumps omit both MSR
-tunables. Only classic rules are available.
+versions 29 or 30 with Nautilus features and OSD_POOLRESEND. Reef dumps
+omit both MSR tunables. Only classic rules are available.
 
 Classic placement and binary CRUSH decoding were verified against
 `crushtool` in the [pinned official image](integration/releases.json).
@@ -259,15 +258,30 @@ a pre-Squid cluster, downgrades and stretch mode remain unverified.
 
 ### Delivery through ceph-msgr-go
 
-The [pinned ceph-msgr-go](integration/go.mod) requires at least Reef for
-client sessions and Tentacle for MGR sessions. Neither path delivers
-Quincy maps. Callers must supply maps from another source.
+The [pinned ceph-msgr-go](integration/go.mod) negotiates PGPOOL3 and
+OSDENC without OSD_POOLRESEND on client sessions to the MON. The MON
+then sends pool version 14. It preserves the placement flags, minimum
+size, stripe width, EC profile name and named snapshots. As in Ceph,
+the pending PG count defaults to the current count and all three resend
+epochs default to zero. `Pool.MissingMergeAndResend` distinguishes these
+defaults from stored values.
 
-Maps that ceph-msgr-go delivers over a MGR session were passed to the decoder
-unchanged and matched stock on Tentacle and Umbrella. MGR delivery remains
-unverified on Reef and Squid. Client sessions from Reef through Umbrella
-receive an older pool encoding without the flags needed for placement.
-The decoder refuses these maps.
+Version 14 omits the shard mapping, shard counts and set of shards
+excluded from primary selection. If a pool has EC optimizations enabled,
+`Decode` and `Apply` refuse that encoding with `crush.ErrUnsupported`.
+Use a map with pool version 32 or later for optimized EC placement.
+
+[Client delivery](integration/delivery_test.go) was verified against
+the MON dump and `osdmaptool` on all five pins for replicated and ordinary
+EC pools. The comparisons cover the available pool and OSD state, every
+PG, primary addresses and primary shards. After an upmap and a named
+snapshot, applying the delivered updates reached the same state as a new
+client full map. This comparison covers maps requested from the MON.
+An OSD can send a different encoding.
+
+MGR sessions deliver the stored maps on Tentacle and Umbrella, including
+optimized EC placement. The pinned Messenger requires Tentacle or later
+for this role.
 
 ### Reference sources
 

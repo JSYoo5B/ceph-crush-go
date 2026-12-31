@@ -6,8 +6,7 @@
     "ec_optimizations": false,
     "mgr_sessions": false,
     "msr": false,
-    "primary_upmaps": false,
-    "client_sessions": false
+    "primary_upmaps": false
   },
   {
     "name": "reef",
@@ -16,8 +15,7 @@
     "ec_optimizations": false,
     "mgr_sessions": false,
     "msr": false,
-    "primary_upmaps": true,
-    "client_sessions": true
+    "primary_upmaps": true
   },
   {
     "name": "squid",
@@ -26,8 +24,7 @@
     "ec_optimizations": false,
     "mgr_sessions": false,
     "msr": true,
-    "primary_upmaps": true,
-    "client_sessions": true
+    "primary_upmaps": true
   },
   {
     "name": "tentacle",
@@ -36,8 +33,7 @@
     "ec_optimizations": true,
     "mgr_sessions": true,
     "msr": true,
-    "primary_upmaps": true,
-    "client_sessions": true
+    "primary_upmaps": true
   },
   {
     "name": "umbrella",
@@ -46,7 +42,6 @@
     "ec_optimizations": true,
     "mgr_sessions": true,
     "msr": true,
-    "primary_upmaps": true,
-    "client_sessions": true
+    "primary_upmaps": true
   }
 ]

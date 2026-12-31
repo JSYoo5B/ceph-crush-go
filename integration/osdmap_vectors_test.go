@@ -221,6 +221,9 @@ func parseFSID(t *testing.T, s string) osdmap.FSID {
 // stockDump lists the request metadata of an osdmaptool JSON dump. The
 // placement fields are read by package convert.
 type stockDump struct {
+	clientPools bool // compare with version 14 pools delivered by the MON
+
+	Epoch    uint32                       `json:"epoch"`
 	FSID     string                       `json:"fsid"`
 	Flags    uint32                       `json:"flags_num"`
 	Release  string                       `json:"require_osd_release"`
@@ -307,6 +310,11 @@ func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump, ra
 			LastForceResend: uint32(p.Resend), LastForceResendPreNautilus: uint32(p.ResendNautilus),
 			LastForceResendPreLuminous: uint32(p.ResendLuminous), SnapSeq: p.SnapSeq,
 		}
+		if d.clientPools {
+			want.MissingMergeAndResend = true
+			want.PGNumPending = p.PGNum
+			want.LastForceResend, want.LastForceResendPreNautilus, want.LastForceResendPreLuminous = 0, 0, 0
+		}
 		want.Pool = placement.Pool{
 			ID: id, Type: placement.PoolType(p.Type), Size: p.Size, Rule: crush.RuleID(p.Rule), PGNum: p.PGNum, PGPNum: p.PGPNum,
 			ObjectHash: placement.StringHash(p.ObjectHash),
@@ -330,8 +338,10 @@ func compareDump(t *testing.T, epoch uint32, s *osdmap.Snapshot, d stockDump, ra
 		// omits the shard mapping. Umbrella stores the one of the profile
 		// when it sets the split_reads flag. An existing pool has neither
 		// after the upgrade until its EC optimizations are set again.
-		want.DataShards = osdmap.ShardCount{N: p.DataShards, Stored: p.DataShards != 0}
-		want.CodingShards = osdmap.ShardCount{N: p.CodingShards, Stored: p.CodingShards != 0}
+		if !d.clientPools {
+			want.DataShards = osdmap.ShardCount{N: p.DataShards, Stored: p.DataShards != 0}
+			want.CodingShards = osdmap.ShardCount{N: p.CodingShards, Stored: p.CodingShards != 0}
+		}
 		if want.ECOptimizations && want.Flags&osdmap.PoolSplitReads != 0 {
 			want.ShardMapping = profileMapping(d.Profiles[p.Profile]["mapping"])
 		}

@@ -31,8 +31,6 @@ type cephRelease struct {
 	Image string `json:"image"`
 	// PrimaryUpmaps enables the pg-upmap-primary MON command.
 	PrimaryUpmaps bool `json:"primary_upmaps"`
-	// ClientSessions tells whether the pinned ceph-msgr-go admits clients.
-	ClientSessions bool `json:"client_sessions"`
 	// MSR enables multi-step retry rules and their pools.
 	MSR bool `json:"msr"`
 	// ECOptimizations tells whether pools accept allow_ec_optimizations.

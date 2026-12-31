@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/JSYoo5B/ceph-crush-go v0.0.0
-	github.com/JSYoo5B/ceph-msgr-go v0.1.1-0.20261224154234-899b633c18b6
+	github.com/JSYoo5B/ceph-msgr-go v0.2.1-0.20261231101335-0626d1afd8be
 	github.com/testcontainers/testcontainers-go v0.45.0
 )
 

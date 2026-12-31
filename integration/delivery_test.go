@@ -102,13 +102,16 @@ func TestLiveMapDelivery(t *testing.T) {
 	t.Run("missing epoch", func(t *testing.T) { f.checkGapRecovery(t, options) })
 }
 
-// TestLiveClientMapDelivery checks release admission first. On admitted
-// releases the pinned client omits PGPOOL3. The MON then sends pools
-// without flags needed for placement, so the decoder must refuse the map.
+// TestLiveClientMapDelivery checks the re-encoded maps the MON sends to a
+// client. A named snapshot forces a pool update between two full maps.
 func TestLiveClientMapDelivery(t *testing.T) {
 	nativeEnabled(t)
 	n := nativeCluster(t, t.Context(), liveLayout)
+	n.ceph("osd", "set-require-min-compat-client", "luminous", "--yes-i-really-mean-it")
 	n.ceph("osd", "pool", "create", "rep", "8", "8", "replicated")
+	n.ceph("osd", "erasure-code-profile", "set", "ec21", "k=2", "m=1", "crush-failure-domain=host")
+	n.ceph("osd", "pool", "create", "ec", "8", "8", "erasure", "ec21")
+	n.waitClean()
 
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
@@ -119,40 +122,98 @@ func TestLiveClientMapDelivery(t *testing.T) {
 		Identity:    "client.mapfeed",
 		Key:         n.createKey("client.mapfeed", "mon", "allow r"),
 	})
-	if !n.release.ClientSessions {
-		if err == nil {
-			_ = c.Close()
-			t.Fatalf("client session admitted on %s, verify map delivery", n.release.Name)
-		}
-		if !errors.Is(err, cephmsgr.ErrRelease) {
-			t.Fatalf("client session: %v, want a release refusal", err)
-		}
-		t.Logf("client release refusal verified on %s, no maps delivered", n.release.Name)
-		return
-	}
 	if err != nil {
 		t.Fatalf("client session: %v", err)
 	}
 	defer func() { _ = c.Close() }()
-	batch, err := osd.RequestMaps(ctx, c, osd.MapRequest{})
-	if err != nil {
-		t.Fatalf("request the latest map: %v", err)
+	request := func(q osd.MapRequest) []delivery {
+		t.Helper()
+		batch, err := osd.RequestMaps(ctx, c, q)
+		if err != nil {
+			t.Fatalf("request %+v: %v", q, err)
+		}
+		return deliveries(batch)
 	}
-	maps := deliveries(batch)
-	if len(maps) != 1 || !maps[0].full {
-		t.Fatalf("got %d maps, want one full map", len(maps))
+	latest := func() delivery {
+		t.Helper()
+		maps := request(osd.MapRequest{})
+		if len(maps) != 1 || !maps[0].full {
+			t.Fatalf("got %d maps, want one full map", len(maps))
+		}
+		return maps[0]
 	}
-	if got, err := osdmap.Inspect(maps[0].data); err != nil || got != maps[0].id {
-		t.Fatalf("content is %v (err %v), container says %v", got, err, maps[0].id)
+	decode := func(d delivery) *osdmap.Snapshot {
+		t.Helper()
+		s, err := osdmap.Decode(d.data, d.id)
+		if err != nil {
+			t.Fatalf("client full map %v: %v", d.id, err)
+		}
+		n.compareClientMap(s, d.data)
+		return s
 	}
-	s, err := osdmap.Decode(maps[0].data, maps[0].id)
-	if err == nil {
-		t.Fatal("decoded a client map; compare its content with stock maps before relying on it")
+
+	s := decode(latest())
+	n.ceph("osd", "pg-upmap", pgName(n.poolID("rep"), 1), "0", "2", "4")
+	n.ceph("osd", "pool", "mksnap", "rep", "check")
+	want := decode(latest())
+	if want.Identity().Epoch <= s.Identity().Epoch {
+		t.Fatal("pool snapshot did not advance the epoch")
 	}
-	if s != nil || !errors.Is(err, crush.ErrUnsupported) {
-		t.Fatalf("got %v, want an unsupported encoding", err)
+	p, ok := want.PoolByName("rep")
+	if !ok || len(p.Snaps) != 1 || p.Snaps[0].Name != "check" {
+		t.Fatal("latest map lacks the new pool snapshot")
 	}
-	t.Logf("%v refused: %v", maps[0].id, err)
+	t.Logf("applying client updates from epoch %d to %d", s.Identity().Epoch, want.Identity().Epoch)
+	for s.Identity().Epoch < want.Identity().Epoch {
+		q := osd.MapRequest{IncrementalFirst: s.Identity().Epoch + 1, IncrementalLast: want.Identity().Epoch}
+		maps := request(q)
+		if len(maps) == 0 {
+			t.Fatalf("no updates for %+v", q)
+		}
+		for _, d := range maps {
+			if d.full {
+				t.Fatalf("expected an incremental, got full map %v", d.id)
+			}
+			s, err = s.Apply(d.data, d.id)
+			if err != nil {
+				t.Fatalf("client update %v: %v", d.id, err)
+			}
+		}
+	}
+	if !reflect.DeepEqual(s, want) {
+		t.Errorf("client updates differ from full map %v", want.Identity())
+	}
+
+	if n.release.ECOptimizations {
+		n.ceph("osd", "pool", "set", "ec", "allow_ec_optimizations", "true")
+		d := latest()
+		if got, err := osdmap.Decode(d.data, d.id); got != nil || !errors.Is(err, crush.ErrUnsupported) {
+			t.Fatalf("optimized EC without non-primary shards: got %v, %v", got, err)
+		}
+	}
+}
+
+// compareClientMap checks the client view against the stored map of the
+// same epoch. The MON chooses the pool encoding per session.
+func (n *native) compareClientMap(s *osdmap.Snapshot, raw []byte) {
+	t := n.t
+	t.Helper()
+	epoch := s.Identity().Epoch
+	var dump stockDump
+	if err := json.Unmarshal(n.ceph("osd", "dump", fmt.Sprint(epoch), "--format", "json"), &dump); err != nil {
+		t.Fatal(err)
+	}
+	if dump.Epoch != epoch || parseFSID(t, dump.FSID) != s.Identity().FSID {
+		t.Fatalf("client map %v differs from dump %s epoch %d", s.Identity(), dump.FSID, dump.Epoch)
+	}
+	dump.clientPools = true
+	compareDump(t, epoch, s, dump, raw)
+	pgs := n.shell(pgDumpScript + fmt.Sprintf(`
+ceph osd getmap %d -o /tmp/client.bin >/dev/null 2>&1
+dump_pgs %s /tmp/client.bin
+`, epoch, n.release.Name))
+	comparePGDump(t, s.Placement(), livePoolSpec(s).Pools, pgs)
+	comparePrimaries(t, s, dump, pgs)
 }
 
 // follower holds the snapshot reached through delivered maps.

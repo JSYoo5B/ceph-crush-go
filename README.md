@@ -62,10 +62,11 @@ v21.2.1 clusters. Upgrade comparisons start at Squid. See
 A client built on this library still has to:
 
 - Receive maps, fetch missing epochs and decide which snapshot is current.
-- Negotiate the features that make a monitor send current pool encodings.
-  The [tested ceph-msgr-go version](integration/go.mod) refuses Quincy
-  sessions. On later releases its client sessions receive maps without the
-  pool flags placement needs, so `Decode` returns `crush.ErrUnsupported`.
+- Check which fields the MON sends. The [tested ceph-msgr-go version](integration/go.mod)
+  receives maps suitable for replicated and ordinary EC placement on all
+  five releases. Check `Pool.MissingMergeAndResend` before relying on merge
+  or resend information. For optimized EC, use a map that includes the
+  [non-primary shards](SPEC.md#delivery-through-ceph-msgr-go).
 - Choose an address and read target, pause, send and resend requests.
 
 ## Other starting points
