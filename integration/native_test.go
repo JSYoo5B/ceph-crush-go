@@ -79,7 +79,7 @@ type native struct {
 // Primary upmaps require Reef. MSR rules additionally require Squid.
 func (n *native) prepareRules() {
 	if !n.release.MSR {
-		n.ceph("osd", "set-require-min-compat-client", "reef", "--yes-i-really-mean-it")
+		n.ceph("osd", "set-require-min-compat-client", n.release.Name, "--yes-i-really-mean-it")
 		return
 	}
 	n.ceph("osd", "set-require-min-compat-client", "squid", "--yes-i-really-mean-it")

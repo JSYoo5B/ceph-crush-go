@@ -54,17 +54,18 @@ object through an update.
 
 ## Supported clusters
 
-Decoding and placement match stock output for every recorded epoch of Reef
-v18.2.7, Squid v19.2.7, Tentacle v20.2.4 and Umbrella v21.2.1 clusters.
-Upgrade comparisons start at Squid. See
+Decoding and placement match stock output for every recorded epoch of
+Quincy v17.2.8, Reef v18.2.7, Squid v19.2.7, Tentacle v20.2.4 and Umbrella
+v21.2.1 clusters. Upgrade comparisons start at Squid. See
 [Ceph compatibility](SPEC.md#ceph-compatibility) for the details and limits.
 
 A client built on this library still has to:
 
 - Receive maps, fetch missing epochs and decide which snapshot is current.
 - Negotiate the features that make a monitor send current pool encodings.
-  Client sessions of ceph-msgr-go do not do this yet. Their maps lack the pool
-  flags placement needs, so `Decode` refuses them with `crush.ErrUnsupported`.
+  The [tested ceph-msgr-go version](integration/go.mod) refuses Quincy
+  sessions. On later releases its client sessions receive maps without the
+  pool flags placement needs, so `Decode` returns `crush.ErrUnsupported`.
 - Choose an address and read target, pause, send and resend requests.
 
 ## Other starting points

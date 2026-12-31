@@ -2,6 +2,7 @@ package integration
 
 import (
 	"context"
+	_ "embed"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -104,8 +105,10 @@ func TestLivePlacement(t *testing.T) {
 	n.ceph("osd", "pg-upmap", pgName(rep, 1), "0", "2", "4")
 	n.ceph("osd", "pg-upmap", pgName(rep, 2), "2", "0", "4") // osd.2 is out: the entry is ignored
 	n.ceph("osd", "pg-upmap-items", pgName(rep, 2), "0", "5")
-	n.upmapPrimary(rep, 3)
-	n.upmapPrimary(n.poolID("rack"), 1)
+	if n.release.PrimaryUpmaps {
+		n.upmapPrimary(rep, 3)
+		n.upmapPrimary(n.poolID("rack"), 1)
+	}
 	n.comparePlacement("upmap")
 	// osd.5 marked out in memory: the pg_upmap_items entries aimed at it are
 	// skipped, the other items of the same PG still apply.
@@ -202,20 +205,24 @@ func (n *native) compareOffline(label string, osd int) {
 	n.comparePlacementOnce(label, 0, fmt.Sprintf("--mark-out %d", osd))
 }
 
+//go:embed testdata/osdmap/pgs.sh
+var pgDumpScript string
+
 // comparePlacementOnce reports whether the MON stayed at the exported
 // epoch. A non-empty mark supplies offline osdmaptool arguments and
 // skips the MON comparison.
 func (n *native) comparePlacementOnce(label string, attempt int, mark string) bool {
 	t := n.t
 	t.Helper()
-	out := n.shell(`M="` + mark + `"
+	out := n.shell(pgDumpScript + `
+M="` + mark + `"
 ceph osd getmap -o /tmp/osdmap.bin >/dev/null 2>&1
 osdmaptool /tmp/osdmap.bin --export-crush /tmp/crush.bin >/dev/null 2>&1
 echo '@@crush'; crushtool -i /tmp/crush.bin --dump
 echo; echo '@@bin'; base64 -w0 /tmp/crush.bin
 echo; echo '@@osdbin'; base64 -w0 /tmp/osdmap.bin
 echo; echo '@@osd'; osdmaptool /tmp/osdmap.bin $M --dump json 2>/dev/null | grep -v '^marking OSD'
-echo; echo '@@pgs'; osdmaptool /tmp/osdmap.bin $M --test-map-pgs-dump-all 2>/dev/null | grep -v '^marking OSD'
+echo; echo '@@pgs'; dump_pgs ` + n.release.Name + ` /tmp/osdmap.bin $M
 echo; echo '@@objects'
 for p in $(osdmaptool /tmp/osdmap.bin --dump json 2>/dev/null | python3 -c 'import json,sys; print(" ".join(str(p["pool"]) for p in json.load(sys.stdin)["pools"]))'); do
   for i in $(seq 0 31); do osdmaptool /tmp/osdmap.bin $M --test-map-object obj-$i --pool $p 2>/dev/null | grep "^ object" | sed "s/^/$p /"; done

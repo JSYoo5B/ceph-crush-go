@@ -88,7 +88,7 @@ Choose the stock answer that can expose the change.
 | Change | What to compare |
 | --- | --- |
 | CRUSH selection | Replay `crushtool` mappings across algorithms, rule steps and types, profiles, choose_args, replica counts and input ranges. Include MON-built maps. |
-| Object or PG placement | Check `osdmaptool --test-map-object` and `--test-map-pgs-dump-all` against the same exported map. |
+| Object or PG placement | Check `osdmaptool --test-map-object` and [every PG](integration/testdata/osdmap/pgs.sh) against the same exported map. |
 | Changes between epochs | Check the MON and librados at a stable epoch. During recovery and splits, use the epoch reported by each PG. |
 | Erasure coding | Repeat placement and epoch checks for EC and MSR pools. Check holes, primaries and the client's primary shard, including optimized EC where available. |
 

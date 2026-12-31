@@ -4,8 +4,8 @@
 #
 #   docker run --rm --network none --hostname node0 \
 #     --sysctl net.ipv6.conf.lo.disable_ipv6=0 \
-#     -v "$PWD/gen.sh:/gen.sh:ro" -v "$OUT:/out" --entrypoint bash \
-#     "$IMAGE" /gen.sh
+#     -v "$PWD:/scripts:ro" -v "$OUT:/out" --entrypoint bash \
+#     "$IMAGE" /scripts/gen.sh
 #
 # IMAGE is an official one listed in integration/releases.json.
 #
@@ -23,16 +23,16 @@
 #                   inc/N.bin    incremental from epoch N-1 to N, from the
 #                                MON store
 #                   dump/N.json  osdmaptool --dump json of full/N.bin
-#                   incdump/N.json  ceph-dencoder dump of inc/N.bin
+#                   incdump/N.json  ceph-dencoder dump of inc/N.bin when available
 #                   crush/N.json crushtool --dump of the embedded CRUSH map,
 #                                stored only when it differs from the
 #                                previous stored one
-#                   pgs/N.txt    osdmaptool --test-map-pgs-dump-all of
-#                                full/N.bin
+#                   pgs/N.txt    osdmaptool placement of full/N.bin
 #
 # FSIDs, epochs with peering changes, timestamps and nonces differ between
 # runs. Regenerate a release as a whole.
 set -uo pipefail
+source "$(dirname "$0")/pgs.sh" || exit 1
 out=/out
 work=/tmp/v
 fsid=00000000-0000-4000-8000-000000000001
@@ -90,7 +90,6 @@ c() { timeout 60 ceph --connect-timeout 20 "$@"; }
 epoch() { c osd dump --format json 2>/dev/null | jq .epoch; }
 
 # step CMD... runs a change and records the epochs it created.
-last=0
 step() {
 	local before after status=ok text
 	before=$(epoch)
@@ -106,7 +105,6 @@ step() {
 		echo "- $status $cmd" >> "$out/events.txt"
 	fi
 	[ "$status" = ok ] || echo "refused: $cmd: $(echo "$text" | tail -1)" >&2
-	last=$after
 }
 
 settle() {
@@ -186,7 +184,7 @@ step c osd erasure-code-profile set ec42 k=4 m=2 crush-failure-domain=osd
 step c osd pool create ecopt 8 8 erasure ec42
 step c osd pool set ecopt allow_ec_overwrites true
 step c osd pool set ecopt allow_ec_optimizations true
-if [ "$release" != reef ]; then
+if [[ $release != quincy && $release != reef ]]; then
 	step c osd erasure-code-profile set msr k=2 m=2 crush-failure-domain=host crush-num-failure-domains=2 crush-osds-per-failure-domain=2
 	step c osd pool create msr 8 8 erasure msr
 fi
@@ -243,23 +241,15 @@ settle
 
 # Upmap overrides of every kind.
 up() { c pg map "$1" --format json | jq -r '.up[]'; }
-upmap() {
-	local pg=$1 set other
-	set=$(up "$pg" | tr '\n' ' ')
-	for other in 0 1 2 3 4 5; do case " $set" in *" $other "*) ;; *) break ;; esac; done
-	echo "$set|$other"
-}
-IFS='|' read -r set other <<< "$(upmap "$rep.1")"
-first=${set%% *}
+first=$(up "$rep.1" | sed -n 1p)
 # A replacement must keep one replica per host, so use the neighbour OSD.
 step c osd pg-upmap-items "$rep.1" "$first" $((first ^ 1))
-IFS='|' read -r set other <<< "$(upmap "$rep.2")"
-# shellcheck disable=SC2086
-step c osd pg-upmap "$rep.2" $(echo $set | tr ' ' '\n' | tac | tr '\n' ' ')
-IFS='|' read -r set other <<< "$(upmap "$rep.3")"
-step c osd pg-upmap-primary "$rep.3" "$(echo "$set" | awk '{print $2}')"
-IFS='|' read -r set other <<< "$(upmap "$ec.1")"
-first=${set%% *}
+mapfile -t reversed < <(up "$rep.2" | tac)
+step c osd pg-upmap "$rep.2" "${reversed[@]}"
+if [[ $release != quincy ]]; then
+	step c osd pg-upmap-primary "$rep.3" "$(up "$rep.3" | sed -n 2p)"
+fi
+first=$(up "$ec.1" | sed -n 1p)
 step c osd pg-upmap-items "$ec.1" "$first" $((first ^ 1))
 settle
 
@@ -271,7 +261,9 @@ step c osd primary-temp "$rep.5" "$(up "$rep.5" | tail -1)"
 temp "$ec.2" "$(up "$ec.2" | tr '\n' ' ')"
 temp "$ecopt.2" "$(up "$ecopt.2" | tr '\n' ' ')"
 step c osd primary-temp "$ecopt.3" "$(up "$ecopt.3" | sed -n 5p)"
-step c osd rm-primary-temp "$ecopt.3"
+if [[ $release != quincy ]]; then
+	step c osd rm-primary-temp "$ecopt.3"
+fi
 step c osd pg-temp "$rep.4"
 settle
 
@@ -356,9 +348,11 @@ for e in $(seq 1 "$end"); do
 	fi
 	cp "$f" /tmp/m
 	osdmaptool /tmp/m --dump json 2>/dev/null > "$work/dump/$e.json"
-	osdmaptool /tmp/m --test-map-pgs-dump-all 2>/dev/null | grep ' raw (' > "$work/pgs/$e.txt"
-	ceph-dencoder type OSDMap::Incremental import "$work/inc/$e.bin" decode dump_json > "$work/incdump/$e.json" ||
-		echo "inc $e: ceph-dencoder failed" >> "$out/checks.txt"
+	dump_pgs "$release" /tmp/m > "$work/pgs/$e.txt" || die "PG dump for epoch $e"
+	if [[ $release != quincy ]]; then
+		ceph-dencoder type OSDMap::Incremental import "$work/inc/$e.bin" decode dump_json > "$work/incdump/$e.json" ||
+			echo "inc $e: ceph-dencoder failed" >> "$out/checks.txt"
+	fi
 	osdmaptool /tmp/m --export-crush /tmp/crush > /dev/null 2>&1
 	crushtool -i /tmp/crush --dump > "$work/crush/$e.json"
 	if [ -n "$prev" ] && cmp -s "$work/crush/$e.json" "$work/crush/$prev.json"; then rm "$work/crush/$e.json"; else prev=$e; fi

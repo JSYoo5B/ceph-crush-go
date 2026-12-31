@@ -237,7 +237,7 @@ func (d crushDump) tunables() (crush.Tunables, error) {
 		StrawCalcVersion:         uint8(get("straw_calc_version", math.MaxUint8)),
 		AllowedBucketAlgs:        get("allowed_bucket_algs", math.MaxUint32),
 	}
-	// Reef omits both fields. Use the binary decoder's legacy defaults only
+	// Quincy and Reef omit both fields. Use the legacy defaults only
 	// for classic maps. A partial pair or an MSR rule needs both values.
 	if m["msr_descents"] == nil && m["msr_collision_tries"] == nil {
 		for _, r := range d.Rules {

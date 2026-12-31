@@ -16,6 +16,6 @@
 // TestLiveCRUSH exercises MON-built maps. TestLivePlacement compares
 // controlled map changes with stock tools, the MON and the client.
 // TestLiveObserved checks daemon reports at their reported epochs.
-// TestLiveMapDelivery and TestLiveClientMapDelivery decode maps received
-// through ceph-msgr-go.
+// TestLiveMapDelivery and TestLiveClientMapDelivery compare maps received
+// through ceph-msgr-go or check the expected release or encoding refusal.
 package integration

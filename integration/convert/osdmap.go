@@ -99,7 +99,7 @@ func OSDMap(raw []byte, m *crush.Map) (placement.Spec, error) {
 			p.PGNum == nil || p.PGPlacementNum == nil || p.Flags == nil {
 			return placement.Spec{}, fmt.Errorf("osd dump: incomplete pool entry")
 		}
-		// Reef and Squid have neither nonprimary_shards nor the
+		// Releases before Tentacle have neither nonprimary_shards nor the
 		// ec_optimizations flag.
 		var shards []placement.Shard
 		if p.NonPrimaryShards != nil {

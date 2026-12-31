@@ -104,7 +104,9 @@ done`)
 	n.ceph("osd", "reweight", "3", "0.6")
 	n.ceph("osd", "pg-upmap-items", pgName(rep, 0), "0", "5")
 	n.ceph("osd", "pg-upmap", pgName(rep, 1), "0", "3", "4")
-	n.upmapPrimary(rep, 3)
+	if n.release.PrimaryUpmaps {
+		n.upmapPrimary(rep, 3)
+	}
 	n.compareObserved("affinity, reweight and upmap", pools)
 
 	n.ceph("osd", "pool", "set", "rep", "pg_num", "48")

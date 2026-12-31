@@ -18,7 +18,7 @@ cd /v
 crushtool --version > version.txt 2>&1 || ceph --version > version.txt
 runs=("--rule 0 --num-rep 3" "--rule 1 --num-rep 3" "--rule 1 --num-rep 5")
 input=map.txt
-if grep -q '^ceph version 18\.' version.txt; then
+if grep -Eq '^ceph version (17|18)\.' version.txt; then
   sed '/^rule msr {/,/^}/d' map.txt > /tmp/classic.txt
   input=/tmp/classic.txt
 else

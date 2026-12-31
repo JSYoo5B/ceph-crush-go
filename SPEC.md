@@ -176,12 +176,12 @@ propagates the first mapping error.
 
 ### Supported releases
 
-Reef, Squid, Tentacle and Umbrella are the supported families. Existing
-maps can retain older tunables. Releases before Reef are outside the scope
-of this library.
+The library supports Quincy through Umbrella. Existing maps can retain
+older tunables. Releases before Quincy are outside the scope of this library.
 
 | Family | Reference tag and commit | Effect on placement |
 | --- | --- | --- |
+| Quincy | v17.2.8 `f817ceb7f187defb1d021d6328fa833eb8e943b3` | Classic rules, full and item upmaps, ordinary EC shard order. |
 | Reef | v18.2.7 `6b0e988052ec84cf2d4a54ff9bbbc5e720b621ad` | Classic rules, primary upmaps and ordinary EC shard order. |
 | Squid | v19.2.7 `9ec952b9f9668e9fa97e29a4c2b51e951674df2a` | Adds MSR rules. Pools retain ordinary EC shard order. |
 | Tentacle | v20.2.4 `7f793731f1b39eb4f465e960113d2363c311b964` | Optimized EC pools can carry non-primary shards. |
@@ -189,6 +189,26 @@ of this library.
 
 A new input or release needs an independent stock comparison before it
 can be supported. See [Checking compatibility](CONTRIBUTING.md#checking-compatibility).
+
+### Quincy compatibility
+
+Quincy writes full map client section 9, incremental client section 8 and
+pool versions 29 or 30 with the features described above. It supports
+`pg_upmap` and `pg_upmap_items`. Primary upmaps first appear in Reef.
+The pinned Quincy and Reef sources agree on classic CRUSH selection,
+pool encoding and object hashing.
+
+The [Quincy recording](integration/testdata/osdmap/quincy) covers 199 full
+maps and 198 updates. Each updated snapshot matched its full map. All 6,338
+PG mappings matched `osdmaptool`, including 118 with unfilled acting shards
+across 18 epochs. The bulk dump can stop at an unfilled shard, so the
+recorder and live tests use `--test-map-pg` for each PG on Quincy. The
+comparison requires every seed of every pool exactly once.
+
+Live comparisons against the pinned official image covered MON-built
+CRUSH rules, placement with overrides, recovery and PG splits. Each PG
+report matched the map of its reported epoch. Quincy upgrades and
+[map delivery](#delivery-through-ceph-msgr-go) remain unverified.
 
 ### Reef compatibility
 
@@ -239,12 +259,15 @@ a pre-Squid cluster, downgrades and stretch mode remain unverified.
 
 ### Delivery through ceph-msgr-go
 
+The [pinned ceph-msgr-go](integration/go.mod) requires at least Reef for
+client sessions and Tentacle for MGR sessions. Neither path delivers
+Quincy maps. Callers must supply maps from another source.
+
 Maps that ceph-msgr-go delivers over a MGR session were passed to the decoder
-unchanged and matched stock on Tentacle and Umbrella. Reef and Squid
-support client sessions in ceph-msgr-go, but the MGR role requires at least
-Tentacle. MGR delivery remains unverified on both earlier releases. The
-client session on Reef receives pool encoding v2, which lacks the flags
-needed for placement. Client map decoding is refused on every pinned release.
+unchanged and matched stock on Tentacle and Umbrella. MGR delivery remains
+unverified on Reef and Squid. Client sessions from Reef through Umbrella
+receive an older pool encoding without the flags needed for placement.
+The decoder refuses these maps.
 
 ### Reference sources
 
@@ -252,6 +275,7 @@ The Go implementation was written independently. Behaviour was determined
 from the pinned LGPL-2.1 sources (some headers also permit LGPL-3.0),
 including `src/crush/{crush.h,mapper.c,hash.c,builder.c,crush_ln_table.h,CrushWrapper.cc}`,
 `src/common/ceph_hash.cc`, `src/osd/{OSDMap.cc,OSDMap.h,osd_types.cc,osd_types.h}`
-and `src/osdc/Objecter.cc`. Binary layouts were also determined from
+and `src/osdc/Objecter.cc`. The single-PG and bulk comparison paths were
+determined from `src/tools/osdmaptool.cc`. Binary layouts were also determined from
 `src/include/{encoding,denc,utime}.h`, `src/common/bitset_set.h` and
 `src/msg/msg_types.{h,cc}`.

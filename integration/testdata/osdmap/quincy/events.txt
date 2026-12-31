@@ -1,0 +1,130 @@
+1-1 ok initial maps
+2-2 ok osd crush add-bucket r0 rack
+3-3 ok osd crush move r0 root=default
+4-4 ok osd crush add-bucket r1 rack
+5-5 ok osd crush move r1 root=default
+6-6 ok osd crush add-bucket h0 host
+7-7 ok osd crush move h0 rack=r0 root=default
+8-8 ok osd crush add-bucket h1 host
+9-9 ok osd crush move h1 rack=r0 root=default
+10-10 ok osd crush add-bucket h2 host
+11-11 ok osd crush move h2 rack=r1 root=default
+12-15 ok newosd 0
+16-19 ok newosd 1
+20-23 ok newosd 2
+24-27 ok newosd 3
+28-31 ok newosd 4 --ms_bind_msgr1=false
+32-35 ok newosd 5 --ms_bind_ipv4=false --ms_bind_ipv6=true --public_addr=::1 --cluster_addr=::1
+36-36 ok osd crush set osd.0 1.0 host=h0
+37-37 ok osd crush rm-device-class osd.0
+38-38 ok osd crush set-device-class ssd osd.0
+39-39 ok osd crush set osd.1 1.0 host=h0
+40-40 ok osd crush rm-device-class osd.1
+41-41 ok osd crush set-device-class hdd osd.1
+42-42 ok osd crush set osd.2 1.0 host=h1
+43-43 ok osd crush rm-device-class osd.2
+44-44 ok osd crush set-device-class ssd osd.2
+45-45 ok osd crush set osd.3 1.0 host=h1
+46-46 ok osd crush rm-device-class osd.3
+47-47 ok osd crush set-device-class hdd osd.3
+48-48 ok osd crush set osd.4 1.0 host=h2
+49-49 ok osd crush rm-device-class osd.4
+50-50 ok osd crush set-device-class ssd osd.4
+51-51 ok osd crush set osd.5 1.0 host=h2
+52-52 ok osd crush rm-device-class osd.5
+53-53 ok osd crush set-device-class hdd osd.5
+- ok balancer off
+54-54 ok osd set-require-min-compat-client quincy --yes-i-really-mean-it
+55-56 ok osd pool create rep 8 8 replicated
+57-58 ok osd pool create legacy 8 8 replicated
+59-60 ok osd pool set legacy hashpspool false --yes-i-really-mean-it
+61-61 ok osd crush rule create-replicated ssdrule default host ssd
+62-63 ok osd pool create ssd 8 8 replicated ssdrule --size 2
+64-64 ok osd erasure-code-profile set ec21 k=2 m=1 crush-failure-domain=host
+65-67 ok osd pool create ec 8 8 erasure ec21
+68-68 ok osd erasure-code-profile set ec42 k=4 m=2 crush-failure-domain=osd
+69-71 ok osd pool create ecopt 8 8 erasure ec42
+72-72 ok osd pool set ecopt allow_ec_overwrites true
+- refused osd pool set ecopt allow_ec_optimizations true
+73-74 ok osd pool create doomed 4 4 replicated
+76-76 ok osd pool application enable rep rbd
+77-77 ok osd pool set rep nodelete true
+78-78 ok osd pool set rep nodelete false
+79-79 ok osd pool set-quota rep max_objects 1000
+80-81 ok osd pool set rep min_size 2
+82-82 ok osd pool set rep compression_mode aggressive
+83-83 ok osd pool mksnap rep snap1
+84-84 ok osd pool mksnap rep snap2
+85-85 ok osd pool rmsnap rep snap1
+86-86 ok osd pool rename legacy legacy-renamed
+87-88 ok osd pool set rep size 2
+89-90 ok osd pool set rep size 3
+91-92 ok osd pool create cache 4 4 replicated
+93-93 ok osd tier add rep cache --force-nonempty
+94-95 ok osd tier cache-mode cache readproxy --yes-i-really-mean-it
+96-96 ok osd tier set-overlay rep cache
+97-97 ok osd tier remove-overlay rep
+98-98 ok osd tier cache-mode cache none --yes-i-really-mean-it
+99-99 ok osd tier remove rep cache
+100-100 ok osd pool delete doomed doomed --yes-i-really-really-mean-it
+101-101 ok osd erasure-code-profile set unused k=2 m=1
+102-102 ok osd erasure-code-profile rm unused
+103-103 ok osd set noout
+104-104 ok osd set nodown
+105-105 ok osd set pause
+106-106 ok osd set norebalance
+107-107 ok osd unset noout
+108-108 ok osd unset nodown
+109-109 ok osd unset pause
+110-110 ok osd unset norebalance
+111-111 ok osd set-group noup,noout osd.1 h2
+112-112 ok osd unset-group noup,noout osd.1 h2
+113-113 ok osd set-nearfull-ratio 0.8
+114-114 ok osd pool set rep pg_num 13
+115-116 ok osd pool set rep pgp_num 13
+118-118 ok osd pool set ssd pg_num 6
+120-121 ok osd reweight 1 0.5
+122-123 ok osd primary-affinity 0 0
+124-125 ok osd primary-affinity 2 0.5
+126-127 ok osd primary-affinity 0 1
+129-130 ok osd pg-upmap-items 1.1 3 2
+131-132 ok osd pg-upmap 1.2 0 2 4
+133-134 ok osd pg-upmap-items 4.1 0 1
+135-136 ok osd pg-temp 1.4 4 0 3
+137-138 ok osd primary-temp 1.5 0
+139-139 ok osd pg-temp 4.2 0 3 5
+140-140 ok osd pg-temp 5.2 3 5 2 4 1 0
+141-142 ok osd primary-temp 5.3 3
+143-143 ok osd pg-temp 1.4
+144-144 ok osd blocklist add 127.0.0.1:0/12345 3600
+145-145 ok osd blocklist range add 127.0.1.0/24 3600
+146-146 ok osd blocklist rm 127.0.0.1:0/12345
+147-147 ok osd crush weight-set create-compat
+148-149 ok osd crush weight-set reweight-compat osd.0 0.7
+150-151 ok osd crush weight-set create rep positional
+152-153 ok osd crush weight-set reweight rep osd.2 0.5 0.8 1.1
+154-155 ok osd crush reweight osd.3 2.0
+156-157 ok osd crush weight-set rm rep
+158-159 ok osd crush weight-set rm-compat
+160-161 ok osd crush tunables hammer
+162-163 ok osd crush tunables optimal
+164-164 ok osd set-require-min-compat-client quincy --yes-i-really-mean-it
+165-166 ok legacycrush
+168-169 ok stoposd 2
+- ok osd down 2
+170-171 ok osd out 2
+173-173 ok osd lost 2 --yes-i-really-mean-it
+174-175 ok startosd 2 --pid-file /var/run/ceph/osd.2.pid
+176-177 ok osd in 2
+179-180 ok restorecrush
+182-183 ok osd out 1
+184-185 ok stoposd 1
+- ok osd down 1
+186-187 ok osd crush remove osd.1
+188-188 ok osd rm 1
+189-192 ok newosd 6
+193-194 ok osd crush set osd.6 1.5 host=h0
+195-196 ok osd new 00000000-0000-4000-8000-000000000109 7
+197-197 ok osd setmaxosd 10
+198-198 ok osd purge 7 --yes-i-really-mean-it
+199-199 ok osd pool delete ssd ssd --yes-i-really-really-mean-it

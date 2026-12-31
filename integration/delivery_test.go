@@ -102,10 +102,9 @@ func TestLiveMapDelivery(t *testing.T) {
 	t.Run("missing epoch", func(t *testing.T) { f.checkGapRecovery(t, options) })
 }
 
-// TestLiveClientMapDelivery records what an ordinary client session receives.
-// ceph-msgr-go does not advertise PGPOOL3 there, so the MON reduces pools to
-// an old form without flags. Placement depends on those flags, so the library
-// must refuse the map instead of computing with defaults.
+// TestLiveClientMapDelivery checks release admission first. On admitted
+// releases the pinned client omits PGPOOL3. The MON then sends pools
+// without flags needed for placement, so the decoder must refuse the map.
 func TestLiveClientMapDelivery(t *testing.T) {
 	nativeEnabled(t)
 	n := nativeCluster(t, t.Context(), liveLayout)
@@ -120,6 +119,17 @@ func TestLiveClientMapDelivery(t *testing.T) {
 		Identity:    "client.mapfeed",
 		Key:         n.createKey("client.mapfeed", "mon", "allow r"),
 	})
+	if !n.release.ClientSessions {
+		if err == nil {
+			_ = c.Close()
+			t.Fatalf("client session admitted on %s, verify map delivery", n.release.Name)
+		}
+		if !errors.Is(err, cephmsgr.ErrRelease) {
+			t.Fatalf("client session: %v, want a release refusal", err)
+		}
+		t.Logf("client release refusal verified on %s, no maps delivered", n.release.Name)
+		return
+	}
 	if err != nil {
 		t.Fatalf("client session: %v", err)
 	}

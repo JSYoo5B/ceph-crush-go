@@ -23,11 +23,11 @@ src=/v
 out=${OUT:-/v}
 crushtool --version > "$out/version.txt" 2>&1 || ceph --version > "$out/version.txt"
 classic=false
-if grep -q '^ceph version 18\.' "$out/version.txt"; then classic=true; fi
+if grep -Eq '^ceph version (17|18)\.' "$out/version.txt"; then classic=true; fi
 tmp=$(mktemp -d)
 for dir in "$src"/cases/*/; do
   c=$(basename "$dir")
-  # Reef predates MSR. Keep the classic rules of the mixed large map.
+  # Quincy and Reef predate MSR. Keep the classic rules of the mixed large map.
   if $classic && [ "$c" = msr ]; then continue; fi
   mkdir -p "$out/cases/$c"
   if [ -f "$dir/build.txt" ]; then
