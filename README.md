@@ -31,6 +31,9 @@ that epoch. During recovery they can differ from `mapping.Up` and
 `placement.NoOSD`. For erasure-coded pools, `mapping.PrimaryShard` is the
 shard addressed through the acting primary.
 
+For an object request, `Cluster.ObjectToPGWithHash` returns both the PG and
+the full 32-bit hash. The PG seed alone cannot recover that hash.
+
 ## Follow map changes
 
 `Apply` takes the incremental for the next epoch and returns a new snapshot.

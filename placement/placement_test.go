@@ -113,6 +113,36 @@ func TestMapErrors(t *testing.T) {
 	}
 }
 
+// On stock Tentacle, sample in two namespaces reduces to seed 6 with eight PGs.
+// A locator key replaces the name before the namespace is included.
+func TestObjectToPGWithHash(t *testing.T) {
+	c, err := NewCluster(testSpec(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		namespace, key, name string
+		hash                 uint32
+	}{
+		{"", "", "sample", 0x782e0bc6},
+		{"blue", "", "sample", 0xe8672dde},
+		{"blue", "sample", "other", 0xe8672dde},
+	} {
+		loc := Locator{Pool: 2, Namespace: tc.namespace, Key: tc.key}
+		pg, hash, err := c.ObjectToPGWithHash(loc, tc.name)
+		if err != nil || pg != (PG{Pool: 2, Seed: 6}) || hash != tc.hash {
+			t.Errorf("%+v: PG %v, hash %#x, error %v", tc, pg, hash, err)
+		}
+		if plain, err := c.ObjectToPG(loc, tc.name); err != nil || plain != pg {
+			t.Errorf("ObjectToPG: %v, %v, want %v", plain, err, pg)
+		}
+	}
+	pg, hash, err := c.ObjectToPGWithHash(Locator{Pool: 5}, "sample")
+	if !errors.Is(err, ErrNoPool) || pg != (PG{}) || hash != 0 {
+		t.Errorf("missing pool: %v, %#x, %v", pg, hash, err)
+	}
+}
+
 func TestStableMod(t *testing.T) {
 	for n := uint32(1); n <= 300; n++ {
 		mask := seedMask(n)

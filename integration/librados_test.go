@@ -18,6 +18,7 @@ import (
 type clientTarget struct {
 	loc     placement.Locator
 	name    string
+	hash    uint32
 	pg      placement.PG
 	acting  []placement.OSD
 	primary placement.OSD
@@ -39,25 +40,23 @@ c = rados.Rados(conffile='/etc/ceph/ceph.conf', conf={
     'debug_objecter': '20/20', 'log_to_stderr': 'true', 'err_to_stderr': 'true',
     'log_file': '', 'rados_osd_op_timeout': '2'})
 c.connect()
-ops = []
-for q in qs:
-    io = c.open_ioctx2(q['pool'])
-    io.set_namespace(q['namespace'])
-    io.set_locator_key(q['key'])
-    ops.append(io.aio_stat(q['name'], lambda *a: None))
-for op in ops:
-    op.wait_for_complete()
-c.shutdown()
+try:
+    ops = []
+    for q in qs:
+        io = c.open_ioctx2(q['pool'])
+        io.set_namespace(q['namespace'])
+        io.set_locator_key(q['key'])
+        ops.append(io.aio_stat(q['name'], lambda *a: None))
+    for op in ops:
+        op.wait_for_complete()
+finally:
+    c.shutdown()
 `
 
-// clientTargets submits a stat of eight objects per pool, most with an
-// object locator key and some in a namespace, and of one object with a
-// locator key in every PG, from a stock librados client
-// (the python rados binding of the pinned image), and reads the PG, acting
-// set and acting primary that the client's Objecter computed for each from
-// its log. The client fetches the newest map when it connects, so a caller
-// that sees the same epoch before and after this call knows the client used
-// that epoch.
+// clientTargets reads the raw hash, reduced PG and acting target from
+// stock librados logs. Queries include namespaces and locator keys and
+// cover every PG. The client fetches the newest map when it connects,
+// so the caller checks that the epoch holds throughout the comparison.
 func (n *native) clientTargets(t *testing.T, c *placement.Cluster, spec placement.Spec) []clientTarget {
 	t.Helper()
 	type query struct {
@@ -68,6 +67,11 @@ func (n *native) clientTargets(t *testing.T, c *placement.Cluster, spec placemen
 	}
 	var qs []query
 	for _, p := range spec.Pools {
+		// The two hashes of sample differ but reduce to the same PG.
+		if p.PGNum == 8 {
+			qs = append(qs, query{Pool: int64(p.ID), Name: "sample"},
+				query{Pool: int64(p.ID), Namespace: "blue", Name: "sample"})
+		}
 		for i := range 8 {
 			q := query{Pool: int64(p.ID), Name: fmt.Sprintf("lk-%d-%d", p.ID, i)}
 			if i%4 != 3 {
@@ -126,6 +130,10 @@ func (n *native) clientTargets(t *testing.T, c *placement.Cluster, spec placemen
 			t.Fatalf("client log %q has no target line", line)
 		}
 		delete(pending, m[1])
+		raw, err := convert.PGID(m[1])
+		if err != nil || raw.Pool != tg.loc.Pool {
+			t.Fatalf("client raw PG %q for %+v: %v", m[1], tg, err)
+		}
 		pg, err := convert.PGID(m[2])
 		if err != nil {
 			t.Fatal(err)
@@ -153,7 +161,7 @@ func (n *native) clientTargets(t *testing.T, c *placement.Cluster, spec placemen
 			}
 			shard = placement.Shard(v)
 		}
-		got = append(got, clientTarget{loc: tg.loc, name: tg.name, pg: pg, acting: acting, primary: primary(pr), shard: shard})
+		got = append(got, clientTarget{loc: tg.loc, name: tg.name, hash: raw.Seed, pg: pg, acting: acting, primary: primary(pr), shard: shard})
 	}
 	if len(got) != len(qs) {
 		t.Fatalf("client log has targets for %d of %d objects:\n%s", len(got), len(qs), out)
@@ -167,15 +175,15 @@ func (n *native) clientTargets(t *testing.T, c *placement.Cluster, spec placemen
 	return got
 }
 
-// compareClient compares the PG, acting set, acting primary and primary
-// shard of every client target with Cluster.ObjectToPG and Cluster.Map.
+// compareClient checks both stages of object hashing and the acting
+// set, primary and shard of each request.
 func compareClient(t *testing.T, c *placement.Cluster, targets []clientTarget) {
 	t.Helper()
 	keys, shards := 0, 0
 	for _, g := range targets {
-		pg, err := c.ObjectToPG(g.loc, g.name)
-		if err != nil || pg != g.pg {
-			t.Errorf("client %+v %s: PG %v (err %v), want %v", g.loc, g.name, pg, err, g.pg)
+		pg, hash, err := c.ObjectToPGWithHash(g.loc, g.name)
+		if err != nil || pg != g.pg || hash != g.hash {
+			t.Errorf("client %+v %s: hash %#x PG %v (err %v), want %#x %v", g.loc, g.name, hash, pg, err, g.hash, g.pg)
 			continue
 		}
 		m, err := c.Map(pg)

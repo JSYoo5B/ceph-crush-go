@@ -30,16 +30,25 @@ func stableMod(x, n, mask uint32) uint32 {
 // a 0x1f separator precede that string. The hash is reduced by PGNum
 // using stable modulo. An unknown pool returns ErrNoPool.
 func (c *Cluster) ObjectToPG(loc Locator, name string) (PG, error) {
+	pg, _, err := c.ObjectToPGWithHash(loc, name)
+	return pg, err
+}
+
+// ObjectToPGWithHash returns the same PG as [Cluster.ObjectToPG] and the
+// 32-bit object hash before reduction by PGNum. Requests need this hash
+// even when different objects map to the same PG. An unknown pool returns
+// a zero PG, a zero hash and ErrNoPool.
+func (c *Cluster) ObjectToPGWithHash(loc Locator, name string) (PG, uint32, error) {
 	p, ok := c.pools[loc.Pool]
 	if !ok {
-		return PG{}, ErrNoPool
+		return PG{}, 0, ErrNoPool
 	}
 	key := loc.Key
 	if key == "" {
 		key = name
 	}
 	h := objectHash(loc.Namespace, key)
-	return PG{Pool: loc.Pool, Seed: stableMod(h, p.PGNum, p.pgMask)}, nil
+	return PG{Pool: loc.Pool, Seed: stableMod(h, p.PGNum, p.pgMask)}, h, nil
 }
 
 // Map computes the raw, up and acting sets for pg at the cluster epoch.

@@ -138,7 +138,8 @@ and handles updates that arrive late or early.
 
 1. Hash the non-empty locator key or else the object name with RJenkins.
    Prefix a non-empty namespace and byte 0x1f before hashing. Reduce by
-   pg_num with stable modulo to obtain `PG.Seed`. The API excludes explicit
+   pg_num with stable modulo to obtain `PG.Seed`. `ObjectToPGWithHash`
+   returns the PG and the hash before this reduction. The API excludes explicit
    locator hashes and refuses the Linux object hash because the pinned
    stock interfaces provide no native comparison for them.
 2. Reduce that seed by pgp_num with stable modulo. Combine it with the pool
