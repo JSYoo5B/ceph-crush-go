@@ -240,7 +240,7 @@ done
 		label, spec.Epoch, len(spec.Pools), len(spec.PGUpmap), len(spec.PGUpmapItems), len(spec.PGUpmapPrimaries), len(spec.PGTemp), len(spec.PrimaryTemp))
 
 	t.Run(fmt.Sprintf("%s/osdmaptool/%d", label, attempt), func(t *testing.T) {
-		comparePGDump(t, c, sections["pgs"])
+		comparePGDump(t, c, spec.Pools, sections["pgs"])
 		compareObjects(t, c, sections["objects"])
 	})
 	if mark != "" {
@@ -277,7 +277,7 @@ func compareDecoded(t *testing.T, sections map[string][]byte) {
 		t.Fatal(err)
 	}
 	compareDump(t, id.Epoch, s, dump, bin)
-	comparePGDump(t, s.Placement(), sections["pgs"])
+	comparePGDump(t, s.Placement(), livePoolSpec(s).Pools, sections["pgs"])
 	for _, id := range s.PoolIDs() {
 		if p, _ := s.Pool(id); p.DataShards.Stored {
 			t.Logf("pool %s: %d data and %d coding shards, mapping %v", p.Name, p.DataShards.N, p.CodingShards.N, p.ShardMapping)

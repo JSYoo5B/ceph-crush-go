@@ -65,7 +65,8 @@ func (n *native) compareMON(t *testing.T, c *placement.Cluster, spec placement.S
 			return false
 		}
 	}
-	pgs, objects := 0, 0
+	seen := make(map[placement.PG]int)
+	objects := 0
 	for i := 0; i+1 < len(lines); i += 2 {
 		kind, body := lines[i], []byte(lines[i+1])
 		switch kind {
@@ -90,7 +91,7 @@ func (n *native) compareMON(t *testing.T, c *placement.Cluster, spec placement.S
 			if err != nil || !slices.Equal(m.Up, toOSDs(v.Up)) || !slices.Equal(m.Acting, toOSDs(v.Acting)) {
 				t.Errorf("pg map %s: got up %v acting %v (err %v), want up %v acting %v", v.PGID, m.Up, m.Acting, err, v.Up, v.Acting)
 			}
-			pgs++
+			seen[pg]++
 		case "OBJ":
 			var v struct {
 				Epoch         uint32  `json:"epoch"`
@@ -137,9 +138,12 @@ func (n *native) compareMON(t *testing.T, c *placement.Cluster, spec placement.S
 		}
 	}
 	compareClient(t, c, client)
-	t.Logf("MON: %d PGs and %d objects compared", pgs, objects)
-	if pgs == 0 || objects != len(queries) {
-		t.Fatalf("compared %d PGs and %d of %d objects with the MON", pgs, objects, len(queries))
+	if err := checkPGCoverage(spec.Pools, seen); err != nil {
+		t.Fatalf("MON epoch %d: %v", c.Epoch(), err)
+	}
+	t.Logf("MON: %d PGs and %d objects compared", len(seen), objects)
+	if objects != len(queries) {
+		t.Fatalf("compared %d of %d objects with the MON", objects, len(queries))
 	}
 	return true
 }

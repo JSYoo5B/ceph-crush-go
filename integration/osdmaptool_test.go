@@ -44,10 +44,11 @@ var pgDumpLine = regexp.MustCompile(`^(\S+) raw \((\[[^\]]*\]), p(-?\d+)\) up \(
 
 // comparePGDump compares lines such as
 // "1.0 raw ([0,2,1], p0) up ([0,2,1], p0) acting ([0,2,1], p0)".
-func comparePGDump(t *testing.T, c *placement.Cluster, out []byte) {
+func comparePGDump(t *testing.T, c *placement.Cluster, pools []placement.Pool, out []byte) {
 	t.Helper()
 	sc := bufio.NewScanner(bytes.NewReader(out))
-	count, failures := 0, 0
+	seen := make(map[placement.PG]int)
+	failures := 0
 	for sc.Scan() {
 		line := sc.Text()
 		if !strings.Contains(line, " raw (") {
@@ -71,7 +72,7 @@ func comparePGDump(t *testing.T, c *placement.Cluster, out []byte) {
 			t.Fatal(err)
 		}
 		got, err := c.Map(pg)
-		count++
+		seen[pg]++
 		wantRaw := parseSet(t, raw)
 		want := placement.Mapping{
 			Epoch: c.Epoch(), PG: pg, Raw: wantRaw,
@@ -92,13 +93,53 @@ func comparePGDump(t *testing.T, c *placement.Cluster, out []byte) {
 			}
 		}
 	}
-	if count == 0 {
-		t.Fatal("no PG lines")
+	if err := sc.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkPGCoverage(pools, seen); err != nil {
+		t.Fatalf("epoch %d: %v", c.Epoch(), err)
 	}
 	if failures > 0 {
-		t.Errorf("%d of %d PGs differ", failures, count)
+		t.Errorf("%d of %d PGs differ", failures, len(seen))
 	}
-	t.Logf("%d PGs compared", count)
+	t.Logf("%d PGs compared", len(seen))
+}
+
+// osdmaptool can stop partway through a dump. Even if every printed
+// mapping matches, each seed of every pool must appear exactly once.
+func checkPGCoverage(pools []placement.Pool, seen map[placement.PG]int) error {
+	expected := 0
+	for _, p := range pools {
+		for seed := range p.PGNum {
+			pg := placement.PG{Pool: p.ID, Seed: seed}
+			if seen[pg] != 1 {
+				return fmt.Errorf("stock dump has %d entries for PG %d.%x, want one", seen[pg], p.ID, seed)
+			}
+			expected++
+		}
+	}
+	if len(seen) != expected {
+		return fmt.Errorf("stock dump has %d distinct PGs, want %d", len(seen), expected)
+	}
+	return nil
+}
+
+func TestPGDumpCoverage(t *testing.T) {
+	pools := []placement.Pool{{ID: 1, PGNum: 2, PGPNum: 1}, {ID: 3, PGNum: 1}}
+	a, b, c := placement.PG{Pool: 1}, placement.PG{Pool: 1, Seed: 1}, placement.PG{Pool: 3}
+	if err := checkPGCoverage(pools, map[placement.PG]int{a: 1, b: 1, c: 1}); err != nil {
+		t.Fatal(err)
+	}
+	for name, seen := range map[string]map[placement.PG]int{
+		"truncated":    {a: 1, b: 1},
+		"missing seed": {a: 1, c: 1},
+		"duplicate":    {a: 1, b: 2, c: 1},
+		"extra pool":   {a: 1, b: 1, c: 1, {Pool: 2}: 1},
+	} {
+		if err := checkPGCoverage(pools, seen); err == nil {
+			t.Errorf("accepted %s", name)
+		}
+	}
 }
 
 // mappingEqual checks the fields in the osdmaptool PG dump. The client's

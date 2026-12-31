@@ -143,7 +143,7 @@ func checkRecordedMaps(t *testing.T, recorded map[uint32]*recordedMap) {
 		decoded++
 		compareDump(t, epoch, full, d, m.full)
 		if len(m.pgs) > 0 {
-			comparePGDump(t, full.Placement(), m.pgs)
+			comparePGDump(t, full.Placement(), livePoolSpec(full).Pools, m.pgs)
 		} else if len(full.PoolIDs()) > 0 {
 			t.Errorf("epoch %d: no stock placement recorded", epoch)
 		}

@@ -204,7 +204,7 @@ func (f *follower) checkpoint(label string) {
 	f.t.Fatalf("%s: the MON epoch did not hold still for one comparison", label)
 }
 
-// livePoolSpec names the pools whose PGs compareMON asks for.
+// livePoolSpec lists the pools and PG counts for a stock comparison.
 func livePoolSpec(s *osdmap.Snapshot) placement.Spec {
 	var spec placement.Spec
 	for _, id := range s.PoolIDs() {
@@ -270,7 +270,7 @@ func (f *follower) compareStock(t *testing.T, s *osdmap.Snapshot, stock map[stri
 	}
 	compareDump(t, epoch, s, dump, raw)
 	if len(s.PoolIDs()) > 0 {
-		comparePGDump(t, s.Placement(), section("pgs"))
+		comparePGDump(t, s.Placement(), livePoolSpec(s).Pools, section("pgs"))
 		comparePrimaries(t, s, dump, section("pgs"))
 	}
 }
